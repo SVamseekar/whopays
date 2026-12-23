@@ -155,12 +155,73 @@ def score_items(cfg: RunConfig, bundle, items: Sequence[dict], skip: set[str], *
         }
 
 
+BATCH_TOKENS = 8192  # padded tokens per batch; part of the batched recipe, so never tuned per GPU
+
+
+def batches(lengths: Sequence[int], max_tokens: int = BATCH_TOKENS) -> list[list[int]]:
+    """Item indices in batches of similar length, each at most `max_tokens` once padded."""
+    order = sorted(range(len(lengths)), key=lambda i: (lengths[i], i))
+    out: list[list[int]] = []
+    for i in order:  # ascending, so the newest item sets the padded width
+        if out and (len(out[-1]) + 1) * lengths[i] <= max_tokens:
+            out[-1].append(i)
+        else:
+            out.append([i])
+    return out
+
+
+@torch.no_grad()
+def score_items_batched(cfg: RunConfig, bundle, items: Sequence[dict],
+                        skip: set[str]) -> Iterator[dict]:
+    """Full-cache scoring in right-padded batches; the vocabulary projection runs at the last
+    prompt token only. Batch membership depends on all items, so a resumed run repeats the
+    original batches."""
+    if cfg.kv != "full":
+        raise ValueError("batched scoring supports the full cache only")
+    tok, dev = bundle.tokenizer, bundle.device
+    letters = letter_token_ids(tok)
+    split = [split_tokens(tok, *build_prompt(item)) for item in items]
+    pad = tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id
+    for batch in batches([len(c) + len(q) for c, q in split]):
+        if all(items[i]["item_id"] in skip for i in batch):
+            continue
+        _sync(dev)
+        start = time.perf_counter()
+        seqs = [split[i][0] + split[i][1] for i in batch]
+        width = max(map(len, seqs))
+        ids = torch.tensor([s + [pad] * (width - len(s)) for s in seqs], device=dev)
+        mask = torch.tensor([[1] * len(s) + [0] * (width - len(s)) for s in seqs], device=dev)
+        hidden = bundle.model.model(input_ids=ids, attention_mask=mask,
+                                    use_cache=False).last_hidden_state
+        last = hidden[torch.arange(len(seqs), device=dev),
+                      torch.tensor([len(s) - 1 for s in seqs], device=dev)]
+        lps = bundle.model.lm_head(last).float().log_softmax(-1)[:, letters].tolist()
+        _sync(dev)
+        seconds = (time.perf_counter() - start) / len(batch)
+        for i, lp in zip(batch, lps, strict=True):
+            item, (ctx_ids, q_ids) = items[i], split[i]
+            if item["item_id"] in skip:
+                continue
+            pred = int(np.argmax(lp))
+            yield {
+                "item_id": item["item_id"], "gold": item["gold"], "pred": pred,
+                "correct": pred == item["gold"], "gold_logprob": round(lp[item["gold"]], 6),
+                "letter_logprobs": [round(x, 6) for x in lp], "context_tokens": len(ctx_ids),
+                "query_tokens": len(q_ids), "input_tokens": len(ctx_ids) + len(q_ids),
+                "kept_context_tokens": len(ctx_ids), "prefill_reused": False,
+                "wall_time_s": round(seconds, 4),
+            }
+
+
 @register("belebele")
 def run(cfg: RunConfig, bundle, skip: set[str]) -> Iterator[dict]:
     from whopays.datasets import belebele
 
     items = belebele(cfg.lang)
     items = items[: cfg.limit] if cfg.limit else items
+    if cfg.batched_scoring:
+        yield from score_items_batched(cfg, bundle, items, skip)
+        return
     budgets = (english_share_budgets(bundle.tokenizer, cfg.kv_budget, items)
                if cfg.kv == "evict_share" else None)
     yield from score_items(cfg, bundle, items, skip, budgets=budgets)

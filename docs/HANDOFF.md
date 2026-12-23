@@ -27,9 +27,9 @@ Two papers at main-conference quality, with released data, code and dashboard:
 | # | Goal | Done when | If it fails |
 | --- | --- | --- | --- |
 | 1 | Ingest notebook 08 | Gate verdict in RUN_LOG and DECISIONS (Telugu below 76.1, Bengali below 63.5 nats) | Both fail: method turns to act-order and scale search, or the mechanism paper |
-| 2 | Run notebook 09 | Exactness PASS and GPTQ identity PASS logged | Exactness FAIL: fix the diverging policy. Identity FAIL: find the operation that differs on CUDA; do not use the faster pass until fixed |
+| 2 | Run notebook 09 (push only after notebook 08 has finished: one live run per kernel) | Exactness PASS and GPTQ identity PASS logged; batched Belebele table logged | Exactness FAIL: fix the diverging policy. Identity FAIL: find the operation that differs on CUDA; do not use the faster pass until fixed |
 | 3 | Speed grid (notebook 05, 308 runs, about 25 T4-hours projected) | 308 of 308 `DONE` on HF; H-speed tables | Resume in further sessions |
-| 4 | Batched Belebele scoring for v2 evaluations | T4 comparison with batch 1 on FP16, W4 and W3; decided before the v2 preregistration, same for every arm | Keep batch 1 |
+| 4 | Decide on `batched_scoring` for v2 evaluations (code done; T4 comparison on W4 and W3 is in notebook 09) | Accuracy difference and speedup logged; decision made before the v2 preregistration, same for every arm including FP16 | Keep batch 1 |
 | 5 | ParityQuant v2 pilot at 1.5B W3: act-order equal mix (strong baseline) against layer minimax | Effect against seed and rounding-path noise | One fallback design, then the mechanism paper |
 | 6 | v2 preregistration amendment, then confirmatory runs at 1.5B and 3B | Amendment committed before any run | Report the result as it is |
 | 7 | MGSM extraction validation | Blind labels compared with both extractors | Paper rests on Belebele, stated as a limitation |

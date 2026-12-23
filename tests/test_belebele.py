@@ -189,3 +189,41 @@ def test_evict_share_budgets_come_from_the_english_items(bundle, tiny_model_dir,
     en_ctx = len(bb.split_tokens(bundle.tokenizer, *bb.build_prompt(ITEM))[0])
     te_ctx = len(bb.split_tokens(bundle.tokenizer, *bb.build_prompt(long))[0])
     assert budgets == {"x-q1": bb.share_budget(20, n_lang=te_ctx, n_en=en_ctx)}
+
+
+def _varied(n=9):
+    return [{**ITEM, "item_id": f"v{i}", "gold": i % 4, "passage": ITEM["passage"] * (1 + i % 4)}
+            for i in range(n)]
+
+
+def test_batched_scoring_matches_item_scoring_and_resumes_identically(bundle, tiny_model_dir,
+                                                                      monkeypatch):
+    monkeypatch.setattr(bb, "BATCH_TOKENS", 600)
+    cfg = cfg_for(tiny_model_dir, batched_scoring=True)
+    plain = {r["item_id"]: r for r in bb.score_items(cfg_for(tiny_model_dir), bundle, _varied(),
+                                                     set())}
+    rows = {r["item_id"]: r for r in bb.score_items_batched(cfg, bundle, _varied(), set())}
+    assert rows.keys() == plain.keys()
+    for key, row in rows.items():
+        np.testing.assert_allclose(row["letter_logprobs"], plain[key]["letter_logprobs"],
+                                   atol=2e-5)
+        assert row["pred"] == plain[key]["pred"]
+        assert row["input_tokens"] == plain[key]["input_tokens"]
+    rest = list(bb.score_items_batched(cfg, bundle, _varied(), {"v0", "v5"}))
+    assert {r["item_id"] for r in rest} == set(rows) - {"v0", "v5"}
+    assert all(r["letter_logprobs"] == rows[r["item_id"]]["letter_logprobs"] for r in rest)
+
+
+def test_batches_respect_the_padded_token_budget():
+    lengths = [5, 90, 40, 41, 7, 300]
+    out = bb.batches(lengths, max_tokens=120)
+    assert sorted(i for b in out for i in b) == list(range(6))
+    assert all(len(b) == 1 or len(b) * max(lengths[i] for i in b) <= 120 for b in out)
+
+
+def test_batched_scoring_is_hashed_only_when_on(tiny_model_dir):
+    off, on = cfg_for(tiny_model_dir), cfg_for(tiny_model_dir, batched_scoring=True)
+    assert "batched_scoring" not in off.canonical() and off.run_id != on.run_id
+    assert off.model_key() == on.model_key()
+    with pytest.raises(ValueError, match="batched_scoring"):
+        cfg_for(tiny_model_dir, batched_scoring=True, kv="evict")

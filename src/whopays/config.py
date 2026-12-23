@@ -80,6 +80,10 @@ class RunConfig(BaseModel):
     # FLORES: skip the first N devtest items by item ID (the probe's sentences; sixth amendment)
     offset: int = Field(0, ge=0)
 
+    # Belebele with padded single-pass batches instead of one two-pass item at a time. Batch shape
+    # moves FP16 scores slightly, so it is hashed; False is dropped and keeps older run IDs.
+    batched_scoring: bool = False
+
     batch_size: int = Field(8, gt=0)
     tag: str = ""
 
@@ -104,6 +108,8 @@ class RunConfig(BaseModel):
             raise ValueError("kv='evict_share' is defined for belebele only")
         if self.offset and self.task != "flores_nll":
             raise ValueError("offset applies to flores_nll only")
+        if self.batched_scoring and (self.task != "belebele" or self.kv != "full" or self.spec):
+            raise ValueError("batched_scoring needs task='belebele', kv='full' and no speculation")
         if self.spec and self.draft_model is None:
             object.__setattr__(self, "draft_model", DEFAULT_DRAFT)
         return self
@@ -130,6 +136,8 @@ class RunConfig(BaseModel):
             del d["draft_model"], d["spec_k"]
         if not self.offset:
             del d["offset"]
+        if not self.batched_scoring:
+            del d["batched_scoring"]
         return d
 
     @property

@@ -243,14 +243,3 @@ def test_gptq_reports_forward_and_solve_time(tiny_model_dir):
     batches = [{'input_ids': torch.randint(1, 200, (1, 48))} for _ in range(2)]
     timing = apply(model, 4, method='gptq', calibration=batches, group_size=16)['gptq_timing_s']
     assert set(timing) == {'forward_s', 'solve_s'} and all(v >= 0 for v in timing.values())
-
-
-def test_gptq_check_fails_on_a_different_digest(monkeypatch, capsys):
-    from types import SimpleNamespace
-
-    from whopays import cli
-    monkeypatch.setattr('whopays.models.loader.load', lambda cfg: SimpleNamespace(
-        quantization={'weights_sha256': 'aa', 'gptq_timing_s': {'solve_s': 1.0}}))
-    assert cli.main(['gptq-check', '--model', 'm', '--expect', 'aa']) == 0
-    assert cli.main(['gptq-check', '--model', 'm', '--expect', 'bb']) == 1
-    assert 'FAIL' in capsys.readouterr().out

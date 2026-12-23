@@ -32,7 +32,7 @@ cheaper, what was rejected and why, and what is queued. Numbers come from logged
 - T4 saving: not measured yet. Notebook 09 compares the digest with the logged audit weights (run `055e11a89832`) and prints the timing split. The logged 1.5B time is about 650 s per model.
 - Fixed: `gptq_timing_s` was computed but never written to the run folder. It is now in `layer_error.json`. Notebook 08 runs on the older commit and will not have it.
 - Notebook 05 no longer repeats the exactness gate in each session; notebook 09 holds the gate.
-- Next: batched Belebele scoring for v2 (a numeric change, so decided before the v2 preregistration).
+- Built, not adopted: `RunConfig.batched_scoring` scores Belebele in right-padded single-pass batches of at most 8,192 padded tokens. It is hashed when on, and older run IDs are unchanged. On CPU in fp32 it matches item scoring within 2e-5. Notebook 09 measures the FP16 agreement and speed on a T4. If adopted, it applies to every arm of the v2 evaluation, FP16 included; the audit stays item by item.
 
 ### 2026-11-18: planning ParityQuant v2, before the controllability gate
 - Cost picture: remaining WhoPays GPU work is the speed grid (308 runs, about 25 T4-hours projected 2026-11-14). ParityQuant v2 has no logged runs. The prepared gate is 88 runs on 4 quantized 1.5B models, about 2.2 T4-hours (about 1.1 h wall on T4×2), from logged rates: GPTQ about 650 s per 1.5B model, Belebele 62–158 s per language, FLORES devtest about 7 minutes per model.
