@@ -20,7 +20,9 @@ Two papers at main-conference quality, with released data, code and dashboard:
 
 ## In flight
 
-- Notebook 10 on Kaggle (exactness margins, FP16 on GPU 0 and FP32 on GPU 1; about 2–3 h). Fetch with `python scripts/kaggle_run.py fetch 10_exactness_margins`; rows are also on HF in `exactness-margins-Qwen2.5-1.5B-Instruct-{fp16,fp32}/`. Apply the rule in DECISIONS 2026-12-23, which was fixed before launch.
+- Modal, app `whopays` at `0c0ce96`: `modal_run.py margins`, the 4-bit cache FP64 check with an FP32 control (en, th, bn). Rows go to HF in `exactness-margins-qcheck-Qwen2.5-1.5B-Instruct-{fp32,fp64}/`. Apply the rule in DECISIONS 2026-12-23 (extra FP64 check), fixed before launch.
+- Notebook 10 finished (RUN_LOG 26): full cache and eviction ROUNDING, 4-bit cache BUG under its rule. Next: write the disclosed amendment for the policies that are ROUNDING, then settle in notebook 05 whether two GPU workers at once distort timings (`parallel.py` warns against it).
+- `scripts/colab_run.py` is ready but untested: the owner has to sign in once with `~/.local/bin/colab usage`.
 
 ## Queue
 

@@ -248,6 +248,12 @@ This is the timeline of every GPU run and of every check whose numbers someone m
 - **GPTQ identity: PASS.** The faster pass gives the logged digests at W4 (`84daa482...`) and W3 (`0e7de015...`), although torch changed from 2.15.0 to 2.16.0.
 - **Batched Belebele against logged batch 1** (900 items each; changed predictions; accuracy logged/new; seconds logged/new): W4 en 0, 70.33/70.33, 47.6/24.9; th 2, 54.33/54.33, 54.5/59.1; te 5, 29.00/29.22, 117.8/171.4. W3 en 4, 27.33/27.56, 60.1/24.5; th 6, 23.78/23.44, 54.0/58.2; te 6, 24.11/23.89, 112.4/168.5. Faster for English only.
 
+### 26. 2026-12-23, Kaggle T4×2: notebook 10, why the exactness gate failed
+- At `c7ad8d1`, kernel version 14; torch 2.16.0+cu132, Tesla T4 ×2; queued 25 min, then about 2.3 h. Log: `runs/kaggle/10_exactness_margins/20261223T112216Z/`; rows on HF in `exactness-margins-Qwen2.5-1.5B-Instruct-{fp16,fp32}/`.
+- **Cause by the rule fixed before launch (DECISIONS 2026-12-23): full cache ROUNDING, eviction ROUNDING, 4-bit cache BUG.** The notebook 09 FAIL stands.
+- **FP32:** speculative output equals plain greedy on 110 of 110 prompts under every policy. Largest change of a top-two gap, in logits: full 0.00026, eviction 0.00024, 4-bit 0.0248 (4 of 28,160 positions above the 0.01 limit).
+- **FP16:** the notebook 09 counts repeat (93, 91 and 95 of 110 exact). At all 51 divergences the rival token is the runner-up and its gap is at most 0.031 logits. The stock Transformers forward, without our decoding code, picks a different token than the one-token path on 19 of 110 prompts.
+
 ## Results dataset snapshot (2026-11-13)
 
 Superseded: on 2026-12-23 the dataset holds `DONE` for all 858 audit and 308 replication runs, and none of the 308 speed runs.
