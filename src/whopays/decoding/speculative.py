@@ -105,7 +105,7 @@ def generate(bundle, cfg, input_ids: Sequence[int] | torch.Tensor, max_new_token
     EOS and a completed stop string are included in token_ids, matching Transformers.
     steps/target_forwards/target_forward_passes count actual target calls including prefill.
     cache_storage_bytes is the peak target cache storage after policy application.
-    ``trace``, when given, receives the target logits that chose each emitted token.
+    ``trace``, when given, receives the target logits (as FP32) that chose each token.
     """
     if isinstance(input_ids, torch.Tensor):
         if input_ids.ndim == 2 and input_ids.shape[0] == 1:
@@ -156,7 +156,7 @@ def generate(bundle, cfg, input_ids: Sequence[int] | torch.Tensor, max_new_token
     def emit(token, logits):
         generated.append(token)
         if trace is not None:
-            trace.append(logits.clone())
+            trace.append(logits.to(torch.float32, copy=True))
         result["stopped_at_eos"] = token in eos
         if stops:
             text = bundle.tokenizer.decode(generated, skip_special_tokens=True)

@@ -40,7 +40,10 @@ def main(argv: list[str] | None = None) -> int:
     p_margins = sub.add_parser("exactness-margins",
                                help="log top-two logit gaps, speculative against plain greedy")
     p_margins.add_argument("--model", required=True)
-    p_margins.add_argument("--dtype", choices=["fp16", "fp32"], required=True)
+    p_margins.add_argument("--dtype", choices=["fp16", "fp32", "fp64"], required=True)
+    p_margins.add_argument("--policies", nargs="+", default=["full", "quant4", "evict"])
+    p_margins.add_argument("--langs", nargs="+", default=None, help="default: all 11")
+    p_margins.add_argument("--tag", default="", help="separate results folder")
 
     p_grid = sub.add_parser("grid", help="write job lists for the experiment grids")
     p_grid.add_argument("--out", default="configs")
@@ -105,7 +108,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "exactness-margins":
         from whopays.decoding.exactness import margin_summary, run_margins
 
-        print(margin_summary(run_margins(args.model, args.dtype)).to_string(index=False))
+        chosen = {"languages": args.langs} if args.langs else {}
+        rows = run_margins(args.model, args.dtype, policies=args.policies, tag=args.tag, **chosen)
+        print(margin_summary(rows).to_string(index=False))
         return 0
 
     if args.cmd == "smoke":

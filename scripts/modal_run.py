@@ -52,6 +52,7 @@ def main() -> int:
     sub.add_parser("env")
     sub.add_parser("fr3", help="FR-3 check on one T4 (K1 gate, ours, references)")
     sub.add_parser("batchgate", help="MGSM batch 8 vs batch 1 per cache policy, 1.5B, one T4")
+    sub.add_parser("margins", help="4-bit cache gap check in FP32 and FP64, 1.5B, two T4s")
     n = sub.add_parser("notebook")
     n.add_argument("name")
     j = sub.add_parser("jobs")
@@ -94,6 +95,14 @@ def main() -> int:
                     "print(t.to_string(index=False)); print('batch gate:', v); "
                     "raise SystemExit(0 if v == 'PASS' else 3)")
             return modal_app.python.spawn(code).get(timeout=6 * 3600)
+        if args.cmd == "margins":
+            calls = [modal_app.python.spawn(
+                "from whopays.cli import main; from whopays.grids import K1_MODEL; "
+                f"raise SystemExit(main(['exactness-margins', '--model', K1_MODEL, "
+                f"'--dtype', '{d}', '--policies', 'quant4', "
+                "'--langs', 'en', 'th', 'bn', '--tag', 'qcheck']))")
+                for d in ("fp32", "fp64")]
+            return max(c.get(timeout=6 * 3600) for c in calls)
         if args.cmd == "notebook":
             return modal_app.notebook.spawn(args.name).get(timeout=12 * 3600)
         first, rest = _plan(args.spec, args.chunk_minutes)

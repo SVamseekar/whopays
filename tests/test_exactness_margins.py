@@ -87,7 +87,7 @@ def test_planted_mask_bug_is_caught_without_a_token_flip(tiny_model_dir, monkeyp
 
 
 def test_run_margins_resumes_finished_policies(tiny_model_dir, tmp_path, monkeypatch):
-    monkeypatch.setattr(exactness, "mgsm_prompts", lambda tok, n: PROMPTS)
+    monkeypatch.setattr(exactness, "mgsm_prompts", lambda tok, n, langs: PROMPTS)
     b, calls, original = _bundle(tiny_model_dir), [], exactness.margin_rows
     monkeypatch.setattr(exactness, "margin_rows",
                         lambda *a, **k: calls.append(a[3]) or original(*a, **k))
@@ -98,3 +98,17 @@ def test_run_margins_resumes_finished_policies(tiny_model_dir, tmp_path, monkeyp
     pd.testing.assert_frame_equal(first, second)
     summary = exactness.margin_summary(first)
     assert summary.diverged.sum() == 0 and len(summary) == 4
+
+
+def test_fp64_run_is_separate_and_free_of_rounding(tiny_model_dir, tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(exactness, "mgsm_prompts",
+                        lambda tok, n, langs: seen.append(langs) or {"en": PROMPTS["en"]})
+    b = _bundle(tiny_model_dir)
+    rows = exactness.run_margins(str(tiny_model_dir), "fp64", policies=("quant4",),
+                                 languages=("en",), tag="qcheck", root=tmp_path, sync=False,
+                                 loader=lambda cfg: b, max_new_tokens=20)
+    assert seen == [("en",)] and set(rows.kv) == {"quant4"}
+    assert next(b.model.parameters()).dtype == torch.float64
+    assert rows["shift"].max() < 1e-6
+    assert (tmp_path / f"exactness-margins-qcheck-{tiny_model_dir.name}-fp64").is_dir()

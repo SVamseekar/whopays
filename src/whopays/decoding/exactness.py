@@ -200,24 +200,26 @@ def diagnose(rows: pd.DataFrame) -> dict[str, str]:
 
 
 def run_margins(model: str, dtype: str, *, per_language: int = 10, max_new_tokens: int = 256,
-                root=None, sync: bool = True, loader=None) -> pd.DataFrame:
+                policies: Sequence[str] = POLICIES, languages: Sequence[str] = CODES,
+                tag: str = "", root=None, sync: bool = True, loader=None) -> pd.DataFrame:
     """Log the gaps for one precision, one file per policy; finished policies are reused.
 
-    FP32 upcasts the same FP16 weights, so only the arithmetic changes.
+    FP32 and FP64 upcast the same FP16 weights, so only the arithmetic changes. In FP64 the
+    draft stays in FP16 to fit a T4; it only proposes tokens. `tag` names a separate folder.
     """
     from whopays.env import env_info, results_root
     from whopays.io import hub_sync
     from whopays.models.loader import load
 
-    if dtype not in ("fp16", "fp32"):
-        raise ValueError("dtype must be fp16 or fp32")
+    if dtype not in ("fp16", "fp32", "fp64"):
+        raise ValueError("dtype must be fp16, fp32 or fp64")
     root = Path(root) if root is not None else results_root()
-    folder = root / f"exactness-margins-{model.split('/')[-1]}-{dtype}"
+    folder = root / f"exactness-margins{tag and '-' + tag}-{model.split('/')[-1]}-{dtype}"
     if sync and not folder.exists():
         hub_sync.pull_runs(root, [folder.name])
     folder.mkdir(parents=True, exist_ok=True)
     info, bundle, frames = env_info(), None, []
-    for kv in POLICIES:
+    for kv in policies:
         path = folder / f"{kv}.parquet"
         if path.exists():
             stored = pd.read_parquet(path)
@@ -229,7 +231,9 @@ def run_margins(model: str, dtype: str, *, per_language: int = 10, max_new_token
             if dtype == "fp32":
                 bundle.model.float()
                 bundle.draft.float()
-            prompts = mgsm_prompts(bundle.tokenizer, per_language)
+            elif dtype == "fp64":
+                bundle.model.double()
+            prompts = mgsm_prompts(bundle.tokenizer, per_language, languages)
         frame = margin_rows(bundle, model, prompts, kv, max_new_tokens=max_new_tokens)
         frame = frame.assign(dtype=dtype, code_version=info["code_version"])
         partial = path.with_suffix(".tmp")
