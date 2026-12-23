@@ -1,0 +1,42 @@
+# Handoff
+
+Read this second, after `CLAUDE.md`, in every new session. It holds the current goal and the next step. Rewrite it (do not append) before ending a session. History belongs in `RUN_LOG.md`, `DECISIONS.md` and `EFFICIENCY_LOG.md`.
+
+**Last updated:** 2026-12-23
+
+## Goal
+
+Two papers at main-conference quality, with released data, code and dashboard:
+1. **WhoPays:** per-language audit of weight quantization, cache compression and speculative decoding, in quality and speed.
+2. **ParityQuant v2:** a novel method that lowers the worst language's degradation, preregistered before evaluation.
+
+## Session rules
+
+- One session has one goal with a written "done when". Work the queue below from the top.
+- End a session after at most two context windows. Before ending: update this file, run `retrospective`, commit and push.
+- An investigation gets one investigation pass and one fix. If it still fails, record it here and take the fallback in the queue.
+- Never weaken a gate, drop a preregistered cell or hide a negative result to get past a blocker.
+- Speed work must keep outputs bit-identical, or be a logged protocol change made before the affected runs.
+
+## In flight
+
+- Kaggle kernel `souramarti/whopays-runner` version 12: notebook 08, controllability gate, at `c917d2e` (RUN_LOG 24). Check with `python scripts/kaggle_run.py status` (needs `~/.local/bin` on `PATH`).
+
+## Queue
+
+| # | Goal | Done when | If it fails |
+| --- | --- | --- | --- |
+| 1 | Ingest notebook 08 | Gate verdict in RUN_LOG and DECISIONS (Telugu below 76.1, Bengali below 63.5 nats) | Both fail: method turns to act-order and scale search, or the mechanism paper |
+| 2 | Run notebook 09 | Exactness PASS and GPTQ identity PASS logged | Exactness FAIL: fix the diverging policy. Identity FAIL: find the operation that differs on CUDA; do not use the faster pass until fixed |
+| 3 | Speed grid (notebook 05, 308 runs, about 25 T4-hours projected) | 308 of 308 `DONE` on HF; H-speed tables | Resume in further sessions |
+| 4 | Batched Belebele scoring for v2 evaluations | T4 comparison with batch 1 on FP16, W4 and W3; decided before the v2 preregistration, same for every arm | Keep batch 1 |
+| 5 | ParityQuant v2 pilot at 1.5B W3: act-order equal mix (strong baseline) against layer minimax | Effect against seed and rounding-path noise | One fallback design, then the mechanism paper |
+| 6 | v2 preregistration amendment, then confirmatory runs at 1.5B and 3B | Amendment committed before any run | Report the result as it is |
+| 7 | MGSM extraction validation | Blind labels compared with both extractors | Paper rests on Belebele, stated as a limitation |
+| 8 | Audit paper: speed section, figures, full prior-art search | `adversarial-review` passed on every claim | — |
+| 9 | 7B check, dataset release, dashboard | Release checklist in the PRD | — |
+
+## Needs the owner
+
+- MGSM blind labels (item 7): approval to prepare a labelling sheet was asked on 2026-12-23.
+- Account logins or tokens, if Kaggle or HF credentials expire.

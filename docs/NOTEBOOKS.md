@@ -83,7 +83,8 @@ Never paste a token into a notebook cell.
 | `02_replicate_uniform.ipynb` | Kaggle | Uniform W8/W4/W3 × calibration language × 3 seeds on 1.5B | M1 |
 | `03_sensitivity_probe.ipynb` | Kaggle | Per-layer × bits × language NLL profile on 1.5B (K2 gate) | M1 |
 | `04_audit_grid.ipynb` | Kaggle (background) | Takes a job list (a slice of the 12-cell grid) and runs it resumably | M2 |
-| `05_speed_grid.ipynb` | Kaggle | Speculative on/off over the 12 cells, MGSM subset, batch size 1 | M2 |
+| `05_speed_grid.ipynb` | Kaggle | Speculative on/off over the 12 cells, MGSM subset, batch size 1. Needs a logged notebook 09 PASS | M2 |
+| `09_exactness_and_gptq_check.ipynb` | Kaggle | T4 gates: speculative exactness (FR-5) and bit identity of the faster GPTQ pass | M2 |
 | `06_parityquant_eval.ipynb` | Kaggle | Evaluates bit maps produced locally by `parityquant/allocate.py` | M4 |
 | `07_scale_7b.ipynb` | Kaggle T4×2 | 7B confirmation | M5 |
 | `analysis.ipynb` | M1, CPU | Pull Parquet, stats, figures. Never needs a GPU | M3+ |

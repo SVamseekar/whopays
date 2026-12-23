@@ -37,6 +37,7 @@ from whopays.quant.fakequant import (
     capture_block_inputs,
     linear_layers,
     resolve_bitmap,
+    run_stage,
 )
 from whopays.quant.gptq import quantize_weight
 
@@ -280,36 +281,29 @@ def quantize_by_language(model, bits, batches_by_lang: Mapping[str, list], *,
               for lang, batches in batches_by_lang.items()}
     timing["capture_s"] = time.perf_counter() - t0
     errors, weights, solves = {}, {}, 0
-    current = {"lang": None}
     for index, block_name in enumerate(order):
         block = model.get_submodule(block_name)
         for stage in _stages(block_name, blocks[block_name]):
-            hs = {n: {lang: torch.zeros(layers[n].in_features, layers[n].in_features,
-                                        device=layers[n].weight.device, dtype=torch.float32)
-                      for lang in inputs} for n in stage}
-            counts = {n: dict.fromkeys(inputs, 0) for n in stage}
-
-            def hook_for(n, hs=hs, counts=counts):
-                def collect(module, inp):
-                    x = inp[0].detach().reshape(-1, module.in_features).float()
-                    hs[n][current["lang"]].addmm_(x.T, x)
-                    counts[n][current["lang"]] += len(x)
-                return collect
-
-            hooks = [layers[n].register_forward_pre_hook(hook_for(n)) for n in stage]
+            width = layers[stage[0]].in_features
+            shared = {}
             t0 = time.perf_counter()
-            try:
-                for lang, stream in inputs.items():
-                    current["lang"] = lang
-                    for args, kwargs in stream:
-                        block(*args, **kwargs)
-            finally:
-                for hook in hooks:
-                    hook.remove()
+            for lang, stream in inputs.items():
+                h = torch.zeros(width, width, device=device, dtype=torch.float32)
+                count = 0
+
+                def collect(x, h=h, width=width):
+                    nonlocal count
+                    x = x.reshape(-1, width).float()
+                    h.addmm_(x.T, x)
+                    count += len(x)
+
+                run_stage(block, stream, [layers[n] for n in stage], collect)
+                h /= count
+                shared[lang] = h
             _sync(device)
             timing["forward_s"] += time.perf_counter() - t0
             for n in stage:
-                per = {lang: hs[n].pop(lang) / counts[n][lang] for lang in inputs}
+                per = shared  # projections of one stage share their input, so their Hessians
                 w = layers[n].weight.float()
                 if solve_device is not None:
                     per = {lang: h.to(solve_device) for lang, h in per.items()}

@@ -199,6 +199,41 @@ def test_gptq_weights_digest_is_reproducible_and_sensitive(tiny_model_dir):
     assert len(digests[0]) == 64
 
 
+def test_gptq_shortcuts_are_bit_identical_to_full_passes(tiny_model_dir):
+    """Shared Hessians, shared factors and early exit against the plain algorithm: a full
+    block pass and an own Hessian for every projection, then the quantized block's output."""
+    from whopays.config import RunConfig
+    from whopays.models.loader import load
+    from whopays.quant import fakequant as fq
+    cfg = RunConfig(model=str(tiny_model_dir), task='belebele', lang='en')
+    torch.manual_seed(1)
+    batches = [{'input_ids': torch.randint(1, 200, (1, 64))} for _ in range(3)]
+    fast, plain = load(cfg, 'cpu').model, load(cfg, 'cpu').model
+    fq.apply(fast, 3, method='gptq', calibration=batches, group_size=16)
+    layers = fq.linear_layers(plain)
+    for index, block in enumerate(plain.model.layers):
+        name = f'model.layers.{index}'
+        captured = fq.capture_block_inputs(plain, block, batches)
+        for stage in fq._stages(name, [n for n in layers if n.startswith(name + '.')]):
+            hs = {n: fq.activation_hessian(plain, layers[n], batches, block=block,
+                                           captured=captured) for n in stage}
+            for n in stage:
+                layers[n].weight.data.copy_(quantize_weight(layers[n].weight, hs[n], 3, 16))
+    assert fq.weights_digest(layers, layers) == fq.weights_digest(fq.linear_layers(fast), layers)
+
+
+def test_gptq_stage_passes_stop_before_the_rest_of_the_block(tiny_model_dir):
+    from whopays.config import RunConfig
+    from whopays.models.loader import load
+    from whopays.quant import fakequant as fq
+    model = load(RunConfig(model=str(tiny_model_dir), task='belebele', lang='en'), 'cpu').model
+    calls = []
+    model.model.layers[0].mlp.down_proj.register_forward_hook(lambda *a: calls.append(1))
+    batches = [{'input_ids': torch.randint(1, 200, (1, 32))} for _ in range(2)]
+    fq.apply(model, 4, method='gptq', calibration=batches, group_size=16)
+    assert len(calls) == len(batches)  # only the final pass that feeds the next block
+
+
 def test_gptq_reports_forward_and_solve_time(tiny_model_dir):
     from whopays.config import RunConfig
     from whopays.models.loader import load
@@ -208,3 +243,14 @@ def test_gptq_reports_forward_and_solve_time(tiny_model_dir):
     batches = [{'input_ids': torch.randint(1, 200, (1, 48))} for _ in range(2)]
     timing = apply(model, 4, method='gptq', calibration=batches, group_size=16)['gptq_timing_s']
     assert set(timing) == {'forward_s', 'solve_s'} and all(v >= 0 for v in timing.values())
+
+
+def test_gptq_check_fails_on_a_different_digest(monkeypatch, capsys):
+    from types import SimpleNamespace
+
+    from whopays import cli
+    monkeypatch.setattr('whopays.models.loader.load', lambda cfg: SimpleNamespace(
+        quantization={'weights_sha256': 'aa', 'gptq_timing_s': {'solve_s': 1.0}}))
+    assert cli.main(['gptq-check', '--model', 'm', '--expect', 'aa']) == 0
+    assert cli.main(['gptq-check', '--model', 'm', '--expect', 'bb']) == 1
+    assert 'FAIL' in capsys.readouterr().out

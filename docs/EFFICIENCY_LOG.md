@@ -26,6 +26,14 @@ cheaper, what was rejected and why, and what is queued. Numbers come from logged
 
 ## Passes
 
+### 2026-12-23: GPTQ pass, before notebook 09
+- Repeated work found in `_gptq_blocks`: each decoder block ran in full once per stage (four times) to collect Hessians, although each stage needs the block only up to its own inputs; `q/k/v` and `gate/up` receive the same tensor, but each accumulated its own Hessian and factorized it separately.
+- Acted: `run_stage` stops each pass at the stage's inputs, and projections that share an input share one Hessian and one factorization. The weight digests of four seeded tiny models are unchanged on CPU, and a test compares the pass with the plain algorithm. The per-language pass (`parityquant.langgptq`) uses the same code.
+- T4 saving: not measured yet. Notebook 09 compares the digest with the logged audit weights (run `055e11a89832`) and prints the timing split. The logged 1.5B time is about 650 s per model.
+- Fixed: `gptq_timing_s` was computed but never written to the run folder. It is now in `layer_error.json`. Notebook 08 runs on the older commit and will not have it.
+- Notebook 05 no longer repeats the exactness gate in each session; notebook 09 holds the gate.
+- Next: batched Belebele scoring for v2 (a numeric change, so decided before the v2 preregistration).
+
 ### 2026-11-18: planning ParityQuant v2, before the controllability gate
 - Cost picture: remaining WhoPays GPU work is the speed grid (308 runs, about 25 T4-hours projected 2026-11-14). ParityQuant v2 has no logged runs. The prepared gate is 88 runs on 4 quantized 1.5B models, about 2.2 T4-hours (about 1.1 h wall on T4×2), from logged rates: GPTQ about 650 s per 1.5B model, Belebele 62–158 s per language, FLORES devtest about 7 minutes per model.
 - Candidates. Repeated work: reuse the replication grid's multilingual W3 seeds 0–2 and FP16 runs as the gate's comparison (done: same fields, so the runs pair by item without new GPU time; saves 3 models, about 1.6 T4-hours). Idle hardware: run the 0.5B v2 pilot on the M1 instead of a T4 (done; exploratory only). Cheaper measurement: gate on held-out FLORES NLL first and add Belebele only if the gate passes (rejected: Belebele is 40% of each model's time, and the owner wants calibrated accuracy beside NLL from the start). Cheaper method: drop the global outer loop (5–8 GPTQ passes per model) for a single pass with layer-local reweighting; the M1 run measures the solve overhead of K steps before any T4 cost. Statistical efficiency: pair seeds across methods (common calibration draws), so method contrasts do not pay the 5–7 nat seed spread twice; to be written into the amendment.

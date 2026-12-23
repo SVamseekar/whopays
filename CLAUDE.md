@@ -1,6 +1,6 @@
 # CLAUDE.md — WhoPays + ParityQuant
 
-Read this first, every session. Then read `docs/BUILD_PLAN.md` to find the next unfinished task.
+Read this first, every session. Then read `docs/HANDOFF.md` for the current goal, in-flight runs and the next step. `docs/BUILD_PLAN.md` is the full task list.
 
 ## What this project is
 

@@ -7,7 +7,7 @@ from contextlib import suppress
 
 import torch
 
-from whopays.quant.gptq import quantize_weight
+from whopays.quant.gptq import factorize, quantize_weight
 from whopays.quant.rtn import quantize
 
 
@@ -116,12 +116,40 @@ def _stages(block_name, names):
     return [s for s in stages if s]
 
 
-def _hessian_hook(hessians, counts, name):
-    def hook(module, args):
-        x = args[0].detach().reshape(-1, module.in_features).float()
-        hessians[name].addmm_(x.T, x)
-        counts[name] += len(x)
-    return hook
+class StageDone(Exception):
+    """Raised once every projection of a stage has seen its input: the rest of the block
+    cannot change the statistics, so it is not computed."""
+
+
+def run_stage(block, inputs, modules, collect):
+    """Feed `inputs` through `block`, calling `collect(x)` once per batch with the input the
+    stage's projections share, and stop each pass there.
+
+    Projections of one stage receive the same tensor object (`STAGES`), so one collection
+    serves all of them; a model where that does not hold is refused.
+    """
+    seen = []
+
+    def hook(_module, args):
+        if seen and args[0] is not seen[0]:
+            raise ValueError('projections of one GPTQ stage do not share their input')
+        seen.append(args[0])
+        if len(seen) == len(modules):
+            collect(args[0].detach())
+            raise StageDone
+
+    hooks = [m.register_forward_pre_hook(hook) for m in modules]
+    try:
+        for args, kwargs in inputs:
+            seen.clear()
+            with suppress(StageDone):
+                block(*args, **kwargs)
+            if len(seen) != len(modules):
+                raise ValueError('empty calibration activations for a GPTQ stage')
+    finally:
+        seen.clear()
+        for h in hooks:
+            h.remove()
 
 
 @torch.no_grad()
@@ -129,6 +157,10 @@ def _gptq_blocks(model, bitmap, calibration, group_size, timing=None):
     """Layer-by-layer GPTQ: capture the first block's inputs once, then feed each quantized
     block's outputs to the next (Frantar et al., 2023). Equivalent to recapturing every
     block's inputs from the partly quantized model, at one forward pass instead of L.
+
+    Each stage's pass stops at the projections it measures, and projections that share an
+    input share one Hessian and one factorization. Both skip repeated work only: the weights
+    are bit-identical to running every pass in full (tests/test_quant.py).
 
     Returns each layer's relative output error on its calibration inputs,
     tr(D H D^T) / tr(W H W^T) with D = W - Q and H = E[x x^T]: the GPTQ objective
@@ -168,35 +200,35 @@ def _gptq_blocks(model, bitmap, calibration, group_size, timing=None):
         if index and int(block_name.split('.')[2]) != int(order[index - 1].split('.')[2]) + 1:
             raise ValueError('GPTQ blocks must be consecutive to propagate inputs')
         for stage in _stages(block_name, blocks[block_name]):
-            hessians = {n: torch.zeros(layers[n].in_features, layers[n].in_features,
-                                       device=layers[n].weight.device, dtype=torch.float32)
-                        for n in stage}
-            counts = dict.fromkeys(stage, 0)
+            width = layers[stage[0]].in_features
+            h = torch.zeros(width, width, device=device, dtype=torch.float32)
+            count = 0
 
-            hooks = [layers[n].register_forward_pre_hook(_hessian_hook(hessians, counts, n))
-                     for n in stage]
+            def collect(x, h=h, width=width):
+                nonlocal count
+                x = x.reshape(-1, width).float()
+                h.addmm_(x.T, x)
+                count += len(x)
+
             sync()
             t0 = time.perf_counter()
-            try:
-                for args, kwargs in inputs:
-                    block(*args, **kwargs)
-            finally:
-                for hook in hooks:
-                    hook.remove()
+            run_stage(block, inputs, [layers[n] for n in stage], collect)
             sync()
             timing["forward_s"] += time.perf_counter() - t0
             t0 = time.perf_counter()
+            h /= count
+            if not torch.isfinite(h).all():
+                raise ValueError(f'non-finite calibration activations for {stage}')
+            factor = factorize(h)
             for n in stage:
-                if not counts[n]:
-                    raise ValueError(f'empty calibration activations for {n}')
-                h = hessians.pop(n) / counts[n]
                 w = layers[n].weight.float()
-                q = quantize_weight(layers[n].weight, h, bitmap[n], group_size)
+                q = quantize_weight(layers[n].weight, h, bitmap[n], group_size, factor=factor)
                 d = w - q.float()
                 energy = float(((w @ h) * w).sum())
                 errors[n] = float(((d @ h) * d).sum()) / energy if energy > 0 else 0.0
                 layers[n].weight.copy_(q)
-                del h, w, q, d
+                del w, q, d
+            del h, factor, collect
             sync()
             timing["solve_s"] += time.perf_counter() - t0
         if index + 1 < len(order):

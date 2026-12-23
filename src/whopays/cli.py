@@ -29,6 +29,13 @@ def main(argv: list[str] | None = None) -> int:
     p_smoke.add_argument("--n", type=int, default=20, help="items per language")
     p_smoke.add_argument("--langs", nargs="+", default=["en", "te"])
 
+    p_check = sub.add_parser("gptq-check", help="quantize once and compare the weight digest")
+    p_check.add_argument("--model", required=True)
+    p_check.add_argument("--weight", default="w3_gptq")
+    p_check.add_argument("--calib", default="multi")
+    p_check.add_argument("--seed", type=int, default=0)
+    p_check.add_argument("--expect", help="logged weights_sha256")
+
     p_grid = sub.add_parser("grid", help="write job lists for the experiment grids")
     p_grid.add_argument("--out", default="configs")
 
@@ -82,6 +89,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "parityquant":
         return solve_parity(args.model, args.root, args.out)
+
+    if args.cmd == "gptq-check":
+        return gptq_check(args.model, args.weight, args.calib, args.seed, args.expect)
 
     if args.cmd == "smoke":
         return smoke(args.model, args.langs, args.n, args.device)
@@ -140,6 +150,28 @@ def solve_parity(model: str, root: str, out: str) -> int:
     for path in write_plan(plan, out, model.split("-")[-2]):
         print("wrote", path)
     return 0
+
+
+def gptq_check(model: str, weight: str, calib: str, seed: int, expect: str | None) -> int:
+    """Quantize once and compare the weight digest with a logged one; prints the timing split.
+
+    Non-zero exit on a mismatch: a GPTQ speed change must reproduce the logged weights.
+    """
+    import time
+
+    from whopays.config import RunConfig
+    from whopays.models.loader import load
+
+    cfg = RunConfig(model=model, task="flores_nll", lang="en", weight=weight, calib=calib,
+                    seed=seed)
+    start = time.monotonic()
+    summary = load(cfg).quantization
+    digest = summary["weights_sha256"]
+    state = "NO REFERENCE" if not expect else "PASS" if digest == expect else "FAIL"
+    print(f"gptq-check {state}: {model} {weight} {calib} seed {seed} "
+          f"timing={summary.get('gptq_timing_s')} total_s={time.monotonic() - start:.0f}")
+    print(f"digest   {digest}\nexpected {expect}")
+    return int(state == "FAIL")
 
 
 def smoke(model: str, langs: list[str], n: int, device: str | None) -> int:
