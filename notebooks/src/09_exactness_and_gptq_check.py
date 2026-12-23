@@ -3,7 +3,7 @@
 #
 # 1. **Exactness (FR-5), GPU 0:** speculative output must equal plain greedy, token for token,
 #    over 110 prompts (10 per language) under every cache policy, running past EOS so flushes
-#    occur. A PASS allows `COMPRESSED_BLOCK_VERIFIED` to be set for the speed grid.
+#    occur. It failed on 2026-12-23 (RUN_LOG 25); notebook 10 diagnoses the cause.
 # 2. **GPTQ weight identity, GPU 1:** the faster GPTQ pass must reproduce the logged audit
 #    weights (1.5B, W4 and W3, multilingual, seed 0) bit for bit. Batched Belebele scoring is
 #    then compared with the logged item-by-item runs on the same weights (en, th, te).

@@ -84,6 +84,10 @@ class RunConfig(BaseModel):
     # moves FP16 scores slightly, so it is hashed; False is dropped and keeps older run IDs.
     batched_scoring: bool = False
 
+    # MGSM speed runs: plain and speculative decoding both use decoding.speculative.generate, so
+    # their times differ by the method and not by the generation loop. False is dropped.
+    timing: bool = False
+
     batch_size: int = Field(8, gt=0)
     tag: str = ""
 
@@ -110,6 +114,8 @@ class RunConfig(BaseModel):
             raise ValueError("offset applies to flores_nll only")
         if self.batched_scoring and (self.task != "belebele" or self.kv != "full" or self.spec):
             raise ValueError("batched_scoring needs task='belebele', kv='full' and no speculation")
+        if self.timing and (self.task != "mgsm" or self.batch_size != 1):
+            raise ValueError("timing needs task='mgsm' and batch_size=1")
         if self.spec and self.draft_model is None:
             object.__setattr__(self, "draft_model", DEFAULT_DRAFT)
         return self
@@ -138,6 +144,8 @@ class RunConfig(BaseModel):
             del d["offset"]
         if not self.batched_scoring:
             del d["batched_scoring"]
+        if not self.timing:
+            del d["timing"]
         return d
 
     @property

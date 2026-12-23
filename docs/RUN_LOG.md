@@ -254,6 +254,13 @@ This is the timeline of every GPU run and of every check whose numbers someone m
 - **FP32:** speculative output equals plain greedy on 110 of 110 prompts under every policy. Largest change of a top-two gap, in logits: full 0.00026, eviction 0.00024, 4-bit 0.0248 (4 of 28,160 positions above the 0.01 limit).
 - **FP16:** the notebook 09 counts repeat (93, 91 and 95 of 110 exact). At all 51 divergences the rival token is the runner-up and its gap is at most 0.031 logits. The stock Transformers forward, without our decoding code, picks a different token than the one-token path on 19 of 110 prompts.
 
+### 27. 2026-12-23, Modal T4 ×2: 4-bit cache exactness in FP64, with an FP32 control
+- At `0c0ce96`; torch 2.15.0+cu132; 30 prompts (en, th, bn), 7,680 positions per precision. Modal preempted the FP64 container once and restarted it. Cost: $1.00. Rows on HF in `exactness-margins-qcheck-Qwen2.5-1.5B-Instruct-{fp32,fp64}/`.
+- **Verdict by the rule fixed before launch (DECISIONS 2026-12-23): UNRESOLVED.** The largest FP64 change of a top-two gap is 0.000278 logits, above the ROUNDING limit of 0.0001 and below the BUG limit of 0.01.
+- **FP32 control:** informative. Its largest change is 0.0248, as on Kaggle (RUN_LOG 26); 4 positions exceed 0.01 and 545 exceed 0.0001.
+- **FP64:** no position exceeds 0.001 and 10 exceed 0.0001. No prompt diverged in either precision.
+- **Flaw in the test, found afterwards:** `kv.policies.fake_quant` computes in FP32 whatever the model precision, so the 4-bit rounding step was never in FP64. This may explain the remaining change; it was not tested.
+
 ## Results dataset snapshot (2026-11-13)
 
 Superseded: on 2026-12-23 the dataset holds `DONE` for all 858 audit and 308 replication runs, and none of the 308 speed runs.

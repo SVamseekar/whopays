@@ -20,8 +20,7 @@ Two papers at main-conference quality, with released data, code and dashboard:
 
 ## In flight
 
-- Modal, app `whopays` at `0c0ce96`: `modal_run.py margins`, the 4-bit cache FP64 check with an FP32 control (en, th, bn). Rows go to HF in `exactness-margins-qcheck-Qwen2.5-1.5B-Instruct-{fp32,fp64}/`. Apply the rule in DECISIONS 2026-12-23 (extra FP64 check), fixed before launch.
-- Notebook 10 finished (RUN_LOG 26): full cache and eviction ROUNDING, 4-bit cache BUG under its rule. Next: write the disclosed amendment for the policies that are ROUNDING, then settle in notebook 05 whether two GPU workers at once distort timings (`parallel.py` warns against it).
+- No GPU job is running.
 - `scripts/colab_run.py` is ready but untested: the owner has to sign in once with `~/.local/bin/colab usage`.
 
 ## Queue
@@ -29,13 +28,13 @@ Two papers at main-conference quality, with released data, code and dashboard:
 | # | Goal | Done when | If it fails |
 | --- | --- | --- | --- |
 | 1 | ~~Ingest notebook 08~~ Done 2026-12-23: gate passed for both languages | — | — |
-| 2 | **Next.** Fix the exactness FAIL (RUN_LOG 25: full 93, quant4 91, evict 95 of 110 exact). Use `investigate-then-research`. First log the top-two logit margin at each first divergence, for block and one-token forwards, to test the FP16 near-tie hypothesis against a logic bug. GPTQ identity passed, so the faster pass may be used | Cause shown by logged margins; gate PASS, or a disclosed amendment decided from the evidence | Never relabel the FAIL. One fix, then report speed without the failing speculative cells |
-| 3 | Speed grid (notebook 05, 308 runs, about 25 T4-hours projected). **Blocked by item 2** | 308 of 308 `DONE` on HF; H-speed tables | Resume in further sessions |
+| 2 | ~~Exactness FAIL~~ Closed 2026-12-23 (RUN_LOG 26, 27; ninth amendment): full cache and eviction are rounding and may use block verification; the 4-bit cache is unresolved, so its 44 speculative runs are left out | — | — |
+| 3 | **Next.** Speed grid (notebook 05, now 264 runs, all with `timing: true`). First, a short Kaggle test: time the same cells with one worker and with two workers at once. `parallel.py` warns against two for speed runs, but notebook 05 uses `run_parallel`. Also measure the cost of cache-size accounting per target call. Fix the pass limit before the test (DECISIONS names 5%) | Worker setup decided from the test; 264 of 264 `DONE` on HF; H-speed tables | One worker per session; resume in further sessions |
 | 4 | Decide on `batched_scoring` for v2 evaluations. T4 comparison logged (RUN_LOG 25): 0 to 6 of 900 predictions change, and only English gets faster | Decision made before the v2 preregistration, same for every arm including FP16 | Keep batch 1 |
 | 5 | ParityQuant v2 pilot at 1.5B W3: act-order equal mix (strong baseline) against layer minimax, all arms on one torch version | Effect against seed and rounding-path noise | One fallback design, then the mechanism paper |
 | 6 | v2 preregistration amendment, then confirmatory runs at 1.5B and 3B | Amendment committed before any run | Report the result as it is |
 | 7 | ~~MGSM extraction validation~~ Done 2026-12-23: answer-word matches both readers more often than the last number; readers agree with each other on 60 of 90 items. Primary score unchanged; MGSM claims still need both extractors (DECISIONS 2026-12-23) | — | — |
-| 8 | Audit paper: speed section, figures, full prior-art search | `adversarial-review` passed on every claim | — |
+| 8 | Audit paper. No draft exists: write the quality half (introduction, method, results, limitations) while the speed grid runs, then the speed section, figures and full prior-art search | `adversarial-review` passed on every claim | — |
 | 9 | 7B check, dataset release, dashboard | Release checklist in the PRD | — |
 
 ## Needs the owner

@@ -1,5 +1,6 @@
 """Offline decoder checks with planted token schedules and real Qwen cache updates."""
 
+import pytest
 import torch
 
 from whopays.config import RunConfig
@@ -82,7 +83,7 @@ def test_evict_uses_absolute_positions_and_sequential_verification(tiny_model_di
     scheduled(bundle.draft, lambda p: 9, monkeypatch)
     plain = generate(bundle, cfg.model_copy(update={"spec": False}), list(range(1, 9)), 12)
     calls.clear()
-    actual = generate(bundle, cfg, list(range(1, 9)), 12)
+    actual = generate(bundle, cfg, list(range(1, 9)), 12, compressed_block=False)
     assert actual["token_ids"] == plain["token_ids"] == [3 + p % 5 for p in range(7, 19)]
     assert actual["verification_mode"] == "sequential"
     assert actual["target_forwards"] == len(calls) == 12
@@ -185,7 +186,7 @@ def test_sequential_verification_counts_rejected_draft_block_suffix(tiny_model_d
     bundle = load(cfg, "cpu")
     scheduled(bundle.model, lambda p: 3, monkeypatch)
     scheduled(bundle.draft, lambda p: 3 if p % 3 == 1 else 4, monkeypatch)
-    actual = generate(bundle, cfg, [1, 2], 7)
+    actual = generate(bundle, cfg, [1, 2], 7, compressed_block=False)
     assert actual["token_ids"] == [3] * 7
     # Five blocks accept 1,0,1,0,1; the discarded suffix still counts as proposed.
     assert actual["proposed_tokens"] == 4 + 4 + 4 + 2 + 1
@@ -215,3 +216,39 @@ def test_run_retains_effective_batch_size(tiny_model_dir, tmp_path, monkeypatch)
         assert row["batch_size"] == row["requested_batch_size"] == 2
         assert row["effective_batch_size"] == 1
         assert row["steps"] == row["target_forwards"]
+
+
+def test_block_verification_is_on_only_for_cleared_cache_policies(tiny_model_dir):
+    from whopays.decoding.speculative import BLOCK_POLICIES
+
+    assert sorted(BLOCK_POLICIES) == ["evict", "full"]  # DECISIONS 2026-12-23, ninth amendment
+    for kv, mode in (("full", "block"), ("evict", "block"), ("quant4", "sequential")):
+        cfg = config(tiny_model_dir, kv=kv)
+        assert generate(load(cfg, "cpu"), cfg, [1, 2, 3], 4)["verification_mode"] == mode
+
+
+def test_timing_runs_use_one_loop_for_both_arms(tiny_model_dir, monkeypatch):
+    monkeypatch.setattr(mgsm, "MAX_NEW_TOKENS", 3)
+    for kv in ("full", "quant4", "evict"):
+        cfg = config(tiny_model_dir, kv=kv, timing=True, batch_size=1)
+        bundle = load(cfg, "cpu")
+
+        def forbidden(*args, **kwargs):
+            raise AssertionError("timing runs must not use another generation loop")
+
+        monkeypatch.setattr(bundle.model, "generate", forbidden)
+        monkeypatch.setattr(mgsm, "_generate_evicting", forbidden)
+        plain = mgsm.generate_batch(bundle, cfg.model_copy(update={"spec": False}), ["A"])[0]
+        spec = mgsm.generate_batch(bundle, cfg, ["A"])[0]
+        assert plain["draft_forwards"] == 0 < spec["draft_forwards"]
+        assert plain["target_forwards"] > 0
+        monkeypatch.undo()
+        monkeypatch.setattr(mgsm, "MAX_NEW_TOKENS", 3)
+
+
+def test_timing_is_hashed_only_when_on(tiny_model_dir):
+    cfg = config(tiny_model_dir)
+    timed = config(tiny_model_dir, timing=True, batch_size=1)
+    assert "timing" not in cfg.canonical() and timed.run_id != cfg.run_id
+    with pytest.raises(ValueError, match="timing"):
+        config(tiny_model_dir, timing=True, batch_size=8)

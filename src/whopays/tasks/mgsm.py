@@ -146,7 +146,7 @@ def truncate_at_stop(text: str, lang: str) -> tuple[str, bool]:
 def generate_batch(bundle, cfg: RunConfig, prompts: Sequence[str]) -> list[dict]:
     if cfg.spec and bundle.draft is None:
         raise NotImplementedError("M2 speculative generation needs a bundle loaded with a draft")
-    if cfg.spec or cfg.kv not in BATCHED_KV:
+    if cfg.spec or cfg.timing or cfg.kv not in BATCHED_KV:
         from whopays.decoding.speculative import generate
 
         results = []

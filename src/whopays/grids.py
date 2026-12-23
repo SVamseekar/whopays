@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from whopays.decoding.speculative import BLOCK_POLICIES
+
 QWEN = {size: f"Qwen/Qwen2.5-{size}-Instruct" for size in ("0.5B", "1.5B", "3B", "7B")}
 K1_MODEL = QWEN["1.5B"]
 M0_MODELS = (QWEN["1.5B"], QWEN["0.5B"], QWEN["3B"])  # K1 model first: it gates everything
@@ -71,17 +73,19 @@ def exploratory_evict_share_grid(models: Sequence[str] = (QWEN["1.5B"],)) -> lis
 
 
 def speed_grid(models: Sequence[str] = (QWEN["1.5B"],)) -> list[dict]:
-    """Paired first 30 MGSM items per language: 12 cells × draft off/on = the PRD's 24."""
+    """First 30 MGSM items per language: 12 cells draft off, and the 8 cells with a cleared
+    cache policy also draft on. The 4 speculative 4-bit-cache cells of the PRD's 24 are left
+    out: their exactness check is UNRESOLVED (RUN_LOG 27, ninth amendment)."""
     return [{"model": m, "task": "mgsm", "lang": "all", "limit": 30, "kv": kv, "spec": spec,
-             "batch_size": 1, **w}
+             "batch_size": 1, "timing": True, **w}
             for m in models for w in _primary_cells() for kv in ("full", "quant4", "evict")
-            for spec in (False, True)]
+            for spec in (False, True) if not spec or kv in BLOCK_POLICIES]
 
 
 def speed_subset(models: Sequence[str] = (QWEN["3B"],)) -> list[dict]:
     """The second model's 4 speed cells: FP16 and W4, full cache, draft off/on."""
     return [{"model": m, "task": "mgsm", "lang": "all", "limit": 30, "kv": "full", "spec": spec,
-             "batch_size": 1, **w}
+             "batch_size": 1, "timing": True, **w}
             for m in models for w in _primary_cells() if w["weight"] in ("fp16", "w4_gptq")
             for spec in (False, True)]
 

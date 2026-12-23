@@ -44,9 +44,10 @@ def test_speed_pairs_same_subset_and_configuration():
     assert all(j.task == 'mgsm' and j.limit == 30 for j in jobs)
     off = [j for j in jobs if not j.spec]
     on = [j for j in jobs if j.spec]
-    assert len(off) == len(on)
-    assert {j.model_copy(update={'spec': False, 'draft_model': None}).run_id for j in on} == {
-        j.run_id for j in off}
+    # Every speculative run has its plain partner; the plain 4-bit runs have no speculative one.
+    paired = {j.run_id for j in off if j.kv != 'quant4'}
+    assert {j.model_copy(update={'spec': False, 'draft_model': None}).run_id for j in on} == paired
+    assert all(j.timing for j in jobs)
 
 
 def test_replication_has_reference_and_calibration_conditions():
@@ -74,9 +75,12 @@ def test_audit_replicates_calibration_only_on_belebele():
         assert {(j.calib, j.seed) for j in mgsm if j.weight == 'w4_gptq'} == {('multi', 0)}
 
 
-def test_speed_grid_has_the_prd_24_primary_cells():
+def test_speed_grid_leaves_out_only_the_unresolved_speculative_4bit_cells():
     jobs = [j for j in load_jobs(speed_grid()) if j.lang == 'en']
-    assert len(jobs) == 24
+    assert len(jobs) == 20  # the PRD's 24 minus 4 weights x quant4 x draft on
+    assert not [j for j in jobs if j.kv == 'quant4' and j.spec]
+    assert len([j for j in jobs if j.kv == 'quant4']) == 4
+    assert len(load_jobs(speed_grid() + speed_subset())) == 264
     assert {j.weight for j in jobs} == {'fp16', 'w8_rtn', 'w4_gptq', 'w3_gptq'}
     assert all(j.batch_size == 1 for j in jobs)
 

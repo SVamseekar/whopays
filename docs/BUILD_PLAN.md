@@ -115,8 +115,8 @@ experiment is authorized by a passing unit test alone.
 - [ ] `decoding/speculative.py`: greedy draft-verify, k = 4, logging. The exactness test against plain greedy is mandatory (FR-5).
   - [x] CPU exactness, rejection/EOS/stop/boundary tests and MGSM integration. Full cache
     uses block verification; compressed caches use a labelled sequential correctness control.
-  - [x] CPU: exact block verification for eviction and quantized caches, off behind `COMPRESSED_BLOCK_VERIFIED`; gate code in `decoding/exactness.py`.
-  - [ ] Multilingual T4 exactness gate (notebook 05), then set the flag.
+  - [x] CPU: exact block verification for eviction and quantized caches, enabled per policy by `BLOCK_POLICIES`; gate code in `decoding/exactness.py`.
+  - [x] Multilingual T4 exactness gate (notebook 09): FAIL in FP16 (RUN_LOG 25). Diagnosed as rounding for the full cache and eviction, unresolved for the 4-bit cache (RUN_LOG 26, 27); ninth amendment.
 - [ ] `configs/` generator for the 12-cell × 2-model grid, plus job-list slices sized at ≤ 10 h each.
   - [x] CPU: `whopays.cli grid` writes the job lists; `whopays.cli plan` projects GPU-hours and writes slices from logged baselines.
   - [x] Audit cut and slices (2026-11-06): calibration and seed replication on 1.5B only (third preregistration amendment); 858 runs, about 61 projected GPU-hours; `configs/audit_slice_00`–`06`. GPTQ load time is unmeasured (DECISIONS 2026-11-06).

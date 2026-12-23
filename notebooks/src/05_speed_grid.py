@@ -1,9 +1,10 @@
 # %% [markdown]
 # # 05 · Speed grid (FR-5)
 #
-# First 30 MGSM items per language, draft off and on, batch size 1. It runs only once
-# `COMPRESSED_BLOCK_VERIFIED` is set from a logged notebook 09 PASS; before that, compressed cells
-# would time the sequential correctness control instead of block verification.
+# First 30 MGSM items per language, batch size 1, 264 runs. Draft off for all three cache policies;
+# draft on for the full cache and eviction only. The speculative 4-bit-cache cells are left out,
+# because their exactness check is unresolved (ninth amendment). FP16 speculative output is not
+# identical to plain output on every prompt, so report the agreement rate beside the speed.
 #
 # **Needs a K1 pass.** **Send back:** the tables.
 
@@ -12,15 +13,12 @@ import pandas as pd
 
 import whopays
 from whopays.config import load_jobs
-from whopays.decoding.speculative import COMPRESSED_BLOCK_VERIFIED
 from whopays.env import results_root
 from whopays.gates import require_k1
 from whopays.grids import K1_MODEL, speed_grid, speed_subset
 from whopays.parallel import run_parallel
 
 require_k1(results_root())
-if not COMPRESSED_BLOCK_VERIFIED:
-    raise SystemExit("Run notebook 09 first; set COMPRESSED_BLOCK_VERIFIED from its logged PASS.")
 
 # %%
 JOBS = load_jobs(speed_grid() + speed_subset())

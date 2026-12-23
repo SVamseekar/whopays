@@ -302,3 +302,30 @@ row) and is reported per language beside the `quant4` gaps, as the retained shar
 eviction.
 
 **Unchanged.** H1–H4, the cells, languages, models, budgets, gates and K1–K4.
+
+## Ninth amendment — 2026-12-23, after the exactness results, before any speed result
+
+**Disclosure.** This amendment follows seen results. The FR-5 exactness gate failed: speculative
+output equalled plain greedy in FP16 on 93 (full cache), 91 (4-bit cache) and 95 (eviction) of
+110 prompts (RUN_LOG 25). That FAIL stands. No speed run exists. Two diagnostic runs followed,
+each with a decision rule fixed before its launch (DECISIONS 2026-12-23).
+
+**Evidence.** In FP32 all three policies equalled plain greedy on 110 of 110 prompts, and every
+FP16 divergence was a near-tie between the top two tokens (gap at most 0.031 logits). Under the
+fixed rules the cause is ROUNDING for the full cache and eviction. For the 4-bit cache it was BUG
+in the first run (RUN_LOG 26) and UNRESOLVED in the extra FP64 check (RUN_LOG 27).
+
+**Change 1, logic test.** For the full cache and eviction, token identity in FP32 on the same
+110 prompts replaces token identity in FP16. The speed section reports the FP16 agreement rate per
+language and never claims that speculative output is identical to plain output.
+
+**Change 2, cells.** The four speculative 4-bit-cache cells (1.5B, 11 languages, 44 runs) are not
+run. Plain decoding with the 4-bit cache stays. The speed grid has 264 runs instead of 308. The
+paper names the missing cells and the reason.
+
+**Change 3, timing.** Plain and speculative speed runs use the same generation loop. Before this,
+plain runs would have used the Transformers `generate` function and speculative runs our own loop,
+so part of any speed difference would have come from the loop. Speed runs carry `timing: true` in
+their run IDs; IDs of all earlier runs are unchanged.
+
+**Unchanged.** H1–H4, languages, models, prompts, draft length, budgets and K1–K4.

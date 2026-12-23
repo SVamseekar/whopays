@@ -117,9 +117,9 @@ def test_quantized_block_verification_falls_back_near_a_flush(tiny_model_dir, mo
     assert spec['target_forwards'] < plain['target_forwards']
 
 
-def test_compressed_block_stays_off_until_the_gpu_gate_passes(tiny_model_dir):
-    # DECISIONS 2026-10-31: the sequential control stays until a T4 exactness gate passes.
-    b, cfg = _bundle(tiny_model_dir, 'evict')
+def test_block_verification_stays_off_for_the_unresolved_4bit_cache(tiny_model_dir):
+    # Ninth amendment: quant4 is UNRESOLVED (RUN_LOG 27), so the sequential control stays.
+    b, cfg = _bundle(tiny_model_dir, 'quant4')
     result = generate(b, cfg, [1, 2, 3, 4, 5, 6, 7], max_new_tokens=8)
     assert result['verification_mode'] == 'sequential'
     assert result['target_acceleration_enabled'] is False

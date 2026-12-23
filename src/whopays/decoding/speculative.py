@@ -4,8 +4,8 @@ The full cache verifies a draft block in one forward. Compressed caches are stat
 plain block forward would change greedy semantics. Two exact replays exist behind
 ``compressed_block``: eviction gives each block token a 4D attention row equal to the cache it
 would have seen sequentially, and the quantized cache takes a block only when no residual
-flush can occur inside it. These stay off (labelled sequential, no acceleration) until
-COMPRESSED_BLOCK_VERIFIED records a passed T4 exactness gate (DECISIONS 2026-10-31).
+flush can occur inside it. Block verification is on only for the policies in BLOCK_POLICIES;
+any other policy runs sequentially and is labelled so (no acceleration).
 Counters include every model forward, including prefill and correction/bonus forwards.
 """
 
@@ -17,7 +17,10 @@ import torch
 
 from whopays.kv.policies import after_decode, after_prefill, cache_bytes, new_cache, rollback
 
-COMPRESSED_BLOCK_VERIFIED = False  # set True only with a logged notebook 05 exactness PASS
+# Policies whose block verification passed the FP32 token-identity test (RUN_LOG 26; ninth
+# amendment). FP16 output still differs from plain greedy on some prompts through rounding.
+# quant4 is UNRESOLVED (RUN_LOG 27) and stays out.
+BLOCK_POLICIES = frozenset({"full", "evict"})
 
 
 def eviction_attention(cached: int, block: int, budget: int, device) -> torch.Tensor:
@@ -131,7 +134,7 @@ def generate(bundle, cfg, input_ids: Sequence[int] | torch.Tensor, max_new_token
     if any(not s for s in stops):
         raise ValueError("stop_strings must be nonempty strings")
     if compressed_block is None:
-        compressed_block = COMPRESSED_BLOCK_VERIFIED
+        compressed_block = cfg.kv in BLOCK_POLICIES
     mode = "block" if cfg.spec and (cfg.kv == "full" or compressed_block) else "sequential"
     result = {"token_ids": [], "accepted_tokens": 0, "proposed_tokens": 0,
               "steps": 0, "target_forwards": 0, "target_forward_passes": 0,
