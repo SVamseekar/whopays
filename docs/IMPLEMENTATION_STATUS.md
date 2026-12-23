@@ -1,6 +1,11 @@
 # Autonomous implementation status
 
-Updated 2026-11-13: K1 (2026-11-06) and FR-3 (2026-11-12, Modal) pass. K2 passes at the
+Updated 2026-12-23: the audit grid (858 runs) and replication grid (308) are complete; H1–H3 are
+analysed and reviewed; K3 is negative for the first ParityQuant allocator. The v2 controllability
+gate (notebook 08) was launched on Kaggle on 2026-12-23. The speed grid has not run.
+The entries below are history.
+
+Earlier, 2026-11-13: K1 (2026-11-06) and FR-3 (2026-11-12, Modal) pass. K2 passes at the
 literal threshold but is noise-limited at 100 sentences per language. The notebook-02
 replication grid stopped at 167 of 308 runs and must be resumed. Every GPU run so far is
 listed in [RUN_LOG.md](RUN_LOG.md).

@@ -4,8 +4,8 @@ This is an ordered task list for Claude Code. Take the first unchecked task, fin
 
 **31 Oct 2026 reconciliation:** software existed beyond the checked milestones in the
 starting working tree. See [the repository/research review](REVIEW_2026-10-31.md).
-CPU implementation checks below do not complete GPU acceptance gates. K1 passed on
-2026-11-06; the compute re-plan is now the first unfinished research task. No downstream
+CPU implementation checks below do not complete GPU acceptance gates. **Updated 2026-12-23:** the
+audit grid is complete; open GPU work is notebook 08 (running), then the exactness gate and speed grid. No downstream
 experiment is authorized by a passing unit test alone.
 
 ## M0 — Harness (weeks 1–2, Oct 26 – Nov 8)
@@ -120,7 +120,7 @@ experiment is authorized by a passing unit test alone.
 - [ ] `configs/` generator for the 12-cell × 2-model grid, plus job-list slices sized at ≤ 10 h each.
   - [x] CPU: `whopays.cli grid` writes the job lists; `whopays.cli plan` projects GPU-hours and writes slices from logged baselines.
   - [x] Audit cut and slices (2026-11-06): calibration and seed replication on 1.5B only (third preregistration amendment); 858 runs, about 61 projected GPU-hours; `configs/audit_slice_00`–`06`. GPTQ load time is unmeasured (DECISIONS 2026-11-06).
-  - [x] Slice 0 done 2026-11-14 (RUN_LOG 19): 222 of 222 runs, 5.04 h wall on T4×2. GPTQ about 640 s per 1.5B model. Slice 1 done 2026-11-14 (RUN_LOG 20): 265 of 265, 5.12 h wall. Slices 2–6 done 2026-11-15/16 (RUN_LOG 21–23). **Audit grid complete: 858 of 858.** H1–H3 run once on the full grid 2026-11-16 (DECISIONS): H1 supported in 9 of 22 configurations, H2 supported (floor-driven in Bengali), H3 not supported. Next: adversarial review, fix two `h1` code issues with tests, then the speed grid. **Next:** slices 02–06 (415 runs, about 43 GPU-hours projected); check the 3B rate and 3B GPTQ time after slice 2.
+  - [x] Slice 0 done 2026-11-14 (RUN_LOG 19): 222 of 222 runs, 5.04 h wall on T4×2. GPTQ about 640 s per 1.5B model. Slice 1 done 2026-11-14 (RUN_LOG 20): 265 of 265, 5.12 h wall. Slices 2–6 done 2026-11-15/16 (RUN_LOG 21–23). **Audit grid complete: 858 of 858.** H1–H3 run once on the full grid 2026-11-16 (DECISIONS): H1 supported in 9 of 22 configurations, H2 supported (floor-driven in Bengali), H3 not supported. Adversarial review and `h1` fixes done 2026-12-23 (raw-points H1 added; DECISIONS). **Next:** the exactness gate, then the speed grid.
 - [x] Notebooks `04_audit_grid` and `05_speed_grid` built. CPU only; each needs a K1 pass to run.
 
 - [ ] Exploratory MGSM re-score (CPU only, after the audit). **2026-11-15:** second extractor built and tested (`extract_after_answer_word`); decision: report both extractors per contrast, claim only where they agree (DECISIONS 2026-11-15). Open: blind reader validation (owner approval). Original note: the primary score is lm-eval's last-number extraction, matched at K1. With FP16 weights and full cache, 22% (en) to 100% (fr, sw) of outputs hit the 256-token cap (preliminary, slice 0), often continuing past the answer ("You are an AI assistant ..."), so the last number may come from the continuation. Re-score from saved `output_text`, cut at the first answer statement or the first new prompt in any language, and report it beside the primary score, labelled exploratory. Run through `adversarial-review` before use. **2026-11-15 check:** lm-eval 0.4.13's own second filter for `mgsm_native_cot` (strict-match: the first number after the language's answer phrase, e.g. `సమాధానం (\-?[0-9\.\,]+)`; Bengali's pattern is English) cannot serve: on 1.5B FP16 full-cache outputs the phrase appears in 0–12.4% of answers (strict accuracy 0–7.6% against 0.8–61.2% primary), because it was written for few-shot prompts that show the phrase. The 256-token cap is hit by 21.6% (en) to 99.6% (fr, sw) of answers, 80% or more in eight languages. Any other cut rule is a new design written after seeing outputs: settle it with `researching-design-choices`, label it exploratory, and keep flexible-extract (the K1-validated score) primary.
@@ -147,9 +147,9 @@ experiment is authorized by a passing unit test alone.
   - [x] 2026-11-14, owner's decision: ParityQuant stops here. No width-capped rerun and no 3B evaluation. It is written up as a negative result plus the NLL-versus-accuracy caution (exploratory). All further GPU time goes to the audit (M2) and the speed grid.
 - [ ] ParityQuant v2 (DECISIONS 2026-11-18): layer-local minimax inside GPTQ (A+B).
   - [x] CPU: `parityquant/langgptq.py` (per-language Hessians in one sequential pass, mixing, energy normalization, envelope, layer-local minimax, output Fisher), `parityquant/explore.py`, `scripts/m1_langgptq.py`; tested on the tiny model (equal mix equals pooled GPTQ).
-  - [ ] M1 0.5B diagnostics (exploratory): Hessian geometry, timing split, variants, layer-band ablation. Running.
+  - [ ] M1 0.5B diagnostics (exploratory): Hessian geometry, timing split, variants, layer-band ablation. Late-block ladder done (DECISIONS 2026-11-19): act-order is the large lever. Full-model runs are not logged.
   - [x] CPU: controllability gate prepared: `configs/pq2_controllability.yaml` (88 runs), notebook 08, `parityquant/controllability.py`, thresholds fixed (te < 76.1, bn < 63.5 nats).
-  - [ ] Kaggle: notebook 08 after the quota reset. Then a preregistration amendment, only if the gate passes.
+  - [ ] Kaggle: notebook 08. Launched 2026-12-23 at `c917d2e` (RUN_LOG 24). Then a preregistration amendment, only if the gate passes.
 - [x] ~~Optional: `parityquant/refine.py` (FR-14).~~ Dropped: K3 negative (DECISIONS 2026-11-14).
 - [x] Write the ParityQuant negative-result section (confirmatory K3, exploratory 2-bit and Belebele findings), after `adversarial-review`. Draft: `docs/preprint/PARITYQUANT_NEGATIVE.md` (2026-11-15); the Belebele gap figure from the review was corrected while drafting.
 

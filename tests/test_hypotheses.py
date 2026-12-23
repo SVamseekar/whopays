@@ -42,6 +42,44 @@ def test_h1_is_falsified_when_both_intervals_include_zero():
     assert result['fp16_accuracy']['rho'] is None or result['supported'] is False
 
 
+
+def test_h1_is_not_supported_by_a_correlation_of_the_wrong_sign():
+    # Loss shrinks as premium grows: the premium interval excludes zero, against the prediction.
+    fp16 = _cell({lang: 0.9 for lang in LANGS})
+    treated = _cell({lang: 0.6 + 0.08 * (PREMIUM[lang] - 1) for lang in LANGS}, weight='w4_gptq')
+    result = hyp.h1(fp16, treated, n_resamples=200)
+    assert result['token_premium']['high'] < 0
+    assert result['supported'] is False
+
+
+def test_h1_undefined_draws_widen_the_interval_instead_of_counting_as_zero(monkeypatch):
+    fp16 = _cell({lang: 0.9 for lang in LANGS})
+    treated = _cell({lang: 0.9 - 0.08 * (PREMIUM[lang] - 1) for lang in LANGS}, weight='w4_gptq')
+    calls = iter(range(10**6))
+    # Every tenth call is undefined; the point estimate (calls 0 and 1) is defined.
+    monkeypatch.setattr(hyp, '_rho', lambda x, y: None if next(calls) % 10 == 2 else 0.8)
+    result = hyp.h1(fp16, treated, n_resamples=100)
+    assert result['token_premium']['undefined_draws'] == 20
+    assert (result['token_premium']['low'], result['token_premium']['high']) == (-1.0, 1.0)
+    assert result['fp16_accuracy']['undefined_draws'] == 0
+    assert result['fp16_accuracy']['low'] == pytest.approx(0.8)
+    assert result['supported'] is False  # premium is unbounded, accuracy has the wrong sign
+
+
+
+def test_h1_raw_points_can_reverse_the_relative_loss_verdict():
+    # Low-accuracy, high-premium languages lose fewer points but a larger share of their headroom.
+    base = {lang: 0.95 - 0.2 * (PREMIUM[lang] - 1) for lang in LANGS}
+    kept = {lang: 0.20 - 0.05 * (PREMIUM[lang] - 1) for lang in LANGS}
+    treated = {lang: 0.25 + (base[lang] - 0.25) * kept[lang] for lang in LANGS}
+    fp16, quant = _cell(base, n=4000), _cell(treated, weight='w3_gptq', n=4000)
+    assert hyp.h1(fp16, quant, n_resamples=100)['token_premium']['rho'] > 0
+    raw = hyp.h1(fp16, quant, n_resamples=100, loss='raw')
+    assert raw['token_premium']['rho'] < 0 and raw['supported'] is False
+    with pytest.raises(ValueError, match='loss'):
+        hyp.h1(fp16, quant, n_resamples=10, loss='other')
+
+
 def _factorial(effect_te=0.0):
     """Independent item noise per cell, so outcomes vary in every cell; planted te interaction."""
     frames = []

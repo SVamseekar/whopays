@@ -61,14 +61,19 @@ def _rho(x, y) -> float | None:
 
 
 def h1(fp16: pd.DataFrame, treated: pd.DataFrame, *, n_resamples: int = 2000, seed: int = 0,
-       chance: float | None = None):
+       chance: float | None = None, loss: str = "relative"):
     """Spearman of per-language loss with token premium and with FP16 accuracy, item bootstrap.
 
     Loss is the share of above-chance FP16 accuracy lost (`relative_loss`; fifth amendment),
-    with chance taken from the task (Belebele 0.25, MGSM 0) unless given. H1 predicts positive
-    correlation with premium and negative correlation with base accuracy. Falsified if both
-    intervals hold 0.
+    with chance taken from the task (Belebele 0.25, MGSM 0) unless given. `loss="raw"` uses the
+    plain accuracy drop, which the fifth amendment requires alongside. H1 predicts positive
+    correlation with premium and negative correlation with base accuracy. Supported when an
+    interval excludes 0 on its predicted side. A resample whose correlation is undefined (all
+    losses tied, or no headroom above chance) counts as -1 for the lower limit and +1 for the
+    upper limit, so it can only widen the interval; `undefined_draws` reports how many there were.
     """
+    if loss not in ("relative", "raw"):
+        raise ValueError(f"unknown loss {loss!r}; use 'relative' or 'raw'")
     level = _chance(fp16, chance)
     base, treat = _panel(fp16), _panel(treated)
     tokens = _panel(fp16, "input_tokens")
@@ -81,25 +86,28 @@ def h1(fp16: pd.DataFrame, treated: pd.DataFrame, *, n_resamples: int = 2000, se
     treated_acc = treat[premium_items.columns]
 
     def statistics(index):
-        loss = relative_loss(accuracy.iloc[index].mean().to_numpy(),
-                             treated_acc.iloc[index].mean().to_numpy(), level)
-        if np.isnan(loss).any():
+        before = accuracy.iloc[index].mean().to_numpy()
+        after = treated_acc.iloc[index].mean().to_numpy()
+        lost = before - after if loss == "raw" else relative_loss(before, after, level)
+        if np.isnan(lost).any():
             return None, None
-        return (_rho(premium_items.iloc[index].mean().to_numpy(), loss),
-                _rho(accuracy.iloc[index].mean().to_numpy(), loss))
+        return (_rho(premium_items.iloc[index].mean().to_numpy(), lost), _rho(before, lost))
 
     point = statistics(np.arange(len(accuracy)))
     rng = np.random.default_rng(seed)
     n = len(accuracy)
     draws = [statistics(rng.integers(n, size=n)) for _ in range(n_resamples)]
     result = {"chance": level}
-    excludes_zero = []
-    for position, name in enumerate(("token_premium", "fp16_accuracy")):
-        values = np.array([d[position] if d[position] is not None else 0.0 for d in draws])
-        low, high = np.quantile(values, [0.025, 0.975])
-        result[name] = {"rho": point[position], "low": float(low), "high": float(high)}
-        excludes_zero.append(bool(low > 0 or high < 0) and point[position] is not None)
-    result["supported"] = any(excludes_zero)
+    as_predicted = []
+    for position, (name, sign) in enumerate((("token_premium", 1), ("fp16_accuracy", -1))):
+        values = np.array([np.nan if d[position] is None else d[position] for d in draws])
+        low = float(np.quantile(np.nan_to_num(values, nan=-1.0), 0.025))
+        high = float(np.quantile(np.nan_to_num(values, nan=1.0), 0.975))
+        result[name] = {"rho": point[position], "low": low, "high": high,
+                        "undefined_draws": int(np.isnan(values).sum())}
+        clear = low > 0 if sign > 0 else high < 0
+        as_predicted.append(clear and point[position] is not None)
+    result["supported"] = any(as_predicted)
     return result
 
 

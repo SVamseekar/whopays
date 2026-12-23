@@ -65,23 +65,24 @@ def _treatments(rows):
 
 
 def _model_tables(rows, n_resamples):
-    h1_rows, h3_rows, inequality = [], [], []
+    h1_rows, h1_raw, h3_rows, inequality = [], [], [], []
     fp16 = _cell(rows, 'fp16', 'full')
     for weight, kv in _treatments(rows):
         treated = _cell(rows, weight, kv)
         if set(fp16.lang) != set(treated.lang):
             continue
-        result = hyp.h1(fp16, treated, n_resamples=n_resamples)
-        h1_rows.append({'weight': weight, 'kv': kv, 'supported': result['supported'],
+        for loss, out in (('relative', h1_rows), ('raw', h1_raw)):
+            result = hyp.h1(fp16, treated, n_resamples=n_resamples, loss=loss)
+            out.append({'weight': weight, 'kv': kv, 'supported': result['supported'],
                         **{f'{name}_{key}': result[name][key]
                            for name in ('token_premium', 'fp16_accuracy')
-                           for key in ('rho', 'low', 'high')}})
+                           for key in ('rho', 'low', 'high', 'undefined_draws')}})
         table = hyp.h3(fp16, treated, n_resamples=n_resamples)
         h3_rows.append(table.assign(weight=weight, kv=kv,
                                     h3_supported=hyp.h3_supported(table)))
         change = treated.groupby('lang').correct.mean() - fp16.groupby('lang').correct.mean()
         inequality.append({'weight': weight, 'kv': kv, **inequality_summary(change.to_numpy())})
-    return h1_rows, h3_rows, inequality
+    return h1_rows, h1_raw, h3_rows, inequality
 
 
 def audit_report(root, output, *, n_resamples=2000, allocations=None):
@@ -95,10 +96,11 @@ def audit_report(root, output, *, n_resamples=2000, allocations=None):
     hyp.language_config_table(quality[quality['limit'].isna()], n_resamples=n_resamples).to_csv(
         output / 'language_config.csv', index=False)
     summary = {'pending': {'h2': [], 'parity': []}, 'h2_supported': {}}
-    h1_all, h3_all, inequality_all, h2_all = [], [], [], []
+    h1_all, raw_all, h3_all, inequality_all, h2_all = [], [], [], [], []
     for model, frame in _primary(rows[rows.task == 'belebele']).groupby('model'):
-        h1_rows, h3_rows, inequality = _model_tables(frame, n_resamples)
+        h1_rows, h1_raw, h3_rows, inequality = _model_tables(frame, n_resamples)
         h1_all += [{'model': model, **r} for r in h1_rows]
+        raw_all += [{'model': model, **r} for r in h1_raw]
         h3_all += [t.assign(model=model) for t in h3_rows]
         inequality_all += [{'model': model, **r} for r in inequality]
         for weight in WEIGHTS:
@@ -110,6 +112,7 @@ def audit_report(root, output, *, n_resamples=2000, allocations=None):
                 tests = hyp.h2(frame, weight, kv)['tests']
                 h2_all.append(tests.assign(model=model, weight=weight, kv=kv))
     pd.DataFrame(h1_all).to_csv(output / 'h1.csv', index=False)
+    pd.DataFrame(raw_all).to_csv(output / 'h1_raw.csv', index=False)
     pd.DataFrame(inequality_all).to_csv(output / 'inequality.csv', index=False)
     (pd.concat(h3_all) if h3_all else pd.DataFrame()).to_csv(output / 'h3.csv', index=False)
     h2_table = pd.concat(h2_all) if h2_all else pd.DataFrame()

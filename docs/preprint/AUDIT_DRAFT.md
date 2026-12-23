@@ -1,6 +1,6 @@
 # Who pays for faster inference? A per-language audit of LLM serving optimizations
 
-**Status: methods draft. It contains no results.** Every result section waits for logged GPU runs. Design values below come from `PREREGISTRATION.md`.
+**Status: draft with quality results; speed results pending.** Design values come from `PREREGISTRATION.md`. Every number below comes from `docs/figures/audit_full_*.csv`, computed from 858 logged runs.
 
 ## Question
 
@@ -36,8 +36,41 @@ All effects are changes against FP16 on identical items, with paired bootstrap 9
 
 ## Results
 
-Pending. No treatment result exists at the time of writing.
+All quality results below are Belebele, multilingual calibration, seed 0, changes in accuracy points against FP16 with full cache.
+
+### Weight precision dominates
+
+| Model | Configuration | English | Range over 11 languages |
+| --- | --- | --- | --- |
+| 1.5B | W8 | −0.1 | −0.1 to +0.7 |
+| 1.5B | W4 GPTQ | −8.6 | −9.4 (fr) to −0.9 (te) |
+| 1.5B | W3 GPTQ | −51.6 | −51.6 (en) to −5.8 (te) |
+| 3B | W8 | −0.2 | −0.7 (th) to +0.8 (sw) |
+| 3B | W4 GPTQ | −2.3 | −4.0 (th) to +0.9 (te) |
+| 3B | W3 GPTQ | −33.1 | −35.7 (de) to −7.6 (sw) |
+
+W3 leaves the 1.5B model near chance in every language, so its small Telugu and Swahili losses reflect low FP16 accuracy (29.9% and 33.1%, chance 25%), not robustness.
+
+### Cache compression
+
+The 4-bit cache changes FP16 accuracy by at most 1.1 points in any language, and no such change is significant after correction. Eviction to 256 tokens leaves most languages untouched because their prompts fit. It costs the 3B FP16 model 9.0 points in Bengali and 3.3 in Thai. This fixed-budget penalty is prior art; we report it as one cell of the composed grid.
+
+### H1: the answer depends on the metric
+
+On the primary metric, the share of above-chance accuracy lost, H1 is supported in 9 of 22 configurations. In raw points it is supported in 2 and reversed in 7, including all six W3 configurations. Heavy weight quantization takes more points from languages the model handles well and a larger share of headroom from languages it handles poorly. No correction across the 22 correlated configurations was preregistered. Excluding languages below 40% at FP16 (exploratory) keeps all nine supports.
+
+### H2: no compounding of weight and cache damage in the eviction cases
+
+H2 is supported by the preregistered rule in 3 of 132 tests. Bengali and Thai under 3B W3 with eviction are sub-additive; Bengali is at 26.8%, so eviction has nothing left to remove. The third, Japanese under 1.5B W4 with a 4-bit cache, is negative and marginal (corrected p = 0.049). Only Bengali survives correction over all 132 tests.
+
+### H3: not supported
+
+Endowment is not below half of the gap in three non-Latin-script languages in any configuration. Only 69 of 220 gaps have an interval that excludes zero, so most shares are not interpretable. Seven of those 69 have an endowment share below one half, all in Chinese under 1.5B.
+
+### Pending
+
+Speed and speculative-decoding results wait for the T4 exactness gate and the speed grid. MGSM claims wait for blind validation of answer extraction.
 
 ## Limitations to state with the results
 
-Fake quantization measures quality, not real kernels. One model family is audited. Eleven languages give a narrow base for correlations across languages, which is why intervals are reported. Fixed-budget eviction is partly a token-premium treatment by construction. The prior-art boundaries in `docs/REVIEW_2026-10-31.md` must be re-read before submission.
+Fake quantization measures quality, not real kernels. One model family is audited. Eleven languages give a narrow base for correlations across languages, which is why intervals are reported. Fixed-budget eviction is partly a token-premium treatment by construction. Primary cells use one GPTQ seed, and the 1.5B W4 seed spread reaches 4.9 points per language. The prior-art boundaries in `docs/REVIEW_2026-10-31.md` must be re-read before submission.
