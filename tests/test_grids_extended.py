@@ -209,3 +209,25 @@ def test_pq2_controllability_pairs_with_replication_multi_runs():
     swap = {c.model_copy(update={"calib": "multi"}) for c in gate}
     assert swap <= multi
     assert len({c.model_key() for c in gate}) == 4
+
+
+def test_speed_sessions_cover_the_grid_and_keep_pairs_adjacent():
+    from whopays.grids import SPEED_SESSIONS, speed_session
+    from whopays.run import group_by_model
+
+    sessions = [speed_session(i) for i in range(len(SPEED_SESSIONS))]
+    ids = [j.run_id for s in sessions for j in s]
+    assert len(ids) == 264
+    assert sorted(ids) == sorted(j.run_id for j in load_jobs(speed_grid() + speed_subset()))
+    for jobs in sessions:
+        assert group_by_model(jobs) == jobs  # run() keeps this order
+        assert len({j.model_key() for j in jobs}) == 2  # each weight level loads once
+        first = []
+        for i, job in enumerate(jobs):
+            if job.kv == 'quant4' or not job.spec:
+                continue
+            pair = [j for j in jobs[max(0, i - 1):i + 2]
+                    if (j.weight, j.lang, j.kv, j.spec) == (job.weight, job.lang, job.kv, False)]
+            assert len(pair) == 1
+            first.append(jobs.index(pair[0]) > i)
+        assert 0 < sum(first) < len(first)

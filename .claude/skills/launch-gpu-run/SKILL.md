@@ -75,6 +75,7 @@ python scripts/colab_run.py stop             # after a failed run
 | Background `wait` "completed" but the run is still going | Its output was piped through `tail`, which hides the exit code of a failed status call | Run `kaggle_run.py wait` unpiped in the background; read the output file for the final state |
 | A higher-precision check gives an ambiguous result (RUN_LOG 27: FP64 run, change 0.000278 against a 0.0001 limit) | Code inside the path casts to a fixed dtype (`kv.policies.fake_quant` calls `.float()`), so that step never ran in the new precision | Before launch, `grep` the whole path for `.float()`, `.half()` and `torch.float32`, and assert the dtype after each cast in a CPU test |
 | `Container terminated due to preemption` on Modal | Modal took the container back and restarts the function | Not a failure; save after each language, not only after each policy, or the finished part is paid for twice |
+| A check of one results folder on HF hangs for minutes | `list_repo_files` walks the whole dataset | Use `HfApi().list_repo_tree(repo, "<folder>", repo_type="dataset")` |
 | `OutOfMemoryError` | GPU memory | Read the last 20 lines; investigate, do not retry blindly |
 | `Invalid user token` | HF token revoked | User makes a new Write token; update Modal secret `whopays-hf`, Kaggle dataset `whopays-secrets`, local `.env` |
 

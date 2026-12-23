@@ -7,8 +7,8 @@ still happens once), each shard goes to a `whopays.cli run` process pinned to on
 
 Numerics do not change: each worker runs the same code on one T4 with the same batch sizes,
 so outputs and run IDs are the same as in a single-process run. Each run folder is written
-by exactly one worker. Speed measurements (notebook 05) must not use this, because workers
-would share the host CPU and PCIe bus.
+by exactly one worker. Speed runs (notebook 05) pass `gpus=1`: with a second GPU busy, wall
+times moved past the 5% limit fixed for them (RUN_LOG 28).
 
 Shards are balanced by a rough cost model (minutes on a T4) taken from the logged
 notebook-01 throughput (DECISIONS 2026-11-06) plus a GPTQ quantization allowance. The model

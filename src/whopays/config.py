@@ -116,7 +116,7 @@ class RunConfig(BaseModel):
             raise ValueError("batched_scoring needs task='belebele', kv='full' and no speculation")
         if self.timing and (self.task != "mgsm" or self.batch_size != 1):
             raise ValueError("timing needs task='mgsm' and batch_size=1")
-        if self.spec and self.draft_model is None:
+        if (self.spec or self.timing) and self.draft_model is None:
             object.__setattr__(self, "draft_model", DEFAULT_DRAFT)
         return self
 
@@ -155,6 +155,8 @@ class RunConfig(BaseModel):
     def model_key(self) -> str:
         """Identity of the loaded weights (plus draft), shared across tasks, languages, KV."""
         d = self.canonical()
+        if self.timing:  # draft-on and draft-off runs share one loaded model (loader.load)
+            d["draft_model"] = self.draft_model
         keep = {"schema_version", "model", "weight", "group_size", "calib", "calib_source",
                 "seed", "bitmap", "draft_model", "gptqmodel_recipe"}
         return stable_hash({k: v for k, v in d.items() if k in keep})

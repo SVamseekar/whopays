@@ -96,7 +96,7 @@ def load(cfg: RunConfig, device: str | None = None, *, calibration=None) -> Mode
             quantization["calibration"] = provenance
         if cache is not None:
             _save_cached(model, quantization, cache)
-    draft = _load_causal_lm(cfg.draft_model, device, dtype) if cfg.spec else None
+    draft = _load_causal_lm(cfg.draft_model, device, dtype) if cfg.spec or cfg.timing else None
     return ModelBundle(model=model, tokenizer=tokenizer, device=device, dtype=dtype, draft=draft,
                        quantization=quantization)
 

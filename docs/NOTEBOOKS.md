@@ -83,7 +83,7 @@ Never paste a token into a notebook cell.
 | `02_replicate_uniform.ipynb` | Kaggle | Uniform W8/W4/W3 × calibration language × 3 seeds on 1.5B | M1 |
 | `03_sensitivity_probe.ipynb` | Kaggle | Per-layer × bits × language NLL profile on 1.5B (K2 gate) | M1 |
 | `04_audit_grid.ipynb` | Kaggle (background) | Takes a job list (a slice of the 12-cell grid) and runs it resumably | M2 |
-| `05_speed_grid.ipynb` | Kaggle | Speed grid, 264 runs, MGSM subset, batch size 1: plain decoding over the 12 cells, speculative decoding with the full cache and eviction only (ninth amendment) | M2 |
+| `05_speed_grid.ipynb` | Kaggle | Speed grid, 264 runs, MGSM subset, batch size 1: plain decoding over the 12 cells, speculative decoding with the full cache and eviction only (ninth amendment). One worker; set `SESSION` to 0, 1 or 2 | M2 |
 | `09_exactness_and_gptq_check.ipynb` | Kaggle | T4 gates: speculative exactness (FR-5) and bit identity of the faster GPTQ pass | M2 |
 | `10_exactness_margins.ipynb` | Kaggle | Diagnoses the notebook 09 exactness FAIL: top-two logit gaps in FP16 and FP32 | M2 |
 | `11_worker_timing.ipynb` | Kaggle | One worker or two for the speed grid, and the cost of cache-size accounting | M2 |

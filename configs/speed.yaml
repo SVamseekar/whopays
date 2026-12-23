@@ -5,7 +5,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -26,7 +26,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -47,7 +47,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -68,7 +68,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -89,7 +89,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -110,7 +110,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -131,7 +131,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -152,7 +152,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -173,7 +173,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -194,7 +194,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -215,7 +215,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -467,7 +467,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -488,7 +488,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -509,7 +509,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -530,7 +530,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -551,7 +551,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -572,7 +572,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -593,7 +593,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -614,7 +614,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -635,7 +635,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -656,7 +656,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -677,240 +677,9 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
-  kv_budget: 256
-  lang: te
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: fp16
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: en
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: fp16
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: de
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: fp16
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: fr
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: fp16
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: es
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: fp16
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: ru
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: fp16
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: zh
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: fp16
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: ja
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: fp16
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: th
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: fp16
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: bn
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: fp16
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: sw
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: fp16
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
   kv_budget: 256
   lang: te
   limit: 30
@@ -938,6 +707,237 @@ jobs:
   model: Qwen/Qwen2.5-1.5B-Instruct
   offset: 0
   seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: fp16
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: de
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: fp16
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: fr
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: fp16
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: es
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: fp16
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: ru
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: fp16
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: zh
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: fp16
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: ja
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: fp16
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: th
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: fp16
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: bn
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: fp16
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: sw
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: fp16
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: te
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: fp16
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: en
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
   spec: true
   spec_k: 4
   tag: ''
@@ -1160,7 +1160,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -1181,7 +1181,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -1202,7 +1202,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -1223,7 +1223,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -1244,7 +1244,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -1265,7 +1265,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -1286,7 +1286,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -1307,7 +1307,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -1328,7 +1328,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -1349,7 +1349,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -1370,7 +1370,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -1622,7 +1622,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -1643,7 +1643,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -1664,7 +1664,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -1685,7 +1685,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -1706,7 +1706,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -1727,7 +1727,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -1748,7 +1748,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -1769,7 +1769,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -1790,7 +1790,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -1811,7 +1811,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -1832,240 +1832,9 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
-  kv_budget: 256
-  lang: te
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w8_rtn
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: en
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w8_rtn
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: de
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w8_rtn
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: fr
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w8_rtn
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: es
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w8_rtn
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: ru
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w8_rtn
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: zh
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w8_rtn
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: ja
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w8_rtn
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: th
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w8_rtn
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: bn
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w8_rtn
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: sw
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w8_rtn
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: none
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
   kv_budget: 256
   lang: te
   limit: 30
@@ -2093,6 +1862,237 @@ jobs:
   model: Qwen/Qwen2.5-1.5B-Instruct
   offset: 0
   seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w8_rtn
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: de
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w8_rtn
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: fr
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w8_rtn
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: es
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w8_rtn
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: ru
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w8_rtn
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: zh
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w8_rtn
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: ja
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w8_rtn
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: th
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w8_rtn
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: bn
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w8_rtn
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: sw
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w8_rtn
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: te
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w8_rtn
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: none
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: en
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
   spec: true
   spec_k: 4
   tag: ''
@@ -2315,7 +2315,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -2336,7 +2336,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -2357,7 +2357,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -2378,7 +2378,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -2399,7 +2399,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -2420,7 +2420,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -2441,7 +2441,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -2462,7 +2462,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -2483,7 +2483,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -2504,7 +2504,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -2525,7 +2525,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -2777,7 +2777,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -2798,7 +2798,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -2819,7 +2819,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -2840,7 +2840,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -2861,7 +2861,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -2882,7 +2882,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -2903,7 +2903,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -2924,7 +2924,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -2945,7 +2945,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -2966,7 +2966,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -2987,240 +2987,9 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
-  kv_budget: 256
-  lang: te
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w4_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: en
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w4_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: de
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w4_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: fr
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w4_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: es
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w4_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: ru
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w4_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: zh
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w4_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: ja
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w4_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: th
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w4_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: bn
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w4_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: sw
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w4_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
   kv_budget: 256
   lang: te
   limit: 30
@@ -3248,6 +3017,237 @@ jobs:
   model: Qwen/Qwen2.5-1.5B-Instruct
   offset: 0
   seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w4_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: de
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w4_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: fr
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w4_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: es
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w4_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: ru
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w4_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: zh
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w4_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: ja
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w4_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: th
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w4_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: bn
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w4_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: sw
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w4_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: te
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w4_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: en
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
   spec: true
   spec_k: 4
   tag: ''
@@ -3470,7 +3470,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -3491,7 +3491,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -3512,7 +3512,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -3533,7 +3533,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -3554,7 +3554,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -3575,7 +3575,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -3596,7 +3596,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -3617,7 +3617,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -3638,7 +3638,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -3659,7 +3659,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -3680,7 +3680,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -3932,7 +3932,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -3953,7 +3953,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -3974,7 +3974,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -3995,7 +3995,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -4016,7 +4016,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -4037,7 +4037,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -4058,7 +4058,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -4079,7 +4079,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -4100,7 +4100,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -4121,7 +4121,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
   kv_budget: 256
@@ -4142,240 +4142,9 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: quant4
-  kv_budget: 256
-  lang: te
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w3_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: en
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w3_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: de
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w3_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: fr
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w3_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: es
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w3_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: ru
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w3_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: zh
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w3_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: ja
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w3_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: th
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w3_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: bn
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w3_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
-  kv_budget: 256
-  lang: sw
-  limit: 30
-  model: Qwen/Qwen2.5-1.5B-Instruct
-  offset: 0
-  seed: 0
-  spec: false
-  spec_k: 4
-  tag: ''
-  task: mgsm
-  timing: true
-  weight: w3_gptq
-- batch_size: 1
-  batched_scoring: false
-  bitmap: null
-  budget: null
-  calib: multi
-  calib_source: wikipedia_128x2048
-  draft_model: null
-  group_size: 128
-  kv: evict
   kv_budget: 256
   lang: te
   limit: 30
@@ -4403,6 +4172,237 @@ jobs:
   model: Qwen/Qwen2.5-1.5B-Instruct
   offset: 0
   seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w3_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: de
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w3_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: fr
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w3_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: es
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w3_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: ru
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w3_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: zh
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w3_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: ja
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w3_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: th
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w3_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: bn
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w3_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: sw
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w3_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: te
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
+  spec: false
+  spec_k: 4
+  tag: ''
+  task: mgsm
+  timing: true
+  weight: w3_gptq
+- batch_size: 1
+  batched_scoring: false
+  bitmap: null
+  budget: null
+  calib: multi
+  calib_source: wikipedia_128x2048
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
+  group_size: 128
+  kv: evict
+  kv_budget: 256
+  lang: en
+  limit: 30
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  offset: 0
+  seed: 0
   spec: true
   spec_k: 4
   tag: ''
@@ -4625,7 +4625,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -4646,7 +4646,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -4667,7 +4667,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -4688,7 +4688,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -4709,7 +4709,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -4730,7 +4730,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -4751,7 +4751,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -4772,7 +4772,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -4793,7 +4793,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -4814,7 +4814,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -4835,7 +4835,7 @@ jobs:
   budget: null
   calib: none
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -5087,7 +5087,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -5108,7 +5108,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -5129,7 +5129,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -5150,7 +5150,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -5171,7 +5171,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -5192,7 +5192,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -5213,7 +5213,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -5234,7 +5234,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -5255,7 +5255,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -5276,7 +5276,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256
@@ -5297,7 +5297,7 @@ jobs:
   budget: null
   calib: multi
   calib_source: wikipedia_128x2048
-  draft_model: null
+  draft_model: Qwen/Qwen2.5-0.5B-Instruct
   group_size: 128
   kv: full
   kv_budget: 256

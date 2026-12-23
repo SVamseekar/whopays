@@ -261,6 +261,14 @@ This is the timeline of every GPU run and of every check whose numbers someone m
 - **FP64:** no position exceeds 0.001 and 10 exceed 0.0001. No prompt diverged in either precision.
 - **Flaw in the test, found afterwards:** `kv.policies.fake_quant` computes in FP32 whatever the model precision, so the 4-bit rounding step was never in FP64. This may explain the remaining change; it was not tested.
 
+### 28. 2026-12-23, Kaggle T4×2: notebook 11, one worker or two for the speed grid
+- At `b8c4a51`, kernel version 15; torch 2.16.0+cu132, Tesla T4 ×2; queued about 25 min, then 1.26 h by the poller. 601 rows on HF in `worker-timing-Qwen2.5-1.5B-Instruct/`. Log: `runs/kaggle/11_worker_timing/20261223T143721Z/`. Outputs were the same in every phase.
+- **Verdict by the rule fixed before launch (DECISIONS 2026-12-23): ONE worker.** Largest change of any cell's wall time, against a 5% limit: alone repeated 6.2% (GPU 1, eviction with draft, Thai), both GPUs timing 2.5%, the other GPU quantizing 5.3% (4-bit cache, Telugu), GPU 1 against GPU 0 3.9%.
+- The failure is mostly the machine's own drift between repeats. Two GPUs timing at once stayed inside the limit. The first GPTQ pass of the neighbour covered most of its phase; a second one was starting when the timed cells ended.
+- **Cache accounting:** at most 0.95% of wall time (full cache with draft; 0.97 ms per target call), under the 1% limit, so it stays in the timed section. Estimates run from -0.2% to 0.95%, so they are near the noise.
+- **Warm-up:** the first generation after a load took 10 to 13% longer than its repeat (7 processes).
+- **Exploratory, 5 items in 3 languages, not a result:** speculative decoding halved target calls (for example Thai full cache 256 to 132) but took longer: mean 8.83 s against 5.31 s per item with the full cache, 10.73 against 6.41 with eviction.
+
 ## Results dataset snapshot (2026-11-13)
 
 Superseded: on 2026-12-23 the dataset holds `DONE` for all 858 audit and 308 replication runs, and none of the 308 speed runs.

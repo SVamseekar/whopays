@@ -90,6 +90,28 @@ def speed_subset(models: Sequence[str] = (QWEN["3B"],)) -> list[dict]:
             for spec in (False, True)]
 
 
+SPEED_SESSIONS = (("1.5B", ("fp16", "w8_rtn")), ("1.5B", ("w4_gptq", "w3_gptq")),
+                  ("3B", ("fp16", "w4_gptq")))
+
+
+def speed_session(number: int) -> list:
+    """Jobs of one Kaggle session of the speed grid, one worker, in measurement order.
+
+    A weight level is never split, so the runs a speedup compares share one machine and one
+    loaded model. Per language, draft on and off of a cache policy are neighbours, and which
+    goes first alternates by language, so slow drift of the machine does not favour one arm.
+    """
+    from whopays.config import load_jobs
+    from whopays.languages import CODES
+
+    size, weights = SPEED_SESSIONS[number]
+    jobs = [j for j in load_jobs(speed_grid() + speed_subset())
+            if j.model == QWEN[size] and j.weight in weights]
+    kvs = ("full", "quant4", "evict")
+    return sorted(jobs, key=lambda j: (weights.index(j.weight), CODES.index(j.lang),
+                                       kvs.index(j.kv), j.spec ^ (CODES.index(j.lang) % 2 == 1)))
+
+
 def pq2_controllability_grid(models: Sequence[str] = (QWEN["1.5B"],),
                               langs: Sequence[str] = ("te", "bn"),
                               seeds: Sequence[int] = (0, 1)) -> list[dict]:
