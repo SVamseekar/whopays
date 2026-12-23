@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MGSM answer labels</title>
+<style>
+:root{--bg:#f6f7f5;--panel:#fff;--ink:#1d2521;--soft:#5d6963;--line:#d3dad5;--accent:#1c6b4f;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--panel:#1d2421;--ink:#e6ece8;--soft:#9baaa2;--line:#36413b;--accent:#6cc6a2;--on:#10211a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.15rem;margin:0}header{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.soft{color:var(--soft);font-size:.92rem}progress{width:100%;height:8px;accent-color:var(--accent);margin:10px 0 16px}
+#text{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:200px;font-size:1.08rem;line-height:1.7}
+form{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+input{flex:1 1 200px;font:inherit;font-size:1.15rem;padding:9px 12px;border:1px solid var(--soft);border-radius:6px;background:var(--panel);color:var(--ink)}
+button{font:inherit;padding:9px 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--on)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}#msg{min-height:1.5em}
+details{margin:12px 0}summary{cursor:pointer}
+</style></head><body><main>
+<header><h1>What final answer does this text give?</h1><span class="soft" id="where"></span></header>
+<progress id="bar" max="1" value="0"></progress>
+<details id="rules" open><summary>Rules</summary><ul>
+<li>Type the number the text gives as its final answer, even if you think it is wrong. Do not solve the problem.</li>
+<li>If a sentence states the answer and then repeats other numbers, type the answer: "7 dozen eggs in 4 weeks" is 7.</li>
+<li>If the text stops before giving a final answer, choose "No final answer".</li>
+<li>If you cannot tell, for example because of the language, choose "Cannot tell". Do not guess or use a translator that solves it. A plain translation is fine.</li>
+<li>Plain digits only, with a point for decimals: 1234 or 7.5.</li>
+<li>You may stop after any finished block. Do not open the key file.</li></ul></details>
+<div id="text"></div>
+<details id="q"><summary>Show the question in English</summary><p id="question"></p></details>
+<form id="form"><label class="soft" for="num" style="flex-basis:100%">Final answer</label>
+<input id="num" inputmode="decimal" autocomplete="off"><button class="main">Save number</button>
+<button type="button" id="none">No final answer</button><button type="button" id="unclear">Cannot tell</button></form>
+<div id="msg" class="soft" role="status"></div>
+<p><button type="button" id="back">Back</button> <button type="button" id="save">Download labels</button></p>
+<p class="soft">Labels stay in this browser until you download them. Download after each session.</p>
+</main><script>
+const ITEMS=__ITEMS__,KEY="whopays-mgsm-v1",$=i=>document.getElementById(i);
+let L={};try{L=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const next=()=>{const i=ITEMS.findIndex(x=>!L[x.id]);return i<0?ITEMS.length:i};
+let at=next();
+function show(){const n=Object.keys(L).length;$("bar").max=ITEMS.length;$("bar").value=n;
+ if(at>=ITEMS.length){$("text").textContent="All labels are done. Download them now.";$("where").textContent=n+" of "+ITEMS.length;$("form").hidden=$("q").hidden=true;return}
+ $("form").hidden=$("q").hidden=false;const it=ITEMS[at],b=ITEMS.filter(x=>x.block===it.block);
+ $("where").textContent=`Block ${it.block+1} of ${ITEMS[ITEMS.length-1].block+1}, item ${b.indexOf(it)+1} of ${b.length}, language ${it.lang}`;
+ $("text").textContent=it.text;$("text").lang=it.lang;$("question").textContent=it.question;$("q").open=false;
+ const o=L[it.id];$("num").value=o&&o.status==="number"?o.value:"";$("num").focus()}
+function put(status,value){const it=ITEMS[at];L[it.id]={id:it.id,status,value,time:new Date().toISOString()};
+ try{localStorage.setItem(KEY,JSON.stringify(L));$("msg").textContent=""}catch(e){$("msg").textContent="This browser cannot store labels. Download before closing the page."}
+ const done=ITEMS.filter(x=>x.block===it.block).every(x=>L[x.id]);at=ITEMS.findIndex((x,i)=>i>at&&!L[x.id]);if(at<0)at=next();show();
+ if(done)$("msg").textContent=`Block ${it.block+1} is finished. You can download and stop here, or go on.`}
+$("form").onsubmit=e=>{e.preventDefault();const v=$("num").value.trim();
+ if(!/^-?\d+(\.\d+)?$/.test(v)){$("msg").textContent="Use plain digits, for example 1234 or 7.5.";return}put("number",Number(v))};
+$("none").onclick=()=>put("none",null);$("unclear").onclick=()=>put("unclear",null);
+$("back").onclick=()=>{if(at>0){at--;show()}};
+$("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.values(L),null,1)],{type:"application/json"}));a.download="mgsm_labels.json";a.click()};
+show();
+</script></body></html>

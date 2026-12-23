@@ -32,11 +32,11 @@ Two papers at main-conference quality, with released data, code and dashboard:
 | 4 | Decide on `batched_scoring` for v2 evaluations (code done; T4 comparison on W4 and W3 is in notebook 09) | Accuracy difference and speedup logged; decision made before the v2 preregistration, same for every arm including FP16 | Keep batch 1 |
 | 5 | ParityQuant v2 pilot at 1.5B W3: act-order equal mix (strong baseline) against layer minimax | Effect against seed and rounding-path noise | One fallback design, then the mechanism paper |
 | 6 | v2 preregistration amendment, then confirmatory runs at 1.5B and 3B | Amendment committed before any run | Report the result as it is |
-| 7 | MGSM extraction validation | Blind labels compared with both extractors | Paper rests on Belebele, stated as a limitation |
+| 7 | MGSM extraction validation. The owner labels `runs/annotation/mgsm_v1/sheet.html`; then `python scripts/mgsm_blind.py score <labels.json>`. Do not open or print the key | At least one complete block scored (more is better) and logged in DECISIONS | Paper rests on Belebele, stated as a limitation |
 | 8 | Audit paper: speed section, figures, full prior-art search | `adversarial-review` passed on every claim | — |
 | 9 | 7B check, dataset release, dashboard | Release checklist in the PRD | — |
 
 ## Needs the owner
 
-- MGSM blind labels (item 7): approval to prepare a labelling sheet was asked on 2026-12-23.
+- MGSM blind labels (item 7): agreed on 2026-12-23; the sheet is ready and waits for the owner.
 - Account logins or tokens, if Kaggle or HF credentials expire.
