@@ -20,7 +20,7 @@ Two papers at main-conference quality, with released data, code and dashboard:
 
 ## In flight
 
-- No GPU job is running.
+- **Notebook 11** (worker timing test) launched on Kaggle 2026-12-23 at `b8c4a51`, kernel version 15. Rule: DECISIONS 2026-12-23 "One worker or two". Next: `python scripts/kaggle_run.py fetch 11_worker_timing`, ingest, then prepare notebook 05 (worker count, accounting, one warm-up generation per loaded model, slices) and launch it.
 - `scripts/colab_run.py` is ready but untested: the owner has to sign in once with `~/.local/bin/colab usage`.
 
 ## Queue
