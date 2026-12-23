@@ -44,7 +44,7 @@ table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{text-align:left
 <p>Type plain digits with a point for decimals: 1234 or 7.5. Leave out %, $ and units. You may stop after any finished block. Do not open the key file.</p></details>
 <div id="text"></div>
 <div id="tr" hidden><b>Plain translation (by Claude)</b><p id="trtext"></p></div>
-<details id="q"><summary>Show the question in English</summary><p id="question"></p></details>
+<div id="q"><b>Question in English</b><p id="question"></p></div>
 <form id="form"><label class="soft" for="num" style="flex-basis:100%">Final answer</label>
 <input id="num" inputmode="decimal" autocomplete="off"><button class="main">Save number</button>
 <button type="button" id="none">No final answer</button><button type="button" id="unclear">Cannot tell</button></form>
@@ -60,7 +60,7 @@ function show(){const n=Object.keys(L).length;$("bar").max=ITEMS.length;$("bar")
  if(at>=ITEMS.length){$("text").textContent="All labels are done. Download them now.";$("where").textContent=n+" of "+ITEMS.length;$("form").hidden=$("q").hidden=$("tr").hidden=true;return}
  $("form").hidden=$("q").hidden=false;const it=ITEMS[at],b=ITEMS.filter(x=>x.block===it.block);
  $("where").textContent=`Block ${it.block+1} of ${ITEMS[ITEMS.length-1].block+1}, item ${b.indexOf(it)+1} of ${b.length}, language ${it.lang}`;
- $("text").textContent=it.text;$("text").lang=it.lang;$("tr").hidden=!it.translation;$("trtext").textContent=it.translation||"";$("question").textContent=it.question;$("q").open=false;
+ $("text").textContent=it.text;$("text").lang=it.lang;$("tr").hidden=!it.translation;$("trtext").textContent=it.translation||"";$("question").textContent=it.question;
  const o=L[it.id];$("num").value=o&&o.status==="number"?o.value:"";$("num").focus()}
 function put(status,value){const it=ITEMS[at];L[it.id]={id:it.id,status,value,time:new Date().toISOString()};
  try{localStorage.setItem(KEY,JSON.stringify(L));$("msg").textContent=""}catch(e){$("msg").textContent="This browser cannot store labels. Download before closing the page."}
