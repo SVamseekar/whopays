@@ -26,6 +26,11 @@ cheaper, what was rejected and why, and what is queued. Numbers come from logged
 
 ## Passes
 
+### 2026-12-23: exactness diagnosis, before notebook 10
+- Cost: notebook 09's gate took at most 2.2 h on one T4 for the same prompts. Notebook 10 runs FP16 and FP32 side by side, about 2–3 h wall; the FP32 rate is unmeasured.
+- Candidates. Cheaper measurement: only the 51 failing outputs (rejected: a logic error can move logits without flipping a token, and the FP32 count needs all prompts). Idle hardware: both GPUs are used. Repeated work: each finished policy is stored, so a dead session loses at most one policy per precision.
+- Acted: one run answers both questions, near-ties in FP16 and correctness in FP32.
+
 ### 2026-12-23: GPTQ pass, before notebook 09
 - Repeated work found in `_gptq_blocks`: each decoder block ran in full once per stage (four times) to collect Hessians, although each stage needs the block only up to its own inputs; `q/k/v` and `gate/up` receive the same tensor, but each accumulated its own Hessian and factorized it separately.
 - Acted: `run_stage` stops each pass at the stage's inputs, and projections that share an input share one Hessian and one factorization. The weight digests of four seeded tiny models are unchanged on CPU, and a test compares the pass with the plain algorithm. The per-language pass (`parityquant.langgptq`) uses the same code.

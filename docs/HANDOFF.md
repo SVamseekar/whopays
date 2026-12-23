@@ -20,7 +20,7 @@ Two papers at main-conference quality, with released data, code and dashboard:
 
 ## In flight
 
-- Nothing. Notebook 09 finished on 2026-12-23 (RUN_LOG 25): exactness FAIL, GPTQ identity PASS.
+- Notebook 10 on Kaggle (exactness margins, FP16 on GPU 0 and FP32 on GPU 1; about 2–3 h). Fetch with `python scripts/kaggle_run.py fetch 10_exactness_margins`; rows are also on HF in `exactness-margins-Qwen2.5-1.5B-Instruct-{fp16,fp32}/`. Apply the rule in DECISIONS 2026-12-23, which was fixed before launch.
 
 ## Queue
 

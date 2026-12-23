@@ -37,6 +37,11 @@ def main(argv: list[str] | None = None) -> int:
     p_check.add_argument("--score-langs", nargs="*", default=[],
                          help="also compare batched Belebele scoring with the logged runs")
 
+    p_margins = sub.add_parser("exactness-margins",
+                               help="log top-two logit gaps, speculative against plain greedy")
+    p_margins.add_argument("--model", required=True)
+    p_margins.add_argument("--dtype", choices=["fp16", "fp32"], required=True)
+
     p_grid = sub.add_parser("grid", help="write job lists for the experiment grids")
     p_grid.add_argument("--out", default="configs")
 
@@ -96,6 +101,12 @@ def main(argv: list[str] | None = None) -> int:
 
         return gptq_check(args.model, args.weight, args.calib, args.seed,
                           score_langs=args.score_langs)
+
+    if args.cmd == "exactness-margins":
+        from whopays.decoding.exactness import margin_summary, run_margins
+
+        print(margin_summary(run_margins(args.model, args.dtype)).to_string(index=False))
+        return 0
 
     if args.cmd == "smoke":
         return smoke(args.model, args.langs, args.n, args.device)

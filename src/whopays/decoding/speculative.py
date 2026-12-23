@@ -98,12 +98,14 @@ class _State:
 def generate(bundle, cfg, input_ids: Sequence[int] | torch.Tensor, max_new_tokens: int = 256,
              *, stop_strings: Sequence[str] | str | None = None,
              eos_token_id: int | Sequence[int] | None = None,
-             compressed_block: bool | None = None) -> dict:
+             compressed_block: bool | None = None,
+             trace: list[torch.Tensor] | None = None) -> dict:
     """Generate one unpadded prompt; return new token IDs and honest inference accounting.
 
     EOS and a completed stop string are included in token_ids, matching Transformers.
     steps/target_forwards/target_forward_passes count actual target calls including prefill.
     cache_storage_bytes is the peak target cache storage after policy application.
+    ``trace``, when given, receives the target logits that chose each emitted token.
     """
     if isinstance(input_ids, torch.Tensor):
         if input_ids.ndim == 2 and input_ids.shape[0] == 1:
@@ -151,8 +153,10 @@ def generate(bundle, cfg, input_ids: Sequence[int] | torch.Tensor, max_new_token
         draft.forward(ids, prefill=True)
     generated = result["token_ids"]
 
-    def emit(token):
+    def emit(token, logits):
         generated.append(token)
+        if trace is not None:
+            trace.append(logits.clone())
         result["stopped_at_eos"] = token in eos
         if stops:
             text = bundle.tokenizer.decode(generated, skip_special_tokens=True)
@@ -163,7 +167,7 @@ def generate(bundle, cfg, input_ids: Sequence[int] | torch.Tensor, max_new_token
     while len(generated) < max_new_tokens:
         if draft is None:
             token = target.next()
-            if emit(token):
+            if emit(token, target.logits):
                 break
             target.forward([token])
             continue
@@ -188,7 +192,7 @@ def generate(bundle, cfg, input_ids: Sequence[int] | torch.Tensor, max_new_token
                     break
                 accepted += 1
                 result["accepted_tokens"] += 1
-                if emit(proposed):
+                if emit(proposed, target.logits):
                     ended = True
                     break
                 target.forward([proposed])
@@ -196,14 +200,14 @@ def generate(bundle, cfg, input_ids: Sequence[int] | torch.Tensor, max_new_token
             if ended:
                 break
             correction = target.next()  # rejection correction, or all-accepted bonus
-            if emit(correction):
+            if emit(correction, target.logits):
                 break
             target.forward([correction])
             draft.forward([correction])
             continue
 
         result["block_rounds"] += 1
-        first = target.next()
+        first, first_logits = target.next(), target.logits
         verified = target.forward(proposals, commit=False, mask=target.block_mask(len(proposals)))
         predictions = [first] + verified[:-1].argmax(dim=-1).tolist()
         accepted = 0
@@ -213,7 +217,7 @@ def generate(bundle, cfg, input_ids: Sequence[int] | torch.Tensor, max_new_token
                 break
             accepted += 1
             result["accepted_tokens"] += 1
-            if emit(proposed):
+            if emit(proposed, first_logits if accepted == 1 else verified[accepted - 2]):
                 ended = True
                 break
         # Keep only the verified, emitted prefix. Draft and target roll back together.
@@ -224,7 +228,7 @@ def generate(bundle, cfg, input_ids: Sequence[int] | torch.Tensor, max_new_token
             break
         correction = (predictions[accepted] if accepted < len(proposals)
                       else int(verified[-1].argmax()))
-        if emit(correction):
+        if emit(correction, verified[accepted - 1] if accepted else first_logits):
             break
         # Materialise the correction/bonus in both caches before drafting the next block.
         target.forward([correction])
