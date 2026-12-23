@@ -243,7 +243,10 @@ This is the timeline of every GPU run and of every check whose numbers someone m
 - Log: `runs/kaggle/08_pq2_controllability/20261223T051202Z/`.
 
 ### 25. 2026-12-23, Kaggle T4×2: notebook 09 exactness gate and GPTQ identity check
-- At `745608e`, kernel version 13. Outcome: running.
+- At `745608e`, kernel version 13; torch 2.16.0+cu132, transformers 5.19.0, Tesla T4 ×2; about 2.2 h. Log: `runs/kaggle/09_exactness_and_gptq_check/20261223T081551Z/`.
+- **Exactness gate: FAIL.** Outputs identical to plain greedy: full cache 93 of 110 prompts, 4-bit cache 91 of 110, eviction 95 of 110. German (full, 4-bit), French (full), Russian (4-bit, eviction) and Bengali (eviction) were 10 of 10. The uncompressed full cache fails about as often as the compressed ones, so compressed-block replay is not the only cause. Rounding differences in FP16 between block and one-token forwards at near-tied tokens are the leading hypothesis; the gate did not log logit margins, so this is untested. The speed grid stays blocked and `COMPRESSED_BLOCK_VERIFIED` stays False.
+- **GPTQ identity: PASS.** The faster pass gives the logged digests at W4 (`84daa482...`) and W3 (`0e7de015...`), although torch changed from 2.15.0 to 2.16.0.
+- **Batched Belebele against logged batch 1** (900 items each; changed predictions; accuracy logged/new; seconds logged/new): W4 en 0, 70.33/70.33, 47.6/24.9; th 2, 54.33/54.33, 54.5/59.1; te 5, 29.00/29.22, 117.8/171.4. W3 en 4, 27.33/27.56, 60.1/24.5; th 6, 23.78/23.44, 54.0/58.2; te 6, 24.11/23.89, 112.4/168.5. Faster for English only.
 
 ## Results dataset snapshot (2026-11-13)
 

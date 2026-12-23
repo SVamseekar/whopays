@@ -20,16 +20,16 @@ Two papers at main-conference quality, with released data, code and dashboard:
 
 ## In flight
 
-- Kaggle kernel `souramarti/whopays-runner` version 13: notebook 09 at `745608e` (RUN_LOG 25). Kaggle now ships torch 2.16.0, and the logged audit digests are from 2.15.0. If the GPTQ identity check fails, that alone does not blame the new code: compare with a Telugu-only W3 digest from notebook 08 (old code, torch 2.16.0) first. Check with `python scripts/kaggle_run.py status` (needs `~/.local/bin` on `PATH`).
+- Nothing. Notebook 09 finished on 2026-12-23 (RUN_LOG 25): exactness FAIL, GPTQ identity PASS.
 
 ## Queue
 
 | # | Goal | Done when | If it fails |
 | --- | --- | --- | --- |
 | 1 | ~~Ingest notebook 08~~ Done 2026-12-23: gate passed for both languages | — | — |
-| 2 | Run notebook 09 (push only after notebook 08 has finished: one live run per kernel) | Exactness PASS and GPTQ identity PASS logged; batched Belebele table logged | Exactness FAIL: fix the diverging policy. Identity FAIL: find the operation that differs on CUDA; do not use the faster pass until fixed |
-| 3 | Speed grid (notebook 05, 308 runs, about 25 T4-hours projected) | 308 of 308 `DONE` on HF; H-speed tables | Resume in further sessions |
-| 4 | Decide on `batched_scoring` for v2 evaluations (code done; T4 comparison on W4 and W3 is in notebook 09) | Accuracy difference and speedup logged; decision made before the v2 preregistration, same for every arm including FP16 | Keep batch 1 |
+| 2 | **Next.** Fix the exactness FAIL (RUN_LOG 25: full 93, quant4 91, evict 95 of 110 exact). Use `investigate-then-research`. First log the top-two logit margin at each first divergence, for block and one-token forwards, to test the FP16 near-tie hypothesis against a logic bug. GPTQ identity passed, so the faster pass may be used | Cause shown by logged margins; gate PASS, or a disclosed amendment decided from the evidence | Never relabel the FAIL. One fix, then report speed without the failing speculative cells |
+| 3 | Speed grid (notebook 05, 308 runs, about 25 T4-hours projected). **Blocked by item 2** | 308 of 308 `DONE` on HF; H-speed tables | Resume in further sessions |
+| 4 | Decide on `batched_scoring` for v2 evaluations. T4 comparison logged (RUN_LOG 25): 0 to 6 of 900 predictions change, and only English gets faster | Decision made before the v2 preregistration, same for every arm including FP16 | Keep batch 1 |
 | 5 | ParityQuant v2 pilot at 1.5B W3: act-order equal mix (strong baseline) against layer minimax, all arms on one torch version | Effect against seed and rounding-path noise | One fallback design, then the mechanism paper |
 | 6 | v2 preregistration amendment, then confirmatory runs at 1.5B and 3B | Amendment committed before any run | Report the result as it is |
 | 7 | ~~MGSM extraction validation~~ Done 2026-12-23: answer-word matches both readers more often than the last number; readers agree with each other on 60 of 90 items. Primary score unchanged; MGSM claims still need both extractors (DECISIONS 2026-12-23) | — | — |
