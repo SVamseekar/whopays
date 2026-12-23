@@ -1,7 +1,8 @@
 """Blind MGSM labelling sheet.
 
-`make` writes the sheet and its key, `refresh` updates the page text only, and
-`score LABELS.json` compares both extractors with the labels.
+`make` writes the sheet and its key, `refresh` updates the page text only,
+`score LABELS.json` compares both extractors with the labels, and `agree A.json B.json`
+compares two readers. Items are numbered by their position on the page.
 """
 import argparse
 import hashlib
@@ -22,13 +23,32 @@ def main():
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("make")
     sub.add_parser("refresh", help="rebuild the page text; items, key and labels stay the same")
-    sub.add_parser("score").add_argument("labels")
+    score = sub.add_parser("score")
+    score.add_argument("labels")
+    score.add_argument("--all-labels", action="store_true", help="also use unfinished blocks")
+    agree = sub.add_parser("agree")
+    agree.add_argument("a")
+    agree.add_argument("b")
+    agree.add_argument("--exclude", type=int, nargs="*", default=[], help="item numbers")
+    agree.add_argument("--blocks", type=int, help="use only the first N blocks")
     args = parser.parse_args()
     key_path = FOLDER / "KEY_do_not_open.jsonl"
     if args.cmd == "score":
         key = pd.read_json(key_path, lines=True, dtype={"repeat_of": str})
-        print(json.dumps(annotation.score(key, json.loads(Path(args.labels).read_text())),
-                         indent=1))
+        print(json.dumps(annotation.score(key, json.loads(Path(args.labels).read_text()),
+                                          complete_only=not args.all_labels), indent=1))
+        return
+    if args.cmd == "agree":
+        page = pd.read_json(key_path, lines=True, dtype={"repeat_of": str})
+        drop = {page.label_id[n - 1] for n in args.exclude}
+        if args.blocks is not None:
+            drop |= set(page.label_id[page.block >= args.blocks])
+        a, b = (json.loads(Path(p).read_text()) for p in (args.a, args.b))
+        out = annotation.agreement(a, b, drop)
+        number = {label: n for n, label in enumerate(page.label_id, 1)}
+        out["differences"] = [{"item": number[d["id"]], "lang": page.lang[number[d["id"]] - 1],
+                               **d} for d in out["differences"]]
+        print(json.dumps(out, indent=1))
         return
     template = (ROOT / "scripts" / "mgsm_blind_template.html").read_text()
     if args.cmd == "refresh":

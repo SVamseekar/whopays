@@ -66,3 +66,31 @@ def test_score_counts_none_as_a_miss_and_drops_unclear(key):
     assert out["overall"]["last_number"]["rate"] < 1
     with pytest.raises(ValueError, match="complete"):
         an.score(key, labels[:3])
+
+
+def test_partial_blocks_count_only_when_asked(key):
+    labels = _labels(key, "answer_word") + _labels(key, "last_number", (2,))[:5]
+    out = an.score(key, labels, n_resamples=20, complete_only=False)
+    whole = an.score(key, labels, n_resamples=20)
+    extra = {x["id"] for x in labels[-5:]}
+    fresh = int((key.label_id.isin(extra) & (key.repeat_of == "")).sum())
+    assert out["labelled"] == whole["labelled"] + fresh
+    assert out["blocks"] == 2
+
+
+def test_agreement_uses_shared_items_and_lists_differences():
+    a = [{"id": "x", "status": "number", "value": 1.0},
+         {"id": "y", "status": "none", "value": None},
+         {"id": "z", "status": "number", "value": 3.0},
+         {"id": "only-a", "status": "none", "value": None}]
+    b = [{"id": "x", "status": "number", "value": 1}, {"id": "y", "status": "unclear",
+                                                      "value": None},
+         {"id": "z", "status": "number", "value": 4}]
+    out = an.agreement(a, b)
+    assert (out["shared"], out["agree"]) == (3, 1)
+    assert (out["both_number"], out["both_number_agree"]) == (2, 1)
+    assert out["differences"] == [{"id": "y", "a": "none", "b": "unclear"},
+                                  {"id": "z", "a": 3.0, "b": 4}]
+    assert an.agreement(a, b, exclude={"y", "z"})["rate"] == 1.0
+    with pytest.raises(ValueError, match="shared"):
+        an.agreement(a, b, exclude={"x", "y", "z"})

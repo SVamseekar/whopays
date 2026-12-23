@@ -84,20 +84,22 @@ def write_sheet(key: pd.DataFrame, questions: dict[str, str], template: str, fol
 
 
 def score(key: pd.DataFrame, labels: list[dict], *, n_resamples: int = 2000,
-          seed: int = 0) -> dict:
+          seed: int = 0, complete_only: bool = True) -> dict:
     """How often each extractor matches the reader, per language and overall.
 
     Rule fixed before labelling: complete blocks only; "unclear" labels are excluded and counted;
     "none" (no final answer stated) matches only an extractor that returned nothing. Rates weight
     the two strata by their size among all distinct outputs. Languages weigh equally overall.
-    Intervals are percentile bootstraps within language and stratum.
+    Intervals are percentile bootstraps within language and stratum. `complete_only=False` also
+    uses labels from unfinished blocks, for the secondary result on all labels.
     """
     lab = pd.DataFrame(labels)
     if lab.duplicated("id").any() or not set(lab.status) <= set(STATUSES):
         raise ValueError("duplicate labels or unknown status")
     data = key.merge(lab, left_on="label_id", right_on="id", how="left")
     complete = data.groupby("block").status.apply(lambda s: s.notna().all())
-    data = data[data.block.isin(complete[complete].index)]
+    data = data[data.block.isin(complete[complete].index) if complete_only
+                else data.status.notna()]
     if data.empty:
         raise ValueError("no complete block")
     value = data.value.where(data.status == "number")
@@ -135,3 +137,22 @@ def score(key: pd.DataFrame, labels: list[dict], *, n_resamples: int = 2000,
                             "high": float(high[i])} for i, n in enumerate(point.columns)},
             "answer_word_minus_last_number": {"low": float(dlow), "high": float(dhigh)},
             "by_language": point.round(4).to_dict("index")}
+
+
+def agreement(a: list[dict], b: list[dict], exclude: set[str] = frozenset()) -> dict:
+    """Raw agreement between two readers on the items both labelled; differences are listed."""
+    def reading(label):
+        return label["value"] if label["status"] == "number" else label["status"]
+
+    first = {x["id"]: x for x in a}
+    pairs = [(first[y["id"]], y) for y in b if y["id"] in first and y["id"] not in exclude]
+    if not pairs:
+        raise ValueError("no shared labels")
+    same = [x["status"] == y["status"]
+            and (x["status"] != "number" or _same(x["value"], y["value"])) for x, y in pairs]
+    numbers = [s for s, (x, y) in zip(same, pairs, strict=True)
+               if x["status"] == y["status"] == "number"]
+    return {"shared": len(pairs), "agree": sum(same), "rate": sum(same) / len(pairs),
+            "both_number": len(numbers), "both_number_agree": sum(numbers),
+            "differences": [{"id": x["id"], "a": reading(x), "b": reading(y)}
+                            for s, (x, y) in zip(same, pairs, strict=True) if not s]}
