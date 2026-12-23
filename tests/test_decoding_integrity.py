@@ -252,3 +252,21 @@ def test_timing_is_hashed_only_when_on(tiny_model_dir):
     assert "timing" not in cfg.canonical() and timed.run_id != cfg.run_id
     with pytest.raises(ValueError, match="timing"):
         config(tiny_model_dir, timing=True, batch_size=8)
+
+
+def test_timed_runs_warm_up_once_per_loaded_model(tiny_model_dir, monkeypatch):
+    from whopays.tasks import mgsm
+
+    calls = []
+    real = mgsm.generate_batch
+    monkeypatch.setattr(mgsm, "generate_batch",
+                        lambda b, c, p: calls.append(list(p)) or real(b, c, p))
+    items = [{"item_id": f"en-{i}", "question": f"{i} + 1?", "gold": 1} for i in range(2)]
+    timed = config(tiny_model_dir, timing=True, batch_size=1)
+    b = load(timed, "cpu")
+    rows = list(mgsm.score_items(timed, b, items, set()))
+    assert len(rows) == 2 and len(calls) == 3 and calls[0] == calls[1]
+    assert len(list(mgsm.score_items(timed, b, items, set()))) == 2 and len(calls) == 5
+    plain = config(tiny_model_dir, batch_size=1)
+    list(mgsm.score_items(plain, load(plain, "cpu"), items, set()))
+    assert len(calls) == 7

@@ -280,6 +280,10 @@ def _as_list(value) -> list:
 
 
 def score_items(cfg: RunConfig, bundle, items: Sequence[dict], skip: set[str]) -> Iterator[dict]:
+    if cfg.timing and items and not getattr(bundle, "warmed_up", False):
+        # The first generation after a model load is slower; the first cell must not pay for it.
+        generate_batch(bundle, cfg, [build_prompt(cfg.lang, items[0]["question"])])
+        bundle.warmed_up = True
     # Keep original padding and batch composition when resuming a partial batch.
     for start in range(0, len(items), cfg.batch_size):
         batch = items[start : start + cfg.batch_size]
