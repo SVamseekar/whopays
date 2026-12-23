@@ -1,4 +1,8 @@
-"""Blind MGSM labelling: `make` writes the sheet, `score LABELS.json` compares the extractors."""
+"""Blind MGSM labelling sheet.
+
+`make` writes the sheet and its key, `refresh` updates the page text only, and
+`score LABELS.json` compares both extractors with the labels.
+"""
 import argparse
 import hashlib
 import json
@@ -17,6 +21,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("make")
+    sub.add_parser("refresh", help="rebuild the page text; items, key and labels stay the same")
     sub.add_parser("score").add_argument("labels")
     args = parser.parse_args()
     key_path = FOLDER / "KEY_do_not_open.jsonl"
@@ -24,6 +29,14 @@ def main():
         key = pd.read_json(key_path, lines=True, dtype={"repeat_of": str})
         print(json.dumps(annotation.score(key, json.loads(Path(args.labels).read_text())),
                          indent=1))
+        return
+    template = (ROOT / "scripts" / "mgsm_blind_template.html").read_text()
+    if args.cmd == "refresh":
+        sheet = FOLDER / "sheet.html"
+        line = next(x for x in sheet.read_text().splitlines() if x.startswith("const ITEMS="))
+        items, _ = json.JSONDecoder().raw_decode(line.removeprefix("const ITEMS="))
+        sheet.write_text(annotation.render(items, template))
+        print(sheet)
         return
     if key_path.exists():
         raise SystemExit(f"{FOLDER} already holds a sheet; labels refer to it")
@@ -35,8 +48,7 @@ def main():
                                       columns=columns) for c in jobs], ignore_index=True)
     key = annotation.sample(rows)
     sheet = annotation.write_sheet(key, {q["item_id"]: q["question"] for q in mgsm("en")},
-                                   (ROOT / "scripts" / "mgsm_blind_template.html").read_text(),
-                                   FOLDER)
+                                   template, FOLDER)
     print(len(key), "items;", sheet)
     print("key sha256", hashlib.sha256(key_path.read_bytes()).hexdigest())
     print(key.drop_duplicates(["lang", "disagree"]).pivot(index="lang", columns="disagree",

@@ -14,17 +14,32 @@ input{flex:1 1 200px;font:inherit;font-size:1.15rem;padding:9px 12px;border:1px 
 button{font:inherit;padding:9px 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer}
 button.main{background:var(--accent);border-color:var(--accent);color:var(--on)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}#msg{min-height:1.5em}
-details{margin:12px 0}summary{cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:5px 10px 5px 0;border-bottom:1px solid var(--line)}details{margin:12px 0}summary{cursor:pointer}
 </style></head><body><main>
 <header><h1>What final answer does this text give?</h1><span class="soft" id="where"></span></header>
 <progress id="bar" max="1" value="0"></progress>
-<details id="rules" open><summary>Rules</summary><ul>
-<li>Type the number the text gives as its final answer, even if you think it is wrong. Do not solve the problem.</li>
-<li>If a sentence states the answer and then repeats other numbers, type the answer: "7 dozen eggs in 4 weeks" is 7.</li>
-<li>If the text stops before giving a final answer, choose "No final answer".</li>
-<li>If you cannot tell, for example because of the language, choose "Cannot tell". Do not guess or use a translator that solves it. A plain translation is fine.</li>
-<li>Plain digits only, with a point for decimals: 1234 or 7.5.</li>
-<li>You may stop after any finished block. Do not open the key file.</li></ul></details>
+<details id="rules" open><summary>Rules</summary>
+<p><b>Record what the text says, not what is true.</b> Do not solve the problem or check the result.</p>
+<ol>
+<li>Look for a line such as "Answer:", "Therefore" or "The answer is". If it gives a number, type that number.</li>
+<li>If the text never reaches a final answer, choose <b>No final answer</b>.</li>
+<li>If you are not sure, even after a plain translation, choose <b>Cannot tell</b>. That is a valid label.</li>
+</ol>
+<table><thead><tr><th>Made-up example</th><th>Label</th></tr></thead><tbody>
+<tr><td>Therefore, the answer is 98.</td><td>98</td></tr>
+<tr><td>She will eat 7 dozen eggs in 4 weeks.</td><td>7 (the 4 repeats the question)</td></tr>
+<tr><td>Total: 1,250 dollars</td><td>1250</td></tr>
+<tr><td>The answer: 30. So, the</td><td>30 (it stops after the answer)</td></tr>
+<tr><td>Step 2: 16 - 3 = 13. Step 3: then we</td><td>No final answer</td></tr>
+</tbody></table>
+<details><summary>Harder cases</summary><ul>
+<li>A number is final only if the text presents it as the answer to the whole question. Results of middle steps do not count.</li>
+<li>Numbers that only count the steps of a list are not answers.</li>
+<li>Repeated text can still state an answer. An answer needs no calculation.</li>
+<li>If the text goes on to a different question, label the answer to the question shown below.</li>
+<li>For borderline cases, use your judgement, and the same standard every time.</li>
+</ul></details>
+<p>Type plain digits with a point for decimals: 1234 or 7.5. Leave out %, $ and units. You may stop after any finished block. Do not open the key file.</p></details>
 <div id="text"></div>
 <details id="q"><summary>Show the question in English</summary><p id="question"></p></details>
 <form id="form"><label class="soft" for="num" style="flex-basis:100%">Final answer</label>
@@ -37,7 +52,7 @@ details{margin:12px 0}summary{cursor:pointer}
 const ITEMS=__ITEMS__,KEY="whopays-mgsm-v1",$=i=>document.getElementById(i);
 let L={};try{L=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
 const next=()=>{const i=ITEMS.findIndex(x=>!L[x.id]);return i<0?ITEMS.length:i};
-let at=next();
+let at=next();if(at>0)$("rules").open=false;
 function show(){const n=Object.keys(L).length;$("bar").max=ITEMS.length;$("bar").value=n;
  if(at>=ITEMS.length){$("text").textContent="All labels are done. Download them now.";$("where").textContent=n+" of "+ITEMS.length;$("form").hidden=$("q").hidden=true;return}
  $("form").hidden=$("q").hidden=false;const it=ITEMS[at],b=ITEMS.filter(x=>x.block===it.block);

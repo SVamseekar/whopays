@@ -65,15 +65,20 @@ def sample(rows: pd.DataFrame, seed: int = SEED) -> pd.DataFrame:
     return pd.concat(blocks)[keep].reset_index(drop=True)
 
 
+def render(items: list[dict], template: str) -> str:
+    """The page with its items as inline JSON that cannot close the script tag."""
+    return template.replace("__ITEMS__",
+                            json.dumps(items, ensure_ascii=False).replace("<", "\\u003c"))
+
+
 def write_sheet(key: pd.DataFrame, questions: dict[str, str], template: str, folder: Path) -> Path:
     """Write the page the reader opens and, separately, the key they must not open."""
     folder.mkdir(parents=True, exist_ok=True)
     items = [{"id": r.label_id, "block": int(r.block), "lang": r.lang,
               "text": r.output_text.strip(), "question": questions[r.item_id]}
              for r in key.itertuples()]
-    data = json.dumps(items, ensure_ascii=False).replace("<", "\\u003c")
     sheet = folder / "sheet.html"
-    sheet.write_text(template.replace("__ITEMS__", data))
+    sheet.write_text(render(items, template))
     key.to_json(folder / "KEY_do_not_open.jsonl", orient="records", lines=True, force_ascii=False)
     return sheet
 
