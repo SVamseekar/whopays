@@ -238,7 +238,12 @@ This is the timeline of every GPU run and of every check whose numbers someone m
 ### 24. 2026-12-23, Kaggle T4×2: notebook 08 ParityQuant v2 controllability gate
 - Job list: `configs/pq2_controllability.yaml`, 88 runs, 1.5B W3 GPTQ with Telugu-only and Bengali-only calibration, seeds 0–1, at `c917d2e`. Kernel version 12.
 - Projected about 1.1 h wall (EFFICIENCY_LOG 2026-11-18). None of the 88 runs existed on HF before launch.
-- Outcome: running.
+- Outcome: complete. 88 of 88 runs done, 0 failed, all on HF; notebook reached its end; 1.22 h wall by the poller (09:28 to 10:42 IST), 2.16 summed GPU-hours. **Gate: CONTROLLABLE for Telugu and Bengali** (exploratory; DECISIONS 2026-12-23).
+- Kaggle's image moved to **torch 2.16.0+cu132**. The multilingual comparison runs used 2.15.0+cu132.
+- Log: `runs/kaggle/08_pq2_controllability/20261223T051202Z/`.
+
+### 25. 2026-12-23, Kaggle T4×2: notebook 09 exactness gate and GPTQ identity check
+- At `745608e`, kernel version 13. Outcome: running.
 
 ## Results dataset snapshot (2026-11-13)
 

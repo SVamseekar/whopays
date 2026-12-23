@@ -149,7 +149,7 @@ experiment is authorized by a passing unit test alone.
   - [x] CPU: `parityquant/langgptq.py` (per-language Hessians in one sequential pass, mixing, energy normalization, envelope, layer-local minimax, output Fisher), `parityquant/explore.py`, `scripts/m1_langgptq.py`; tested on the tiny model (equal mix equals pooled GPTQ).
   - [ ] M1 0.5B diagnostics (exploratory): Hessian geometry, timing split, variants, layer-band ablation. Late-block ladder done (DECISIONS 2026-11-19): act-order is the large lever. Full-model runs are not logged.
   - [x] CPU: controllability gate prepared: `configs/pq2_controllability.yaml` (88 runs), notebook 08, `parityquant/controllability.py`, thresholds fixed (te < 76.1, bn < 63.5 nats).
-  - [ ] Kaggle: notebook 08. Launched 2026-12-23 at `c917d2e` (RUN_LOG 24). Then a preregistration amendment, only if the gate passes.
+  - [ ] Kaggle: notebook 08. Done 2026-12-23: CONTROLLABLE for Telugu and Bengali (RUN_LOG 24, DECISIONS). Then a preregistration amendment, only if the gate passes.
 - [x] ~~Optional: `parityquant/refine.py` (FR-14).~~ Dropped: K3 negative (DECISIONS 2026-11-14).
 - [x] Write the ParityQuant negative-result section (confirmatory K3, exploratory 2-bit and Belebele findings), after `adversarial-review`. Draft: `docs/preprint/PARITYQUANT_NEGATIVE.md` (2026-11-15); the Belebele gap figure from the review was corrected while drafting.
 

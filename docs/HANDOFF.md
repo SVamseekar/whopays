@@ -20,17 +20,17 @@ Two papers at main-conference quality, with released data, code and dashboard:
 
 ## In flight
 
-- Kaggle kernel `souramarti/whopays-runner` version 12: notebook 08, controllability gate, at `c917d2e` (RUN_LOG 24). Check with `python scripts/kaggle_run.py status` (needs `~/.local/bin` on `PATH`).
+- Kaggle kernel `souramarti/whopays-runner` version 13: notebook 09 at `745608e` (RUN_LOG 25). Kaggle now ships torch 2.16.0, and the logged audit digests are from 2.15.0. If the GPTQ identity check fails, that alone does not blame the new code: compare with a Telugu-only W3 digest from notebook 08 (old code, torch 2.16.0) first. Check with `python scripts/kaggle_run.py status` (needs `~/.local/bin` on `PATH`).
 
 ## Queue
 
 | # | Goal | Done when | If it fails |
 | --- | --- | --- | --- |
-| 1 | Ingest notebook 08 | Gate verdict in RUN_LOG and DECISIONS (Telugu below 76.1, Bengali below 63.5 nats) | Both fail: method turns to act-order and scale search, or the mechanism paper |
+| 1 | ~~Ingest notebook 08~~ Done 2026-12-23: gate passed for both languages | — | — |
 | 2 | Run notebook 09 (push only after notebook 08 has finished: one live run per kernel) | Exactness PASS and GPTQ identity PASS logged; batched Belebele table logged | Exactness FAIL: fix the diverging policy. Identity FAIL: find the operation that differs on CUDA; do not use the faster pass until fixed |
 | 3 | Speed grid (notebook 05, 308 runs, about 25 T4-hours projected) | 308 of 308 `DONE` on HF; H-speed tables | Resume in further sessions |
 | 4 | Decide on `batched_scoring` for v2 evaluations (code done; T4 comparison on W4 and W3 is in notebook 09) | Accuracy difference and speedup logged; decision made before the v2 preregistration, same for every arm including FP16 | Keep batch 1 |
-| 5 | ParityQuant v2 pilot at 1.5B W3: act-order equal mix (strong baseline) against layer minimax | Effect against seed and rounding-path noise | One fallback design, then the mechanism paper |
+| 5 | ParityQuant v2 pilot at 1.5B W3: act-order equal mix (strong baseline) against layer minimax, all arms on one torch version | Effect against seed and rounding-path noise | One fallback design, then the mechanism paper |
 | 6 | v2 preregistration amendment, then confirmatory runs at 1.5B and 3B | Amendment committed before any run | Report the result as it is |
 | 7 | MGSM extraction validation. The owner labels block 1 (ideally 2) of `runs/annotation/mgsm_v1/sheet.html`. After the owner's file is saved, Claude labels all blocks in a fresh session as a declared AI reader (DECISIONS 2026-12-23); then `python scripts/mgsm_blind.py score <labels.json>`. Do not open or print the key | At least one complete block scored (more is better) and logged in DECISIONS | Paper rests on Belebele, stated as a limitation |
 | 8 | Audit paper: speed section, figures, full prior-art search | `adversarial-review` passed on every claim | — |

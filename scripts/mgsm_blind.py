@@ -35,6 +35,9 @@ def main():
         sheet = FOLDER / "sheet.html"
         line = next(x for x in sheet.read_text().splitlines() if x.startswith("const ITEMS="))
         items, _ = json.JSONDecoder().raw_decode(line.removeprefix("const ITEMS="))
+        notes = json.loads((ROOT / "scripts" / "mgsm_translations.json").read_text())
+        for number, text in notes.items():  # keyed by the item's position on the page
+            items[int(number) - 1]["translation"] = text
         sheet.write_text(annotation.render(items, template))
         print(sheet)
         return
