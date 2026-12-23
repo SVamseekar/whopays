@@ -35,6 +35,13 @@ print("platform:", PLATFORM, "| GPU:", _gpu.stdout.strip().replace("\n", ", "))
 def _secret(name):
     if os.environ.get(name):
         return os.environ[name]
+    # scripts/colab_run.py uploads this file: Colab Secrets need a browser tab.
+    _upload = "/content/whopays_hf_token"
+    if PLATFORM == "colab" and name == "HF_TOKEN" and os.path.isfile(_upload):
+        with open(_upload) as _f:
+            _token = _f.read().strip()
+        os.remove(_upload)
+        return _token or None
     try:
         if PLATFORM == "colab":
             from google.colab import userdata

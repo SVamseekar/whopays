@@ -16,6 +16,7 @@ was done since the last run.
 | Job list (`configs/*.yaml`) that fans out by model group | Modal (`modal_run.py jobs`) | Up to 10 T4s in parallel; logged cost 1.61 USD for 141 replication runs (RUN_LOG 14) |
 | One long sequential notebook (probe, single model) | Kaggle (`kaggle_run.py push`) | Free, 12 h per session, about 30 GPU-hours a week |
 | Short check under about 30 min | Modal (`modal_run.py notebook` or `fr3`) | No queue, no weekly quota |
+| Short check while Kaggle is busy | Colab (`colab_run.py run`) | Free single T4, about 3 h per session; the Mac must stay awake |
 | Interactive debugging | Colab (manual, section 6) | User drives |
 
 Check money and quota first: `modal billing report` and the Kaggle hours already used this
@@ -44,6 +45,10 @@ python scripts/kaggle_run.py fetch <notebook>   # log + executed notebook into r
 # Modal: --ref goes BEFORE the subcommand
 python scripts/modal_run.py --ref <sha> jobs configs/<spec>.yaml --chunk-minutes 60
 python scripts/modal_run.py --ref <sha> notebook <notebook>
+
+# Colab: Google's CLI; allocates, runs, saves the log, releases the VM
+python scripts/colab_run.py run <notebook> [--ref <full sha>]
+python scripts/colab_run.py stop             # after a failed run
 ```
 
 - Run long launches in the background and monitor finished run IDs (count unique IDs, not log
