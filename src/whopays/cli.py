@@ -45,6 +45,15 @@ def main(argv: list[str] | None = None) -> int:
     p_margins.add_argument("--langs", nargs="+", default=None, help="default: all 11")
     p_margins.add_argument("--tag", default="", help="separate results folder")
 
+    p_timing = sub.add_parser("worker-timing",
+                              help="one process of the one-worker against two-worker test")
+    p_timing.add_argument("--model", required=True)
+    p_timing.add_argument("--phase", required=True)
+    p_timing.add_argument("--gpu", type=int, required=True, help="label only; pin it outside")
+    p_timing.add_argument("--out", required=True)
+    p_timing.add_argument("--per-language", type=int, default=5)
+    p_timing.add_argument("--delay", type=float, default=0.0)
+
     p_grid = sub.add_parser("grid", help="write job lists for the experiment grids")
     p_grid.add_argument("--out", default="configs")
 
@@ -111,6 +120,16 @@ def main(argv: list[str] | None = None) -> int:
         chosen = {"languages": args.langs} if args.langs else {}
         rows = run_margins(args.model, args.dtype, policies=args.policies, tag=args.tag, **chosen)
         print(margin_summary(rows).to_string(index=False))
+        return 0
+
+    if args.cmd == "worker-timing":
+        from whopays.decoding.worker_timing import quantize_forever, run_phase
+
+        if args.phase == "quantizer":
+            quantize_forever(args.model, args.out)
+        else:
+            run_phase(args.model, args.phase, args.gpu, args.out,
+                      per_language=args.per_language, delay=args.delay)
         return 0
 
     if args.cmd == "smoke":

@@ -86,6 +86,7 @@ Never paste a token into a notebook cell.
 | `05_speed_grid.ipynb` | Kaggle | Speed grid, 264 runs, MGSM subset, batch size 1: plain decoding over the 12 cells, speculative decoding with the full cache and eviction only (ninth amendment) | M2 |
 | `09_exactness_and_gptq_check.ipynb` | Kaggle | T4 gates: speculative exactness (FR-5) and bit identity of the faster GPTQ pass | M2 |
 | `10_exactness_margins.ipynb` | Kaggle | Diagnoses the notebook 09 exactness FAIL: top-two logit gaps in FP16 and FP32 | M2 |
+| `11_worker_timing.ipynb` | Kaggle | One worker or two for the speed grid, and the cost of cache-size accounting | M2 |
 | `06_parityquant_eval.ipynb` | Kaggle | Evaluates bit maps produced locally by `parityquant/allocate.py` | M4 |
 | `07_scale_7b.ipynb` | Kaggle T4×2 | 7B confirmation | M5 |
 | `analysis.ipynb` | M1, CPU | Pull Parquet, stats, figures. Never needs a GPU | M3+ |

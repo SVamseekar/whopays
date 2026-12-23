@@ -26,6 +26,12 @@ cheaper, what was rejected and why, and what is queued. Numbers come from logged
 
 ## Passes
 
+### 2026-12-23: before the worker test (notebook 11) and the speed grid
+- Remaining: 264 speed runs, 7,920 timed generations at batch 1. The logged projection of about 25 T4-hours was for 308 runs and predates the single timing loop, so it needs new rates. Kaggle counts session wall hours, so one worker costs about twice the quota of two.
+- Candidates. Repeated work: save the quantized weights of W4 and W3 so a later session does not repeat GPTQ (567–589 s per 1.5B model, RUN_LOG 25); worth it only if the grid spans sessions. Idle hardware: two workers, which notebook 11 tests; if only the quantizing phase fails, quantizing everything first and then timing is a possible later design, but the fixed rule still gives one worker now. Cheaper measurement: fewer than 30 items per language, rejected (preregistered). Cheaper method: price the cache accounting and move it out of the timed section if it matters. Statistical: draft off and on are paired by item already.
+- Acted: notebook 11 built. Its rows also give per-cell rates to slice the grid. Its own duration is unmeasured; seven phases in one session, about 1 to 1.5 h expected.
+- Next in queue: slice the 264 runs from notebook 11's rates.
+
 ### 2026-12-23: exactness diagnosis, before notebook 10
 - Cost: notebook 09's gate took at most 2.2 h on one T4 for the same prompts. Notebook 10 runs FP16 and FP32 side by side, about 2–3 h wall; the FP32 rate is unmeasured.
 - Candidates. Cheaper measurement: only the 51 failing outputs (rejected: a logic error can move logits without flipping a token, and the FP32 count needs all prompts). Idle hardware: both GPUs are used. Repeated work: each finished policy is stored, so a dead session loses at most one policy per precision.
