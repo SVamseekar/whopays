@@ -23,7 +23,7 @@ from whopays.parallel import run_parallel
 require_k1(results_root())
 
 # %%
-SESSION = 0
+SESSION = 1
 JOBS = speed_session(SESSION)
 run_parallel(JOBS, gpus=1, check=False)
 results = whopays.run(JOBS)
