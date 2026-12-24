@@ -177,9 +177,9 @@ MGSM answers are free text, so a score depends on how the final answer is read. 
 
 Of 242 comparisons across all weight and cache settings, 87 pass, and all 87 are losses. Of these, 56 are at W3, 29 at W4 and 2 at W8 (3B Bengali, with the full cache and with eviction). Twelve further comparisons are significant with only one extractor. With FP16 weights, neither cache policy produces a significant change with either extractor.
 
-The pattern agrees with Belebele: weight precision has the largest effect, and the languages with the highest baseline lose the most points. Languages that solve few problems at FP16 cannot lose many. Telugu solves 0.8% at 1.5B and 4.0% at 3B, so it shows no significant loss under both scores.
+The pattern agrees with Belebele: weight precision has the largest effect, and languages with a higher baseline tend to lose more points. Languages that solve few problems at FP16 cannot lose many. Telugu solves 0.8% at 1.5B and 4.0% at 3B, so it shows no significant loss under both scores.
 
-The 256-token limit is part of the result. Quantized models write longer outputs, and many are cut off before an answer. At 3B W4, 84% of the answers that were lost had reached the limit. Truncation is not the whole explanation: among problems where neither output reached the limit, accuracy at 3B still falls from 73.6% to 67.3% under W4 and to 35.2% under W3 (from 72.5%; the sets of problems differ). These problems are a selected and easier group, so the figures describe them only. The changes in Table 4 are losses of accuracy within a fixed output budget, not a pure measure of reasoning.
+The 256-token limit is part of the result. Under W3 and W4, outputs reach the limit more often in most languages, though not in all. At 3B W4, 84% of the answers that were lost had reached the limit. Truncation is not the whole explanation: among problems where neither output reached the limit, accuracy at 3B still falls from 73.6% to 67.3% under W4 and to 35.2% under W3 (from 72.5%; the sets of problems differ). These problems are a selected and easier group, so the figures describe them only. The changes in Table 4 are losses of accuracy within a fixed output budget, not a pure measure of reasoning.
 
 ## 5. Speed results
 
