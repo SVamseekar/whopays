@@ -2,7 +2,7 @@
 
 Read this second, after `CLAUDE.md`, in every new session. It holds the current goal and the next step. Rewrite it (do not append) before ending a session. History belongs in `RUN_LOG.md`, `DECISIONS.md` and `EFFICIENCY_LOG.md`.
 
-**Last updated:** 2026-12-23
+**Last updated:** 2026-12-24
 
 ## Goal
 
@@ -20,8 +20,9 @@ Two papers at main-conference quality, with released data, code and dashboard:
 
 ## In flight
 
-- **Speed grid session 0** (notebook 05, 1.5B FP16 and W8, 110 runs) launched on Kaggle 2026-12-23 at `ab183e4f0412`, kernel version 16; about 7 h projected after the queue.
-- When it ends: `python scripts/kaggle_run.py fetch 05_speed_grid`, ingest. Then set `SESSION = 1` in `notebooks/src/05_speed_grid.py`, rebuild, commit, and push with `--ref` set to the full SHA of `ab183e4`, so all sessions run the same code (a partial run cannot resume under another commit). Then `SESSION = 2`. Projected about 7.4 and 5.6 h; check the Kaggle quota first, the grid needs about 20 h in total.
+- **Speed grid session 1** (notebook 05, 1.5B W4 and W3, 110 runs) launched on Kaggle 2026-12-24 at `ab183e4f0412`, kernel version 17; about 9.3 h projected. Session 0 is complete (RUN_LOG 29).
+- When it ends: `python scripts/kaggle_run.py fetch 05_speed_grid`, ingest. If the quota stops it, push the same notebook again: finished runs are skipped. Then set `SESSION = 2` in `notebooks/src/05_speed_grid.py`, rebuild, commit, and push with `--ref` set to the full SHA of `ab183e4`, so all sessions run the same code. Projected about 7.6 h (3B is unmeasured). Check the Kaggle quota first.
+- After session 2: the H-speed tables on all 264 runs. Session 0 shows a slowdown from speculative decoding in every language; do not call it a finding before the grid is complete and `adversarial-review` has run.
 - `scripts/colab_run.py` is ready but untested: the owner has to sign in once with `~/.local/bin/colab usage`.
 
 ## Queue

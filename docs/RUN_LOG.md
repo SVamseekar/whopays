@@ -269,6 +269,29 @@ This is the timeline of every GPU run and of every check whose numbers someone m
 - **Warm-up:** the first generation after a load took 10 to 13% longer than its repeat (7 processes).
 - **Exploratory, 5 items in 3 languages, not a result:** speculative decoding halved target calls (for example Thai full cache 256 to 132) but took longer: mean 8.83 s against 5.31 s per item with the full cache, 10.73 against 6.41 with eviction.
 
+### 29. 2026-12-23/24, Kaggle T4×2, one worker: speed grid session 0
+- Notebook 05, `SESSION = 0`: 1.5B FP16 and W8, 110 runs, at `ab183e4`, kernel version 16; torch 2.16.0+cu132, transformers 5.19.0, Tesla T4. Queued 30 min, then 9.0 h by the poller against about 7.0 projected. Log: `runs/kaggle/05_speed_grid/20261224T001303Z/`.
+- Outcome: complete. 110 of 110 `DONE` on HF, 3,300 rows, 0 failed. Every speculative run used block verification.
+- **Interim, no hypothesis verdict (154 runs open): speculative decoding is slower in every language and cell.** Plain time divided by draft-on time is 0.558 to 0.632 over 44 language cells. The draft is accepted often and target calls fall by almost half, but the wall time rises.
+- Agreement of speculative with plain output text: FP16 291 of 330 (full) and 293 of 330 (eviction); W8 302 and 302 of 330.
+- FP16, full cache, 30 items per language:
+
+| Language | Plain s | Draft on s | Speedup | Acceptance | Tokens per target call | Same output |
+| --- | --- | --- | --- | --- | --- | --- |
+| en | 159.0 | 265.1 | 0.600 | 0.722 | 1.925 | 28 of 30 |
+| de | 233.7 | 411.6 | 0.568 | 0.667 | 1.822 | 29 of 30 |
+| fr | 251.6 | 441.8 | 0.569 | 0.667 | 1.817 | 26 of 30 |
+| es | 190.5 | 336.2 | 0.567 | 0.658 | 1.806 | 26 of 30 |
+| ru | 228.6 | 391.8 | 0.583 | 0.687 | 1.864 | 23 of 30 |
+| zh | 199.6 | 337.7 | 0.591 | 0.696 | 1.879 | 28 of 30 |
+| ja | 233.1 | 416.7 | 0.560 | 0.662 | 1.812 | 23 of 30 |
+| th | 250.9 | 410.1 | 0.612 | 0.736 | 1.956 | 26 of 30 |
+| bn | 250.5 | 405.1 | 0.618 | 0.743 | 1.971 | 28 of 30 |
+| sw | 245.7 | 391.2 | 0.628 | 0.765 | 2.018 | 26 of 30 |
+| te | 166.2 | 267.9 | 0.620 | 0.742 | 1.962 | 28 of 30 |
+
+- **Read with care:** most outputs in seven or more languages hit the 256-token cap (FP16 full: 0.20 of items in English, 1.00 in French and Thai), so seconds per item are capped times, not times to an answer.
+
 ## Results dataset snapshot (2026-11-13)
 
 Superseded: on 2026-12-23 the dataset holds `DONE` for all 858 audit and 308 replication runs, and none of the 308 speed runs.

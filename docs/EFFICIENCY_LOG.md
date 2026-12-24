@@ -32,6 +32,7 @@ cheaper, what was rejected and why, and what is queued. Numbers come from logged
 - Acted: notebook 11 built. Its rows also give per-cell rates to slice the grid. Its own duration is unmeasured; seven phases in one session, about 1 to 1.5 h expected.
 - Next in queue: slice the 264 runs from notebook 11's rates.
 - After the run (RUN_LOG 28): one worker. Loading the draft for every timed run removes three repeated GPTQ passes (two at 1.5B, 567–589 s each; one at 3B, 1429 s), about 0.7 T4-hours, *projected*. Projected from notebook 11's mean of 38.1 s per item over the five cells: 3.5 h per 1.5B weight level, so sessions 0 and 1 take about 7.0 and 7.4 h. Session 2 is about 5.6 h if 3B takes twice as long as 1.5B, which is unmeasured for this loop. These rates come from en, te and th only. Total about 20 h of Kaggle session time.
+- After session 0 (RUN_LOG 29): 9.0 h, not 7.0. English and Telugu have shorter outputs than most languages, so the three-language rate was too low. New projections from session 0's own times: session 1 about 9.3 h with two GPTQ passes, session 2 about 7.6 h if 3B takes twice as long as 1.5B (unmeasured).
 
 ### 2026-12-23: exactness diagnosis, before notebook 10
 - Cost: notebook 09's gate took at most 2.2 h on one T4 for the same prompts. Notebook 10 runs FP16 and FP32 side by side, about 2–3 h wall; the FP32 rate is unmeasured.
