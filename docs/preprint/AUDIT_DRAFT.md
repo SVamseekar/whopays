@@ -1,6 +1,12 @@
 # Who pays for faster inference? A per-language audit of LLM serving optimizations
 
-**Status, 2026-12-24: working draft.** Introduction, related work, method, quality results (Belebele and MGSM), limitations and the quality part of the discussion are written. Pending: the abstract, the speed results and their discussion (two of three grid sessions are running), and the three-layer attribution check. The final prior-art search was done on 2026-12-24 (`docs/literature/audit-prior-art.md`). Quality numbers come from `docs/figures/audit_full_*.csv` and the logged rows of the 858 audit runs.
+**Status, 2026-12-24: working draft.** Introduction, related work, method, quality results (Belebele and MGSM), limitations, the quality part of the discussion and a draft abstract are written. Pending: the speed results, their discussion and their sentence in the abstract (two of three grid sessions are running), and the three-layer attribution check. The final prior-art search was done on 2026-12-24 (`docs/literature/audit-prior-art.md`). Quality numbers come from `docs/figures/audit_full_*.csv` and the logged rows of the 858 audit runs.
+
+## Abstract
+
+*Draft. The speed sentence waits for the complete grid. Quantization is simulated, so no memory or speed gain from low-bit weights is claimed.*
+
+Language models are often served with several optimizations at once: weights in fewer bits, a compressed key-value cache, and speculative decoding. Studies across languages mostly test one technique at a time. We audit combinations in Qwen2.5-Instruct (1.5B and 3B) across 11 languages: weights and cache for quality, and all three for speed. Hypotheses were preregistered, with dated amendments. On reading comprehension, 8-bit weights change accuracy by less than one point in every language, while 3-bit weights cost up to 52 points. Tests in English can miss the harm. At 3B with 4-bit weights and a cache cut to 256 tokens, English loses 2.3 points and Bengali 9.2, and Shapley values assign 7.1 points of that worst loss to the cache. Which languages lose most depends on the metric: losses follow token count or low baseline accuracy in 9 of 22 configurations when measured as a share of above-chance accuracy, but in 2 when measured in points, and 7 point the other way. We find no significant case where weight and cache compression make each other worse. **[Speed: one or two sentences after the 264 timed runs.]** We recommend reporting each language, in points and as a share, beside its accuracy before optimization.
 
 ## 1. Introduction
 
@@ -301,7 +307,7 @@ Our results also differ in direction from [a study of machine translation](https
 ## 8. Still to add
 
 - **Three-layer attribution.** The version with speculative decoding, on the 30 timed MGSM problems with eviction, once the 1.5B speed grid is complete. It checks the approximation in Section 4.7, under a rule fixed before computing: leaving speculative decoding out may move the other two values by at most one problem in each language and one point in the mean, under both answer extractors.
-- **Section 5, Section 6.5 and the abstract**, after the speed results.
+- **Section 5, Section 6.5 and the speed sentence of the abstract**, after the speed results.
 
 ## Appendix A. H1 in all configurations
 
