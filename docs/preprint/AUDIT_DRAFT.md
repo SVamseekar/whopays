@@ -96,6 +96,10 @@ This section uses multilingual calibration, seed 0. All parts report Belebele, t
 
 ### 4.1 Weight precision has the largest effect
 
+![Figure 1: change in Belebele accuracy for 8-bit, 4-bit and 3-bit weights in 11 languages](../figures/paper/fig1_precision.png)
+
+**Figure 1.** Change in Belebele accuracy from FP16 for each weight precision, with the full cache. Lines are 95% intervals; for 8-bit weights most are shorter than the marker. Tables 2 and 3 give the values.
+
 **Table 2.** Change in Belebele accuracy (points) from FP16 with the full cache, Qwen2.5-1.5B. An asterisk marks a change that is significant after correction.
 
 | Language | FP16 4-bit | FP16 evict | W8 full | W8 4-bit | W8 evict | W4 full | W4 4-bit | W4 evict | W3 full | W3 4-bit | W3 evict |
@@ -143,6 +147,10 @@ Eviction matters only where prompts exceed the budget. It truncates almost all T
 H1 is supported in 9 of 22 configurations when loss is the share of above-chance accuracy lost. In raw points it is supported in 2, and in 7 an interval excludes zero on the opposite side, including all six W3 configurations (Appendix A).
 
 Both readings describe the same data. Heavy quantization takes more points from languages the model handles well, and a larger share of the remaining skill from languages it handles poorly. Neither metric should be reported alone.
+
+![Figure 2: accuracy loss under 3-bit weights against FP16 accuracy, in points and as a share of above-chance accuracy](../figures/paper/fig2_metric.png)
+
+**Figure 2.** The same losses under W3 with the full cache, in points (left) and as a share of above-chance accuracy (right), against FP16 accuracy. ρ is the Spearman correlation with its 95% interval over the ten languages other than English. Values above 100% mean accuracy below chance. In the 3B panels, Russian and Spanish almost coincide.
 
 Two cautions apply. Five of the nine supported configurations involve eviction, where the link to token premium follows almost directly from a budget fixed in tokens. And the 22 configurations share items and a baseline, and no correction across them was preregistered. In an exploratory check without the languages that score below 40% at FP16, all nine supports remain.
 
@@ -222,6 +230,10 @@ With 3-bit weights, the weights account for most of the worst loss at both sizes
 | bn | 0.3 / 2.3 | 5.6\* / 1.2 | 14.8\* / 1.9\* | −0.4 / 9.1\* | 1.1 / 8.1\* | 26.8\* / 3.7\* |
 | sw | −0.1 / 0.5 | 3.6\* / 0.4 | 5.7\* / 0.0 | −0.6 / 0.6 | 0.6 / 0.3 | 7.2\* / 0.1 |
 | te | 0.3 / 0.8 | 1.1 / 0.4 | 5.7\* / 0.1 | −0.1 / 2.4 | 0.2 / 3.2\* | 8.9\* / 0.6 |
+
+![Figure 3: Belebele accuracy loss from 4-bit weights and from cache eviction in 11 languages](../figures/paper/fig3_attribution.png)
+
+**Figure 3.** Loss under W4 with eviction, split between the two layers. Lines are 95% intervals. Values below zero are gains.
 
 The two layers reach different languages. Weight quantization at 4 bits costs the well-served languages 2 to 9 points. Eviction costs almost nothing there and falls on Thai, Bengali and Telugu, whose passages exceed the budget. The share of the 4-bit cache is within 1.2 points of zero in every language, and the largest value is a gain (Japanese, 1.5B W8).
 
