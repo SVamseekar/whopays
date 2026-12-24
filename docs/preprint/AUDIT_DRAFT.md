@@ -1,6 +1,6 @@
 # Who pays for faster inference? A per-language audit of LLM serving optimizations
 
-**Status, 2026-12-24: working draft.** Introduction, related work, method, quality results (Belebele and MGSM) and limitations are written. Pending: the abstract, the speed results (two of three grid sessions are running), and the three-layer attribution check. The final prior-art search was done on 2026-12-24 (`docs/literature/audit-prior-art.md`). Quality numbers come from `docs/figures/audit_full_*.csv` and the logged rows of the 858 audit runs.
+**Status, 2026-12-24: working draft.** Introduction, related work, method, quality results (Belebele and MGSM), limitations and the quality part of the discussion are written. Pending: the abstract, the speed results and their discussion (two of three grid sessions are running), and the three-layer attribution check. The final prior-art search was done on 2026-12-24 (`docs/literature/audit-prior-art.md`). Quality numbers come from `docs/figures/audit_full_*.csv` and the logged rows of the 858 audit runs.
 
 ## 1. Introduction
 
@@ -148,7 +148,7 @@ Eviction matters only where prompts exceed the budget. It truncates almost all T
 
 H1 is supported in 9 of 22 configurations when loss is the share of above-chance accuracy lost. In raw points it is supported in 2, and in 7 an interval excludes zero on the opposite side, including all six W3 configurations (Appendix A).
 
-Both readings describe the same data. Heavy quantization takes more points from languages the model handles well, and a larger share of the remaining skill from languages it handles poorly. Neither metric should be reported alone. The choice matters when results are compared with earlier work: Marchisio et al. mainly report loss relative to FP16, while [Lightweight but Linguistically Fair?](https://arxiv.org/abs/2610.18343) reports percentage points and finds that a lower baseline does not make Bavarian more fragile.
+Both readings describe the same data. Under 3-bit weights, languages the model handles well lose more points at both sizes. Measured as a share, that pattern disappears: at 3B the loss rises with token premium, while its link to FP16 accuracy is uncertain at both sizes. Neither metric should be reported alone. The choice matters when results are compared with earlier work: Marchisio et al. mainly report loss relative to FP16, while [Lightweight but Linguistically Fair?](https://arxiv.org/abs/2610.18343) reports percentage points and finds that a lower baseline does not make Bavarian more fragile.
 
 ![Figure 2: accuracy loss under 3-bit weights against FP16 accuracy, in points and as a share of above-chance accuracy](../figures/paper/fig2_metric.png)
 
@@ -198,22 +198,22 @@ We split each loss between weight quantization and cache compression with Shaple
 
 The preregistered version also includes speculative decoding as a third layer. That needs quality data for every combination, which exists only for 30 MGSM problems. If speculative decoding leaves the output unchanged, its share is zero and the other two shares stay as reported here. In FP16 this holds for most outputs but not all (Section 3.4).
 
-**Table 5.** Loss of the worst-affected language on Belebele, in accuracy points, split by layer [95% interval].
+**Table 5.** Loss of the worst-affected language on Belebele, in accuracy points, split by layer [95% interval]. The last two columns give the total loss in English and the mean over the 11 languages, for comparison.
 
-| Model | Weights | Cache | From weights | From cache | Total |
-| --- | --- | --- | --- | --- | --- |
-| 1.5B | W8 | 4-bit | 0.0 [−0.3, 0.8] | 0.6 [0.2, 1.3] | 0.6 |
-| 1.5B | W8 | evict | 0.3 [0.1, 1.0] | 2.2 [0.6, 5.1] | 2.6 |
-| 1.5B | W4 | 4-bit | 9.6 [8.1, 12.4] | 0.8 [0.3, 1.6] | 10.3 |
-| 1.5B | W4 | evict | 8.4 [6.8, 11.4] | 1.0 [0.3, 2.6] | 9.4 |
-| 1.5B | W3 | 4-bit | 51.3 [47.4, 54.9] | 0.4 [0.2, 0.9] | 51.7 |
-| 1.5B | W3 | evict | 50.6 [46.6, 54.3] | 1.0 [0.3, 2.6] | 51.6 |
-| 3B | W8 | 4-bit | 0.4 [−0.1, 0.8] | 0.2 [−0.1, 0.9] | 0.6 |
-| 3B | W8 | evict | 0.2 [−0.3, 0.7] | 8.5 [5.6, 11.6] | 8.7 |
-| 3B | W4 | 4-bit | 4.4 [3.2, 6.4] | 0.9 [0.2, 1.6] | 5.3 |
-| 3B | W4 | evict | 2.1 [0.9, 3.9] | 7.1 [4.3, 9.9] | 9.2 |
-| 3B | W3 | 4-bit | 35.2 [32.8, 38.6] | −0.1 [−0.7, 1.4] | 35.1 |
-| 3B | W3 | evict | 31.3 [28.4, 35.2] | 4.6 [3.1, 6.1] | 35.9 |
+| Model | Weights | Cache | From weights | From cache | Total | English loss | Mean loss |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.5B | W8 | 4-bit | 0.0 [−0.3, 0.8] | 0.6 [0.2, 1.3] | 0.6 | 0.3 | −0.2 |
+| 1.5B | W8 | evict | 0.3 [0.1, 1.0] | 2.2 [0.6, 5.1] | 2.6 | 0.1 | 0.4 |
+| 1.5B | W4 | 4-bit | 9.6 [8.1, 12.4] | 0.8 [0.3, 1.6] | 10.3 | 8.9 | 6.4 |
+| 1.5B | W4 | evict | 8.4 [6.8, 11.4] | 1.0 [0.3, 2.6] | 9.4 | 8.6 | 5.9 |
+| 1.5B | W3 | 4-bit | 51.3 [47.4, 54.9] | 0.4 [0.2, 0.9] | 51.7 | 51.7 | 33.3 |
+| 1.5B | W3 | evict | 50.6 [46.6, 54.3] | 1.0 [0.3, 2.6] | 51.6 | 51.6 | 33.7 |
+| 3B | W8 | 4-bit | 0.4 [−0.1, 0.8] | 0.2 [−0.1, 0.9] | 0.6 | 0.2 | −0.2 |
+| 3B | W8 | evict | 0.2 [−0.3, 0.7] | 8.5 [5.6, 11.6] | 8.7 | 0.2 | 1.4 |
+| 3B | W4 | 4-bit | 4.4 [3.2, 6.4] | 0.9 [0.2, 1.6] | 5.3 | 2.6 | 2.6 |
+| 3B | W4 | evict | 2.1 [0.9, 3.9] | 7.1 [4.3, 9.9] | 9.2 | 2.3 | 3.4 |
+| 3B | W3 | 4-bit | 35.2 [32.8, 38.6] | −0.1 [−0.7, 1.4] | 35.1 | 32.3 | 25.2 |
+| 3B | W3 | evict | 31.3 [28.4, 35.2] | 4.6 [3.1, 6.1] | 35.9 | 33.1 | 25.2 |
 
 With 3-bit weights, the weights account for most of the worst loss at both sizes. At 3B with 8-bit or 4-bit weights and eviction, the cache does: 8.5 of 8.7 points under W8 and 7.1 of 9.2 under W4. The measured cells in Table 3 show the same. Starting from W4 with eviction, keeping the full cache lowers the worst loss from 9.2 to 4.0 points, while returning to FP16 weights leaves it at 9.0.
 
@@ -245,10 +245,47 @@ Two cautions apply. A maximum over languages is pushed upward by noise, so small
 
 *Pending. The section will report, for all 11 languages: speedup with intervals, draft acceptance, output agreement and the share of outputs that reach the 256-token limit. It must state the setting (T4, batch size 1, 0.5B draft, our own decoding loop), and that this loop makes one avoidable target call per round, with the projected effect of removing it.*
 
-## 6. Still to add
+## 6. Discussion
 
-- **Three-layer attribution.** The version with speculative decoding, on the 30 timed MGSM problems with eviction, once the 1.5B speed grid is complete. It checks the approximation in Section 4.7.
-- **Discussion and abstract**, after the speed results.
+*Draft from the quality results. Section 6.5 waits for the speed results.*
+
+### 6.1 An English test or an average can mislead in both directions
+
+At 3B with 4-bit weights and eviction, English loses 2.3 points, the mean over the 11 languages is 3.4, and Bengali loses 9.2 (Tables 3 and 5). With 8-bit weights and eviction the three values are 0.2, 1.4 and 8.7. Someone who tested the second setup only in English would see almost no cost.
+
+The error can also go the other way. With 3-bit weights at 1.5B, English loses more points than any other language. A test in English would then overstate the loss in points elsewhere, although not the share of skill lost, because every language ends close to chance.
+
+The remedy is simple in principle: report each language, with its accuracy before optimization. A single worst-case number is useful for comparing setups, but it hides which language is affected and it is pushed upward by noise.
+
+### 6.2 The useful repair depends on which layer does the harm
+
+In the example above, the loss of the worst-served language comes mostly from the cache. Restoring FP16 weights leaves the worst loss at 9.0 points. Keeping the full cache lowers it to 4.0. More precise weights therefore cannot repair this setup, however they are allocated across the network, if FP16 is the best they can reach. With 3-bit weights the reverse holds: the weights account for most of the loss.
+
+An audit of one technique at a time would find both harms. Measuring them together shows how the loss of a real configuration divides between them, and tests whether one changes the other.
+
+For eviction, prior work suggests a direct remedy: set the budget as a share of the input and not as a number of tokens (Section 2). We did not test that remedy with low-bit weights.
+
+Our results do not rank the two cache policies. The 4-bit cache cost much less accuracy than eviction in the languages with long prompts, but the two do not save the same amount of memory, and in short prompts much of the 4-bit cache is still in FP16. A fair ranking needs matched memory and longer inputs.
+
+### 6.3 Points and shares answer different questions
+
+A loss in points says how many more answers are wrong. A loss as a share of above-chance accuracy says how much of the measured skill is gone. Under 3-bit weights, points lost rise clearly with FP16 accuracy, while the share lost leans the other way with wide intervals. The reason is partly arithmetic: a language that starts near chance has few points to lose.
+
+This matters for the claim that compression harms low-resource languages most. On our data the claim can look right or wrong depending on the metric. Studies that report only one of the two are hard to compare. We suggest reporting both, together with the FP16 score and the chance level, and treating languages near chance as uninformative and not as robust.
+
+The share has its own weakness. Its denominator is small for weak languages, so the same number of changed answers moves it more. At 1.5B, Telugu is only 4.9 points above chance.
+
+### 6.4 What the unsupported hypotheses do and do not show
+
+We found no significant case where weight compression and cache eviction make each other worse. This is not proof that the damages add up. Interactions are harder to detect than single effects, three languages are close to chance at 1.5B, and few languages have prompts long enough for eviction to matter. We also tested one eviction policy with one budget.
+
+H3 is not supported, but most gaps between English and another language were too uncertain to divide. Where they could be divided, English was usually the language that lost more points. The analysis therefore says little about why a weaker language would lose more, which was the original question.
+
+Our results also differ in direction from [a study of machine translation](https://arxiv.org/abs/2508.20893), which finds that languages with lower baselines suffer more. Its metric has no chance floor, and ours does. That may explain the difference, and our FLORES results fit this reading. NLL has no such floor, and at 1.5B under W4 with multilingual calibration its relative increase is significantly larger than in English in eight of ten languages; Spanish does not differ and Swahili increases less. We did not test this explanation directly.
+
+### 6.5 Speed
+
+*Pending. To cover, once all 264 runs are in: whether speculative decoding helps any language in this setting; whether the languages that lose quality also gain least speed, so that costs fall on the same languages; and what the result says about other hardware, draft models and decoding loops.*
 
 ## 7. Limitations
 
@@ -260,6 +297,11 @@ Two cautions apply. A maximum over languages is pushed upward by noise, so small
 - **Analysis choices made after seeing data.** The H1 loss metric and the replication rule followed the replication results. Appendix B lists the amendments.
 - **Generated answers.** MGSM scores depend on answer extraction and on the 256-token limit. We require two extractors to agree, but both can miss an answer in the same way.
 - **Letter scoring.** Under heavy quantization, answers collapse toward one letter, so Belebele then measures letter preference as well as reading.
+
+## 8. Still to add
+
+- **Three-layer attribution.** The version with speculative decoding, on the 30 timed MGSM problems with eviction, once the 1.5B speed grid is complete. It checks the approximation in Section 4.7.
+- **Section 5, Section 6.5 and the abstract**, after the speed results.
 
 ## Appendix A. H1 in all configurations
 
