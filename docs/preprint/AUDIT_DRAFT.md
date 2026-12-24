@@ -1,6 +1,6 @@
 # Who pays for faster inference? A per-language audit of LLM serving optimizations
 
-**Status, 2026-12-24: working draft.** Introduction, related work, method, quality results (Belebele and MGSM) and limitations are written. Pending: the abstract, the speed results (two of three grid sessions are running), the three-layer attribution check, and the final prior-art search. Quality numbers come from `docs/figures/audit_full_*.csv` and the logged rows of the 858 audit runs.
+**Status, 2026-12-24: working draft.** Introduction, related work, method, quality results (Belebele and MGSM) and limitations are written. Pending: the abstract, the speed results (two of three grid sessions are running), and the three-layer attribution check. The final prior-art search was done on 2026-12-24 (`docs/literature/audit-prior-art.md`). Quality numbers come from `docs/figures/audit_full_*.csv` and the logged rows of the 858 audit runs.
 
 ## 1. Introduction
 
@@ -8,7 +8,7 @@ Teams that serve language models rarely use one optimization alone. They store w
 
 There are reasons to expect such costs. The same passage needs more tokens in some languages than in others. In our data a Telugu prompt takes 6.45 times as many tokens as its English parallel, and a Bengali prompt 4.68 times. A cache budget fixed in tokens therefore keeps less of a Telugu text. Languages also differ in how well the model handles them before any optimization, which limits how much accuracy they can lose.
 
-Earlier work has studied these techniques one at a time across languages: weight quantization, cache eviction and speculative decoding (Section 2). This paper asks what happens when they are combined, with three questions:
+Earlier work has studied these techniques one at a time across languages, or in combination without comparing languages (Section 2). In a search up to 24 December 2026 we found no study that does both. This paper asks what happens when they are combined, with three questions:
 
 1. How does each optimization change quality and speed in each language?
 2. Do the losses from weight and cache compression add up, or do they interact?
@@ -25,13 +25,15 @@ The quality results are:
 
 ## 2. Related work
 
-**Weight quantization across languages.** [Marchisio et al. (2024)](https://arxiv.org/abs/2407.03211) report that quantization harms non-Latin-script languages most, in models of 8B to 103B parameters. A [study of machine translation](https://arxiv.org/abs/2508.20893) covers 55 languages and finds larger losses in low-resource languages and smaller models. [Lightweight but Linguistically Fair?](https://arxiv.org/abs/2610.18343) reports effects that depend on model and method, so we treat unequal harm as a hypothesis and not as a premise. Calibration language also matters: multilingual calibration improves quantized multilingual models ([Chimoto et al., EACL 2026](https://arxiv.org/abs/2601.18306)), and [Waskito et al. (2026)](https://doi.org/10.18653/2026.findings-aacl.9) cross calibration language with bit width.
+**Weight quantization across languages.** [Marchisio et al. (2024)](https://arxiv.org/abs/2407.03211) report that quantization harms non-Latin-script languages most, in models of 8B to 103B parameters. A [study of machine translation](https://arxiv.org/abs/2508.20893) covers 55 languages and finds larger losses in low-resource languages and smaller models. [Lightweight but Linguistically Fair?](https://arxiv.org/abs/2610.18343) reports effects that depend on model and method, and a [study of Llama 3.3 70B](https://arxiv.org/abs/2503.03592) finds no significant change in English or Norwegian accuracy when the importance matrix is built from English, Norwegian or Malayalam text. We therefore treat unequal harm as a hypothesis and not as a premise. Calibration language also matters: multilingual calibration improves quantized multilingual models ([Chimoto et al., EACL 2026](https://arxiv.org/abs/2601.18306)), and [Waskito et al. (2026)](https://doi.org/10.18653/2026.findings-aacl.9) cross calibration language with bit width.
 
-**KV-cache compression.** "Equal Tokens, Unequal Losses" (anonymous submission, OpenReview `57mHZnnuEe`) shows that eviction budgets fixed in tokens penalize languages that need more tokens, and that budgets set as a share of the input remove the mean gap. Our eviction cell reproduces that kind of penalty. We do not claim it as a finding; we use it as one factor of the combined design. Our 4-bit cache follows [KIVI](https://arxiv.org/abs/2402.02750).
+**KV-cache compression across languages.** "Equal Tokens, Unequal Losses" (anonymous submission, OpenReview `57mHZnnuEe`) shows that eviction budgets fixed in tokens penalize languages that need more tokens, and that budgets set as a share of the input remove the mean gap. Our eviction cell reproduces that kind of penalty. We do not claim it as a finding; we use it as one factor of the combined design. [KV-CoRE](https://arxiv.org/abs/2602.05929) finds that the low-rank compressibility of the cache varies across languages. We test scalar 4-bit quantization of the cache instead. Our 4-bit cache follows [KIVI](https://arxiv.org/abs/2402.02750).
 
-**Speculative decoding.** [Sandler et al.](https://arxiv.org/abs/2510.02128) and [Paudel et al.](https://arxiv.org/abs/2605.30580) report lower draft acceptance in low-resource languages. "No Refund for the Token Tax" (2026 preprint) measures speculative decoding in 21 languages and finds wider latency gaps. These studies do not combine speculation with weight or cache compression.
+**Speculative decoding across languages.** [Sandler et al.](https://arxiv.org/abs/2510.02128) show that draft acceptance differs between languages and rises with accuracy in the language. One of their settings is the pair we use at 3B, Qwen2.5-0.5B drafting for Qwen2.5-3B, on MGSM, so we do not claim per-language acceptance for that pair as new. [Paudel et al.](https://arxiv.org/abs/2605.30580) find moderate evidence that speculation helps low-resource languages less. [Yang (2026)](https://www.alphaxiv.org/abs/2610.speculative-decoding-token-tax-languages) measures built-in drafters in 21 languages and finds that all others trail English. We found no study of this kind that also varies weight precision or cache compression.
 
-**Combined optimizations.** [Waheed et al. (2026)](https://www.researchsquare.com/article/rs-10796407/v1) use a factorial design over weight, cache and speculative-decoding changes to study safety. We apply a factorial design to differences between languages, in quality and speed.
+**Combined optimizations.** [Waheed et al. (2026)](https://www.researchsquare.com/article/rs-10796407/v1) use a factorial design over weight, cache and speculative-decoding changes to study safety. A [study of stacked optimizations](https://arxiv.org/abs/2612.29477) measures all 32 combinations of five factors on Qwen2.5 models and shows that a technique that helps alone can slow down a stack. [MoE-XBench](https://arxiv.org/abs/2608.21693) finds that losses from stacked compression are not additive in mixture-of-experts models, and [Ahmed et al.](https://arxiv.org/abs/2508.00305) find that pruning and quantization compound each other's errors. None of these compares languages. We apply a factorial design to differences between languages, in quality and speed.
+
+**Explaining language gaps.** [DEPART](https://arxiv.org/abs/2605.28163) decomposes the variance of multilingual scores into language, model and benchmark parts, without compression. A [paired study of English and Ukrainian](https://arxiv.org/abs/2612.23549) finds that quantization changes more answers in Ukrainian, and that at 4 bits most of this excess disappears for Qwen2.5-3B and Llama-3.2-3B once answers are matched on their full-precision margin. Our Oaxaca–Blinder analysis asks a similar question with 11 languages, and our Shapley analysis divides the loss between optimization layers.
 
 ## 3. Method
 
@@ -146,7 +148,7 @@ Eviction matters only where prompts exceed the budget. It truncates almost all T
 
 H1 is supported in 9 of 22 configurations when loss is the share of above-chance accuracy lost. In raw points it is supported in 2, and in 7 an interval excludes zero on the opposite side, including all six W3 configurations (Appendix A).
 
-Both readings describe the same data. Heavy quantization takes more points from languages the model handles well, and a larger share of the remaining skill from languages it handles poorly. Neither metric should be reported alone.
+Both readings describe the same data. Heavy quantization takes more points from languages the model handles well, and a larger share of the remaining skill from languages it handles poorly. Neither metric should be reported alone. The choice matters when results are compared with earlier work: Marchisio et al. mainly report loss relative to FP16, while [Lightweight but Linguistically Fair?](https://arxiv.org/abs/2610.18343) reports percentage points and finds that a lower baseline does not make Bavarian more fragile.
 
 ![Figure 2: accuracy loss under 3-bit weights against FP16 accuracy, in points and as a share of above-chance accuracy](../figures/paper/fig2_metric.png)
 
@@ -158,7 +160,7 @@ Two cautions apply. Five of the nine supported configurations involve eviction, 
 
 H2 is supported by the preregistered rule, in 3 of 132 tests. Two of them concern 3B W3 with eviction, in Bengali and Thai, and both are sub-additive: the combined loss is smaller than the sum of the parts. For Bengali this is a floor effect. W3 alone leaves it at 26.8%, so eviction has almost nothing left to remove. Thai is not at the floor (55.8%); there, eviction costs 3.3 points with FP16 weights and 0.7 with W3.
 
-The third case, Japanese under 1.5B W4 with the 4-bit cache, is negative and marginal (corrected p = 0.049). Only the Bengali interaction survives correction over all 132 tests.
+The third case, Japanese under 1.5B W4 with the 4-bit cache, is negative and marginal (corrected p = 0.049). Only the Bengali interaction survives correction over all 132 tests. These results cover weight and cache compression. They do not contradict reports of compounding between pruning and quantization ([Ahmed et al.](https://arxiv.org/abs/2508.00305)), which we do not test.
 
 ### 4.5 H3: not supported
 

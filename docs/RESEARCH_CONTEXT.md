@@ -23,7 +23,7 @@ Read this before writing anything that claims novelty: README, paper or comments
 | Language-proportional calibration sampling for pruning | Multilingual Brain Surgeon (2404.04748) |
 | Worst-language objective in tokenizers | Parity-aware BPE |
 | Fixed KV-cache eviction budgets penalize high-fertility languages; retention-matched (share-of-input) budgets remove the mean gap | "Equal Tokens, Unequal Losses", anonymous ACL submission 2026 (OpenReview 57mHZnnuEe); eviction only |
-| Speculative decoding widens cross-lingual latency gaps (21 languages) | "No Refund for the Token Tax", Oct 2026 preprint; speculation only |
+| Speculative decoding widens cross-lingual latency gaps (21 languages) | "No Refund for the Token Tax: Built-in Speculative Drafters Fall Behind English in 21 Languages", 2026 preprint, version of 1 Dec; speculation only |
 | Per-language correction of a quantized LLM (rank-2 LoRA per language on INT3 GPTQ Qwen2.5-3B / Llama-3.2-3B); perplexity–accuracy disconnect | [LCD](https://arxiv.org/abs/2608.11786), 2026 preprint; post-hoc adapters, not mixed precision, no worst-language objective |
 | Calibration language × bit-width × mixed precision (GPTQ 2–4 bit, SliM-LLM, TaCQ) on Qwen3-8B, Llama-3.1-8B, Aya; 5 languages (en, ta, id, sw, zh); gains "clear in perplexity, although rarely substantial in downstream tasks" | Waskito et al., [Findings of IJCNLP-AACL 2026](https://doi.org/10.18653/2026.findings-aacl.9); weights only, no KV cache, speculation, composition or attribution |
 | Worst-group allocation for **pruning** dense 3B LLMs (groups: data sources, not languages); group-balanced calibration cuts worst-group damage 21.7–31.5%; pooled scores can select the worse model | [arXiv 2608.02940](https://doi.org/10.48550/arxiv.2608.02940), Aug 2026; no quantization, no languages |
@@ -80,6 +80,15 @@ Search arXiv for "worst-group" OR "minimax" mixed-precision quantization, and fo
   No GPTQ variant with a worst case over calibration groups was found. Not claimable on its
   own: energy normalization of per-language Hessians, the diagonal envelope, or act-order and
   damping changes (standard GPTQ practice). Path C (mechanism paper) stays the fallback.
+
+- **24 Dec 2026 (final search for the audit paper, K4 review):** no study found covers a
+  per-language audit of combined weight, cache and speculative changes. Corpus and verdict per
+  claim: `docs/literature/audit-prior-art.md`. **Do not claim:** per-language acceptance for
+  Qwen2.5-0.5B drafting for 3B on MGSM (Sandler et al., 2510.02128, same pair and task); factorial
+  stacking on Qwen2.5 (2612.29477); non-additive losses in general (2608.21693); explaining a
+  language gap by FP16 confidence (2612.23549); decomposing multilingual gaps in general (DEPART,
+  2605.28163); per-language KV compressibility in general (KV-CoRE, 2602.05929). Dissenting
+  evidence to cite: 2503.03592 and 2610.18343.
 
 ## Target venues
 
