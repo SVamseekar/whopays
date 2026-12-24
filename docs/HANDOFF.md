@@ -37,7 +37,7 @@ Two papers at main-conference quality, with released data, code and dashboard:
 | 5 | ParityQuant v2 pilot at 1.5B W3: act-order equal mix (strong baseline) against layer minimax, all arms on one torch version | Effect against seed and rounding-path noise | One fallback design, then the mechanism paper |
 | 6 | v2 preregistration amendment, then confirmatory runs at 1.5B and 3B | Amendment committed before any run | Report the result as it is |
 | 7 | ~~MGSM extraction validation~~ Done 2026-12-23: answer-word matches both readers more often than the last number; readers agree with each other on 60 of 90 items. Primary score unchanged; MGSM claims still need both extractors (DECISIONS 2026-12-23) | — | — |
-| 8 | Audit paper. No draft exists: write the quality half (introduction, method, results, limitations) while the speed grid runs, then the speed section, figures and full prior-art search | `adversarial-review` passed on every claim | — |
+| 8 | Audit paper. Draft: `docs/preprint/AUDIT_DRAFT.md`. Quality half written 2026-12-24 (introduction, related work, method, Belebele results, limitations). Open: speed section, MGSM under both extractors, Shapley attribution, figures, abstract, full prior-art search | `adversarial-review` passed on every claim | — |
 | 9 | 7B check, dataset release, dashboard | Release checklist in the PRD | — |
 
 ## Needs the owner

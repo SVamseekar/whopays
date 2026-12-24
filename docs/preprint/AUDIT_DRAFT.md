@@ -1,76 +1,216 @@
 # Who pays for faster inference? A per-language audit of LLM serving optimizations
 
-**Status: draft with quality results; speed results pending.** Design values come from `PREREGISTRATION.md`. Every number below comes from `docs/figures/audit_full_*.csv`, computed from 858 logged runs.
+**Status, 2026-12-24: working draft.** Introduction, related work, method, quality results and limitations are written. Pending: the abstract, the speed results (two of three grid sessions are running), the MGSM results, the Shapley attribution, and the final prior-art search. Quality numbers come from `docs/figures/audit_full_*.csv` and the logged rows of the 858 audit runs.
 
-## Question
+## 1. Introduction
 
-Serving teams routinely combine weight quantization, KV-cache compression and speculative decoding. Each is usually evaluated in aggregate, or on English. This audit asks how each one changes quality and speed per language, whether the effects add up when combined, and how much of each language's gap is explained by its items rather than by the optimization treating it differently.
+Teams that serve language models rarely use one optimization alone. They store weights in fewer bits, compress the key-value (KV) cache, and let a small draft model propose tokens for a larger one to verify. Each technique is usually judged by an average score, often on English. An average can hide a cost that falls on a few languages.
 
-## Design
+There are reasons to expect such costs. The same passage needs more tokens in some languages than in others. In our data a Telugu prompt takes 6.45 times as many tokens as its English parallel, and a Bengali prompt 4.68 times. A cache budget fixed in tokens therefore keeps less of a Telugu text. Languages also differ in how well the model handles them before any optimization, which limits how much accuracy they can lose.
 
-**Models.** Qwen2.5-Instruct 1.5B and 3B, with 0.5B as the speculative draft model.
+Earlier work has studied these techniques one at a time across languages: weight quantization, cache eviction and speculative decoding (Section 2). This paper asks what happens when they are combined, with three questions:
 
-**Languages.** English, German, French, Spanish, Russian, Chinese, Japanese, Thai, Bengali, Swahili and Telugu.
+1. How does each optimization change quality and speed in each language?
+2. Do the losses from weight and cache compression add up, or do they interact?
+3. How much of the gap between English and another language is associated with its items (length, difficulty) and how much with a different response to the optimization?
 
-**Tasks.** Belebele reading comprehension is the primary quality outcome. MGSM provides generation quality and speed. FLORES-200 dev supplies calibration only, and devtest supplies held-out NLL.
+We audit Qwen2.5-Instruct at 1.5B and 3B parameters in 11 languages. The design crosses four weight precisions with three cache policies, and adds a timed grid with speculative decoding on and off. Hypotheses and analysis were preregistered, and every later change is a dated amendment (Appendix B).
 
-**Factors.**
-- Weights: FP16, W8 RTN, W4 GPTQ and W3 GPTQ. Quantization is fake: weights are quantized and dequantized to FP16, so memory savings are computed from bit counts and never measured.
-- Calibration: English or a multilingual mix, with three subsample seeds, replicated on 1.5B Belebele only. 3B and MGSM use multilingual calibration, seed 0.
-- KV cache: full, 4-bit quantized, or eviction to a fixed 256-token budget that keeps the first 4 tokens and the most recent tokens. The policy applies to the context before the question is scored, so it never sees the question.
-- Speculative decoding: off, or greedy with four draft tokens. Output must equal plain greedy token for token; any difference is treated as a harness bug.
+The quality results are:
 
-## Validity checks
+- **Weight precision has the largest effect.** With the full cache, 8-bit weights change Belebele accuracy by less than one point in every language. 3-bit GPTQ costs up to 51.6 points at 1.5B and 35.7 at 3B.
+- **Which languages lose most depends on the metric.** Measured as a share of above-chance accuracy, losses follow token premium or low baseline accuracy in 9 of 22 configurations. Measured in raw points, they do so in 2 and run the opposite way in 7.
+- **We find no significant case where weight compression and cache eviction make each other worse.** The two significant interactions with eviction are both sub-additive, and one of them is a floor effect.
 
-K1 compares the FP16 harness with lm-evaluation-harness item by item, and must agree within one point per task. FR-3 compares fake quantization with a real GPTQ checkpoint on FLORES perplexity, within 2%. FR-5 checks speculative exactness under every cache policy, across 11 languages.
+## 2. Related work
 
-## Analysis
+**Weight quantization across languages.** [Marchisio et al. (2024)](https://arxiv.org/abs/2407.03211) report that quantization harms non-Latin-script languages most, in models of 8B to 103B parameters. A [study of machine translation](https://arxiv.org/abs/2508.20893) covers 55 languages and finds larger losses in low-resource languages and smaller models. [Lightweight but Linguistically Fair?](https://arxiv.org/abs/2610.18343) reports effects that depend on model and method, so we treat unequal harm as a hypothesis and not as a premise. Calibration language also matters: multilingual calibration improves quantized multilingual models ([Chimoto et al., EACL 2026](https://arxiv.org/abs/2601.18306)), and [Waskito et al. (2026)](https://doi.org/10.18653/2026.findings-aacl.9) cross calibration language with bit width.
 
-All effects are changes against FP16 on identical items, with paired bootstrap 95% intervals over 2,000 resamples, and Benjamini–Hochberg correction at q = 0.05 across language × configuration comparisons.
+**KV-cache compression.** "Equal Tokens, Unequal Losses" (anonymous submission, OpenReview `57mHZnnuEe`) shows that eviction budgets fixed in tokens penalize languages that need more tokens, and that budgets set as a share of the input remove the mean gap. Our eviction cell reproduces that kind of penalty. We do not claim it as a finding; we use it as one factor of the combined design. Our 4-bit cache follows [KIVI](https://arxiv.org/abs/2402.02750).
 
-- **H1.** Language gaps grow with token premium and with lower FP16 accuracy. Falsified if both Spearman intervals include zero.
-- **H2.** At least one language has a nonzero weight × KV interaction on the logit of correctness, after correction. Tests use an item-clustered binomial GEE with the Mancl–DeRouen covariance and a t reference on items − 1. This is a population-averaged contrast. The pinned software has no frequentist likelihood for the random-intercept model originally written.
-- **H3.** A pooled Oaxaca–Blinder decomposition of item degradation, English against each language, using token count, item length and FP16 gold log-probability. Endowment below half of the gap in at least three non-Latin-script languages supports H3. The split is descriptive, not causal. Script is excluded because it exactly identifies the group in a pairwise fit.
-- **Attribution.** Exact Shapley values over each eight-cell factorial. Missing cells are an error.
-- **Disparity.** Worst-language degradation, max–min spread, and Gini and Atkinson indices over nonnegative harms.
+**Speculative decoding.** [Sandler et al.](https://arxiv.org/abs/2510.02128) and [Paudel et al.](https://arxiv.org/abs/2605.30580) report lower draft acceptance in low-resource languages. "No Refund for the Token Tax" (2026 preprint) measures speculative decoding in 21 languages and finds wider latency gaps. These studies do not combine speculation with weight or cache compression.
 
-## Results
+**Combined optimizations.** [Waheed et al. (2026)](https://www.researchsquare.com/article/rs-10796407/v1) use a factorial design over weight, cache and speculative-decoding changes to study safety. We apply a factorial design to differences between languages, in quality and speed.
 
-All quality results below are Belebele, multilingual calibration, seed 0, changes in accuracy points against FP16 with full cache.
+## 3. Method
 
-### Weight precision dominates
+### 3.1 Models, languages and tasks
 
-| Model | Configuration | English | Range over 11 languages |
-| --- | --- | --- | --- |
-| 1.5B | W8 | −0.1 | −0.1 to +0.7 |
-| 1.5B | W4 GPTQ | −8.6 | −9.4 (fr) to −0.9 (te) |
-| 1.5B | W3 GPTQ | −51.6 | −51.6 (en) to −5.8 (te) |
-| 3B | W8 | −0.2 | −0.7 (th) to +0.8 (sw) |
-| 3B | W4 GPTQ | −2.3 | −4.0 (th) to +0.9 (te) |
-| 3B | W3 GPTQ | −33.1 | −35.7 (de) to −7.6 (sw) |
+The target models are Qwen2.5-1.5B-Instruct and Qwen2.5-3B-Instruct. Qwen2.5-0.5B-Instruct is the draft model. The 11 languages appear in both Belebele and MGSM: English (en), German (de), French (fr), Spanish (es), Russian (ru), Chinese (zh), Japanese (ja), Thai (th), Bengali (bn), Swahili (sw) and Telugu (te).
 
-W3 leaves the 1.5B model near chance in every language, so its small Telugu and Swahili losses reflect low FP16 accuracy (29.9% and 33.1%, chance 25%), not robustness.
+**Belebele** (900 parallel items per language, four choices) is the primary quality outcome. We score the logits of the answer letters. **MGSM** (250 problems per language) measures generated answers, with greedy decoding and at most 256 new tokens; its first 30 problems per language are the speed workload. **FLORES-200** devtest gives negative log-likelihood (NLL) on parallel sentences.
 
-### Cache compression
+Table 1 shows what each language brings before any optimization.
 
-The 4-bit cache changes FP16 accuracy by at most 1.1 points in any language, and no such change is significant after correction. Eviction to 256 tokens leaves most languages untouched because their prompts fit. It costs the 3B FP16 model 9.0 points in Bengali and 3.3 in Thai. This fixed-budget penalty is prior art; we report it as one cell of the composed grid.
+**Table 1.** Belebele at FP16. Token premium is the mean ratio of prompt tokens to the English parallel. The last two columns describe the 256-token eviction budget of Section 3.2. Chance accuracy is 25%.
 
-### H1: the answer depends on the metric
+| Language | Script | Token premium | 1.5B FP16 accuracy | 3B FP16 accuracy | Passages truncated | Context tokens kept |
+| --- | --- | --- | --- | --- | --- | --- |
+| en | Latin | 1.00 | 78.9 | 87.1 | 0.2% | 99.9% |
+| de | Latin | 1.47 | 70.4 | 81.8 | 2.8% | 99.1% |
+| fr | Latin | 1.53 | 71.8 | 82.0 | 3.2% | 99.1% |
+| es | Latin | 1.45 | 70.8 | 81.0 | 2.6% | 99.4% |
+| ru | Cyrillic | 1.70 | 71.1 | 80.8 | 10.2% | 97.7% |
+| zh | Han | 1.08 | 76.3 | 84.4 | 0.2% | 99.9% |
+| ja | Kana/Kanji | 1.44 | 63.7 | 76.2 | 1.7% | 99.7% |
+| th | Thai | 2.36 | 60.8 | 74.7 | 47.2% | 86.1% |
+| bn | Bengali | 4.68 | 39.8 | 58.9 | 96.9% | 50.0% |
+| sw | Latin | 1.86 | 33.1 | 37.3 | 16.2% | 96.7% |
+| te | Telugu | 6.45 | 29.9 | 38.0 | 99.4% | 36.4% |
 
-On the primary metric, the share of above-chance accuracy lost, H1 is supported in 9 of 22 configurations. In raw points it is supported in 2 and reversed in 7, including all six W3 configurations. Heavy weight quantization takes more points from languages the model handles well and a larger share of headroom from languages it handles poorly. No correction across the 22 correlated configurations was preregistered. Excluding languages below 40% at FP16 (exploratory) keeps all nine supports.
+### 3.2 Optimizations
 
-### H2: no compounding of weight and cache damage in the eviction cases
+**Weights.** FP16; 8-bit round-to-nearest (W8); 4-bit and 3-bit GPTQ (W4, W3) with groups of 128. GPTQ calibration uses 128 windows of 2,048 tokens from Wikipedia, either English only or an equal mix of the 11 languages. Quantization is simulated: weights are quantized, converted back to FP16 and run with standard kernels. This measures quality. It does not measure the memory use or speed of real low-bit kernels.
 
-H2 is supported by the preregistered rule in 3 of 132 tests. Bengali and Thai under 3B W3 with eviction are sub-additive; Bengali is at 26.8%, so eviction has nothing left to remove. The third, Japanese under 1.5B W4 with a 4-bit cache, is negative and marginal (corrected p = 0.049). Only Bengali survives correction over all 132 tests.
+**KV cache.** The full FP16 cache; a 4-bit cache following KIVI (keys per channel, values per token, groups of 32, the latest 128 tokens in FP16); or eviction to 256 tokens, which keeps the first 4 and the most recent tokens. In Belebele the policy is applied to the passage before the question is read, so it cannot use the question. In MGSM it is applied after the prompt and kept up during generation.
 
-### H3: not supported
+**Speculative decoding.** Off, or greedy with four draft tokens per round. It is timed with the full cache and with eviction.
 
-Endowment is not below half of the gap in three non-Latin-script languages in any configuration. Only 69 of 220 gaps have an interval that excludes zero, so most shares are not interpretable. Seven of those 69 have an endowment share below one half, all in Chinese under 1.5B.
+### 3.3 Design
 
-### Pending
+The quality grid crosses four weight levels and three cache policies on both models and both tasks. The main analysis uses multilingual calibration and one calibration seed. On 1.5B Belebele, W4 and W3 are repeated with both calibration sets and three seeds. This gives 858 runs.
 
-Speed and speculative-decoding results wait for the T4 exactness gate and the speed grid. MGSM claims wait for blind validation of answer extraction.
+The speed grid has 264 runs at batch size 1. At 1.5B it times all 12 cells without a draft model, and the 8 cells with the full cache or eviction also with one. At 3B it times FP16 and W4 with the full cache, with and without the draft. The combination of speculative decoding and the 4-bit cache is missing because its exactness check was not resolved (Section 3.4).
 
-## Limitations to state with the results
+### 3.4 Validity checks
 
-Fake quantization measures quality, not real kernels. One model family is audited. Eleven languages give a narrow base for correlations across languages, which is why intervals are reported. Fixed-budget eviction is partly a token-premium treatment by construction. Primary cells use one GPTQ seed, and the 1.5B W4 seed spread reaches 4.9 points per language. The prior-art boundaries in `docs/REVIEW_2026-10-31.md` must be re-read before submission.
+- **Baselines.** The FP16 harness was compared item by item with lm-evaluation-harness and passed the preset limit of one point per task.
+- **GPTQ.** Our W4 differs from GPTQModel, with the same calibration windows, by a mean absolute perplexity gap of 1.72% on FLORES (limit 2%). An earlier version failed this check, and its runs were replaced (Appendix B).
+- **Published direction.** In raw Belebele points, our 1.5B replication did not reproduce the published result that quantization harms other languages more than English. In FLORES NLL, under W4 with English calibration, the relative increase is significantly larger than English's in 9 of 10 languages and smaller in Swahili. The rule that counts this as reproduced was written after the raw-points result was seen.
+- **Speculative decoding.** We required speculative output to equal plain greedy output token for token. In FP16 this failed: 93 of 110 prompts matched with the full cache, 95 with eviction and 91 with the 4-bit cache. In FP32 all 110 matched under each policy, and every FP16 difference started at a near-tie between the two most likely tokens (at most 0.031 logits apart). For the full cache and eviction, our preset diagnostic rule attributes the differences to rounding. For the 4-bit cache it did not reach a verdict. We therefore report the agreement rate beside every speed result and do not call the outputs identical.
+
+### 3.5 Analysis
+
+All quality effects are changes from FP16 with the full cache on the same items. Intervals are 95% percentile intervals from 2,000 resamples of items, with one draw shared across languages. Tests of single changes are corrected with Benjamini–Hochberg at q = 0.05 over all language and configuration comparisons.
+
+- **H1: gaps grow with token premium and with lower FP16 accuracy.** For each configuration we compute the Spearman correlation of each language's loss with each predictor, over the ten languages other than English. H1 holds if at least one interval excludes zero on the predicted side. Loss is the share of above-chance accuracy lost. This metric was chosen after raw points had shown a floor effect in the replication data, so raw points are always reported beside it.
+- **H2: at least one language has a weight × cache interaction.** We test the interaction on the logit of correctness with a binomial GEE clustered by item, corrected within each family of 11 languages.
+- **H3: item properties explain less than half of the gap in at least three languages with non-Latin scripts.** A pooled Oaxaca–Blinder decomposition compares each language with English, using token count, item length and FP16 gold log-probability. It is descriptive, not causal.
+
+Speed is measured as plain time divided by treated time on the same problems, within one model and one weight level. Because low-bit weights are simulated, times are not compared between weight levels.
+
+## 4. Quality results
+
+This section reports Belebele with multilingual calibration, seed 0.
+
+### 4.1 Weight precision has the largest effect
+
+**Table 2.** Change in Belebele accuracy (points) from FP16 with the full cache, Qwen2.5-1.5B. An asterisk marks a change that is significant after correction.
+
+| Language | FP16 4-bit | FP16 evict | W8 full | W8 4-bit | W8 evict | W4 full | W4 4-bit | W4 evict | W3 full | W3 4-bit | W3 evict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| en | −0.1 | 0.0 | −0.1 | −0.3 | −0.1 | −8.6\* | −8.9\* | −8.6\* | −51.6\* | −51.7\* | −51.6\* |
+| de | −0.7 | 0.0 | −0.1 | −0.6 | −0.1 | −6.2\* | −6.3\* | −5.9\* | −42.8\* | −42.8\* | −43.1\* |
+| fr | +0.3 | −0.1 | −0.1 | +0.2 | 0.0 | −9.4\* | −9.9\* | −9.4\* | −44.8\* | −44.6\* | −45.1\* |
+| es | −0.2 | +0.2 | +0.3 | 0.0 | +0.6 | −9.3\* | −10.3\* | −9.2\* | −43.3\* | −43.7\* | −43.3\* |
+| ru | −0.2 | −0.3 | +0.1 | −0.3 | −0.3 | −5.3\* | −6.1\* | −5.4\* | −40.6\* | −38.8\* | −40.2\* |
+| zh | +0.1 | 0.0 | +0.3 | +0.3 | +0.3 | −3.1\* | −3.0\* | −3.1\* | −42.8\* | −42.6\* | −42.8\* |
+| ja | +1.1 | 0.0 | +0.7 | +1.9\* | +0.7 | −4.1\* | −5.0\* | −4.1\* | −38.9\* | −38.7\* | −38.9\* |
+| th | −0.2 | −1.2 | +0.1 | +0.4 | −1.4 | −6.4\* | −7.2\* | −7.3\* | −37.0\* | −37.1\* | −37.2\* |
+| bn | 0.0 | −2.0 | 0.0 | +0.9 | −2.6 | −6.4\* | −8.3\* | −6.8\* | −14.9\* | −14.7\* | −16.7\* |
+| sw | −0.7 | −0.6 | 0.0 | 0.0 | −0.4 | −3.8\* | −4.3\* | −4.0\* | −6.2\* | −6.3\* | −5.7\* |
+| te | +0.2 | −0.2 | +0.3 | −0.2 | −1.1 | −0.9 | −1.4 | −1.4 | −5.8\* | −5.8\* | −5.8\* |
+
+**Table 3.** The same for Qwen2.5-3B.
+
+| Language | FP16 4-bit | FP16 evict | W8 full | W8 4-bit | W8 evict | W4 full | W4 4-bit | W4 evict | W3 full | W3 4-bit | W3 evict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| en | 0.0 | 0.0 | −0.2 | −0.2 | −0.2 | −2.3\* | −2.6\* | −2.3\* | −33.1\* | −32.3\* | −33.1\* |
+| de | +0.2 | 0.0 | 0.0 | +0.1 | 0.0 | −2.7\* | −3.1\* | −2.8\* | −35.7\* | −35.1\* | −35.9\* |
+| fr | +0.3 | 0.0 | +0.1 | +0.3 | +0.2 | −2.4\* | −2.7\* | −2.4\* | −33.0\* | −31.8\* | −33.2\* |
+| es | −0.4 | 0.0 | −0.3 | −0.6 | −0.3 | −2.1 | −2.8\* | −2.0 | −28.8\* | −28.8\* | −28.8\* |
+| ru | +0.4 | −0.1 | +0.3 | +0.3 | +0.2 | −2.3\* | −3.2\* | −2.2\* | −28.7\* | −28.7\* | −28.2\* |
+| zh | −0.1 | 0.0 | 0.0 | 0.0 | 0.0 | −2.8\* | −2.8\* | −2.8\* | −29.2\* | −29.3\* | −29.2\* |
+| ja | −0.3 | −0.1 | −0.1 | 0.0 | −0.2 | −3.1\* | −3.2\* | −3.1\* | −21.3\* | −20.1\* | −21.4\* |
+| th | 0.0 | −3.3\* | −0.7 | +0.1 | −3.7\* | −4.0\* | −5.3\* | −6.7\* | −18.9\* | −18.7\* | −19.6\* |
+| bn | −0.1 | −9.0\* | +0.6 | +0.1 | −8.7\* | −2.0 | −0.9 | −9.2\* | −32.1\* | −33.8\* | −30.6\* |
+| sw | +0.4 | −0.4 | +0.8 | +1.3 | 0.0 | −0.7 | −1.2 | −0.9 | −7.6\* | −9.0\* | −7.3\* |
+| te | 0.0 | −2.1 | +0.3 | +0.2 | −2.3 | +0.9 | −1.0 | −3.3 | −10.4\* | −9.1\* | −9.6\* |
+
+W8 with the full cache stays within one point of FP16 in every language, and no change is significant. W4 lowers accuracy significantly in ten of eleven languages at 1.5B and in seven at 3B. W3 is severe at both sizes. At 1.5B it brings every language to between about 24% and 34%, near the 25% chance level.
+
+Small losses must be read against Table 1. Telugu and Swahili lose only about six points under W3 at 1.5B, but they start at 29.9% and 33.1%. They have little to lose, so this does not show robustness.
+
+### 4.2 Cache compression
+
+With FP16 weights, the 4-bit cache changes accuracy by at most 1.1 points in any language, and no change is significant. This does not prove that the 4-bit cache is harmless: the 128 most recent tokens stay in FP16, so a short prompt is only partly quantized.
+
+Eviction matters only where prompts exceed the budget. It truncates almost all Telugu and Bengali passages and about half of the Thai ones. At 3B with FP16 weights it costs 9.0 points in Bengali [6.1, 12.0] and 3.3 in Thai [2.0, 4.8]. Telugu, the most truncated language, shows no significant loss, but its baseline is only 38.0%. The penalty itself agrees with prior work on fixed budgets.
+
+### 4.3 H1: the answer depends on the metric
+
+H1 is supported in 9 of 22 configurations when loss is the share of above-chance accuracy lost. In raw points it is supported in 2, and in 7 an interval excludes zero on the opposite side, including all six W3 configurations (Appendix A).
+
+Both readings describe the same data. Heavy quantization takes more points from languages the model handles well, and a larger share of the remaining skill from languages it handles poorly. Neither metric should be reported alone.
+
+Two cautions apply. Five of the nine supported configurations involve eviction, where the link to token premium follows almost directly from a budget fixed in tokens. And the 22 configurations share items and a baseline, and no correction across them was preregistered. In an exploratory check without the languages that score below 40% at FP16, all nine supports remain.
+
+### 4.4 H2: no significant compounding of weight and eviction damage
+
+H2 is supported by the preregistered rule, in 3 of 132 tests. Two of them concern 3B W3 with eviction, in Bengali and Thai, and both are sub-additive: the combined loss is smaller than the sum of the parts. For Bengali this is a floor effect. W3 alone leaves it at 26.8%, so eviction has almost nothing left to remove. Thai is not at the floor (55.8%); there, eviction costs 3.3 points with FP16 weights and 0.7 with W3.
+
+The third case, Japanese under 1.5B W4 with the 4-bit cache, is negative and marginal (corrected p = 0.049). Only the Bengali interaction survives correction over all 132 tests.
+
+### 4.5 H3: not supported
+
+In no configuration is the item share below one half for three languages with non-Latin scripts. Most shares cannot be interpreted, because only 69 of 220 gaps have an interval that excludes zero. Of these 69, seven have a share below one half, all in Chinese at 1.5B. In most of the 69, English is the language that loses more raw points. FP16 log-probability also carries the floor effect, so a large item share is not evidence that languages are treated equally.
+
+## 5. Speed results
+
+*Pending. The section will report, for all 11 languages: speedup with intervals, draft acceptance, output agreement and the share of outputs that reach the 256-token limit. It must state the setting (T4, batch size 1, 0.5B draft, our own decoding loop), and that this loop makes one avoidable target call per round, with the projected effect of removing it.*
+
+## 6. Still to add
+
+- **MGSM quality.** A claim needs the same sign and significance under two answer extractors. A blind check with two readers found that neither extractor is accurate in absolute terms.
+- **Attribution.** The preregistered Shapley values over weight, cache and speculation have not been computed. The cells with speculation and the 4-bit cache do not exist, so only the sub-grids with eviction are complete.
+- **Discussion and abstract**, after the speed results.
+
+## 7. Limitations
+
+- **One model family, two small sizes.** Results may differ for other families and larger models. At 1.5B, three languages score below 40% at FP16, which limits what their losses can show.
+- **Simulated quantization.** We measure quality, not the memory or speed of low-bit kernels.
+- **Eleven languages.** Correlations across ten languages have wide intervals, and token premium and baseline accuracy are themselves related.
+- **One calibration seed in the main analysis.** At 1.5B W4, accuracy varies by up to 4.9 points per language across seeds. Item intervals do not include this variation.
+- **A fixed eviction budget** is partly a token-premium treatment by construction.
+- **Analysis choices made after seeing data.** The H1 loss metric and the replication rule followed the replication results. Appendix B lists the amendments.
+- **Letter scoring.** Under heavy quantization, answers collapse toward one letter, so Belebele then measures letter preference as well as reading.
+
+## Appendix A. H1 in all configurations
+
+**Table 4.** Spearman ρ [95% interval] over ten languages. H1 predicts a positive correlation with token premium and a negative one with FP16 accuracy. "Opposite" means that an interval excludes zero on the other side.
+
+| Model | Configuration | Premium ρ | Accuracy ρ | Relative loss | Premium ρ (raw) | Accuracy ρ (raw) | Raw points |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.5B | FP16 4-bit | 0.03 [−0.43, 0.77] | −0.08 [−0.71, 0.52] | no | 0.21 [−0.29, 0.63] | −0.19 [−0.55, 0.42] | no |
+| 1.5B | FP16 evict | 0.88 [−0.07, 0.94] | −0.68 [−0.86, 0.21] | no | 0.82 [−0.06, 0.93] | −0.53 [−0.81, 0.21] | no |
+| 1.5B | W8 full | 0.07 [−0.58, 0.76] | 0.19 [−0.60, 0.79] | no | 0.38 [−0.34, 0.76] | −0.04 [−0.59, 0.57] | no |
+| 1.5B | W8 4-bit | 0.15 [−0.55, 0.52] | −0.07 [−0.41, 0.83] | no | 0.12 [−0.30, 0.52] | 0.05 [−0.36, 0.60] | no |
+| 1.5B | W8 evict | 0.94 [0.11, 0.96] | −0.71 [−0.84, 0.22] | supports | 0.92 [0.26, 0.96] | −0.62 [−0.80, 0.09] | supports |
+| 1.5B | W4 full | 0.56 [0.12, 0.85] | −0.52 [−0.82, −0.05] | supports | −0.03 [−0.43, 0.15] | 0.31 [0.07, 0.64] | opposite |
+| 1.5B | W4 4-bit | 0.73 [0.14, 0.87] | −0.67 [−0.86, −0.10] | supports | −0.05 [−0.30, 0.21] | 0.28 [−0.01, 0.54] | no |
+| 1.5B | W4 evict | 0.83 [0.16, 0.89] | −0.76 [−0.87, −0.09] | supports | −0.04 [−0.38, 0.31] | 0.32 [−0.05, 0.61] | no |
+| 1.5B | W3 full | 0.53 [−0.26, 0.76] | −0.47 [−0.92, 0.30] | no | −0.72 [−0.85, −0.54] | 0.89 [0.76, 0.98] | opposite |
+| 1.5B | W3 4-bit | 0.42 [−0.31, 0.75] | −0.47 [−0.92, 0.30] | no | −0.70 [−0.85, −0.56] | 0.87 [0.73, 0.96] | opposite |
+| 1.5B | W3 evict | 0.55 [−0.08, 0.75] | −0.49 [−0.89, 0.15] | no | −0.66 [−0.84, −0.53] | 0.85 [0.75, 0.98] | opposite |
+| 3B | FP16 4-bit | −0.32 [−0.82, 0.39] | 0.14 [−0.55, 0.67] | no | −0.32 [−0.77, 0.31] | 0.14 [−0.46, 0.58] | no |
+| 3B | FP16 evict | 0.81 [0.14, 0.96] | −0.88 [−0.89, −0.18] | supports | 0.82 [0.15, 0.94] | −0.85 [−0.85, −0.14] | supports |
+| 3B | W8 full | −0.53 [−0.67, 0.27] | 0.49 [−0.20, 0.71] | no | −0.52 [−0.66, 0.22] | 0.48 [−0.19, 0.68] | no |
+| 3B | W8 4-bit | −0.74 [−0.82, 0.35] | 0.60 [−0.25, 0.82] | no | −0.57 [−0.77, 0.31] | 0.37 [−0.21, 0.75] | no |
+| 3B | W8 evict | 0.47 [−0.05, 0.84] | −0.53 [−0.87, 0.13] | no | 0.46 [−0.02, 0.82] | −0.53 [−0.81, 0.05] | no |
+| 3B | W4 full | −0.01 [−0.55, 0.56] | −0.22 [−0.68, 0.61] | no | −0.55 [−0.71, 0.10] | 0.53 [−0.02, 0.76] | no |
+| 3B | W4 4-bit | 0.35 [−0.47, 0.73] | −0.59 [−0.79, 0.53] | no | −0.42 [−0.59, 0.19] | 0.32 [−0.12, 0.70] | no |
+| 3B | W4 evict | 0.68 [0.10, 0.89] | −0.72 [−0.89, −0.02] | supports | 0.39 [−0.12, 0.72] | −0.21 [−0.61, 0.30] | no |
+| 3B | W3 full | 0.55 [0.25, 0.64] | −0.33 [−0.49, 0.10] | supports | −0.38 [−0.55, −0.16] | 0.75 [0.50, 0.87] | opposite |
+| 3B | W3 4-bit | 0.55 [0.13, 0.64] | −0.43 [−0.49, 0.03] | supports | −0.33 [−0.49, −0.14] | 0.67 [0.46, 0.81] | opposite |
+| 3B | W3 evict | 0.52 [0.09, 0.64] | −0.32 [−0.48, 0.18] | supports | −0.38 [−0.59, −0.20] | 0.75 [0.53, 0.89] | opposite |
+
+## Appendix B. Amendments that affect this paper
+
+| Date | Change | Results already seen |
+| --- | --- | --- |
+| 2026-11-03 | H2 uses an item-clustered GEE, because the planned mixed model has no frequentist fit in the pinned software | No research results |
+| 2026-11-06 | Calibration language and seeds repeated on 1.5B Belebele only, to fit the compute budget | FP16 baselines |
+| 2026-11-07 | GPTQ calibration changed from single FLORES sentences to Wikipedia windows; GPTQModel becomes the reference | A failed quantization check |
+| 2026-11-13 | H1 loss becomes the share of above-chance accuracy lost; raw points reported beside it | 1.5B replication, including 165 audit cells |
+| 2026-11-14 | 4-bit cache changed to KIVI | A pipeline test in which the earlier recipe failed |
+| 2026-12-23 | FP32 replaces FP16 for the exactness test; speculative runs with the 4-bit cache dropped; one timing loop for both arms | Exactness results; no speed results |
