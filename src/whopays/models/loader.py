@@ -90,8 +90,18 @@ def load(cfg: RunConfig, device: str | None = None, *, calibration=None) -> Mode
             from whopays.quant.calibration import batches_for
             calibration, provenance = batches_for(tokenizer, cfg.calib_source, cfg.calib,
                                                   cfg.seed)
-        quantization = apply(model, bits, method=method, calibration=calibration,
-                             group_size=cfg.group_size)
+        if cfg.calib_mix == "pooled":
+            quantization = apply(model, bits, method=method, calibration=calibration,
+                                 group_size=cfg.group_size, act_order=cfg.act_order)
+        else:  # `calibration`, when given, is {language: batches}
+            from whopays.parityquant.langgptq import apply_mix
+            if provenance is not None:
+                streams = {lang: [] for lang in provenance["windows"]}
+                for lang, batch in zip(provenance["window_languages"], calibration, strict=True):
+                    streams[lang].append(batch)
+                calibration = streams
+            quantization = apply_mix(model, bits, calibration, cfg.calib_mix,
+                                     group_size=cfg.group_size, act_order=cfg.act_order)
         if provenance is not None:
             quantization["calibration"] = provenance
         if cache is not None:

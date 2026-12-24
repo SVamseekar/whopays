@@ -148,6 +148,8 @@ experiment is authorized by a passing unit test alone.
   - [x] 2026-11-15, owner's decision reversed: two papers. ParityQuant reopens as a method paper needing a novel method (DECISIONS 2026-11-15). The K3 negative for the original allocator stands. Next: wide research for the new method, then a new preregistration amendment before any new evaluation.
   - [x] 2026-11-14, owner's decision: ParityQuant stops here. No width-capped rerun and no 3B evaluation. It is written up as a negative result plus the NLL-versus-accuracy caution (exploratory). All further GPU time goes to the audit (M2) and the speed grid.
 - [ ] ParityQuant v2 (DECISIONS 2026-11-18): layer-local minimax inside GPTQ (A+B).
+  - [x] Pilot code: act-order, `calib_mix`, job list, notebook 12, decision rule (DECISIONS 2026-12-24).
+  - [ ] Pilot run (242 runs, Kaggle T4 x2) and verdict.
   - [x] CPU: `parityquant/langgptq.py` (per-language Hessians in one sequential pass, mixing, energy normalization, envelope, layer-local minimax, output Fisher), `parityquant/explore.py`, `scripts/m1_langgptq.py`; tested on the tiny model (equal mix equals pooled GPTQ).
   - [ ] M1 0.5B diagnostics (exploratory): Hessian geometry, timing split, variants, layer-band ablation. Late-block ladder done (DECISIONS 2026-11-19): act-order is the large lever. Full-model runs are not logged.
   - [x] CPU: controllability gate prepared: `configs/pq2_controllability.yaml` (88 runs), notebook 08, `parityquant/controllability.py`, thresholds fixed (te < 76.1, bn < 63.5 nats).

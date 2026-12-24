@@ -118,10 +118,11 @@ def calibration_set(tokenizer, mode: str, seed: int, *, n_windows: int = N_WINDO
         if not count:
             continue
         cut, ids = pack_windows(tokenizer, articles(lang, seed), count, window)
-        windows += cut
+        windows += [(lang, w) for w in cut]
         used[lang] = ids
         per_lang[lang] = count
     random.Random(f"whopays-calibration-order:{mode}:{seed}").shuffle(windows)
+    order, windows = [lang for lang, _ in windows], [w for _, w in windows]
     digest = hashlib.sha256()
     for w in windows:
         digest.update(b"".join(t.to_bytes(4, "little") for t in w))
@@ -131,7 +132,8 @@ def calibration_set(tokenizer, mode: str, seed: int, *, n_windows: int = N_WINDO
     provenance = {"source": SOURCE, "revision": REVISION, "dump": DUMP, "mode": mode,
                   "seed": seed, "window": window, "tokens": len(windows) * window,
                   "max_article_tokens": MAX_ARTICLE_TOKENS,
-                  "windows": per_lang, "articles": used, "sha256": digest.hexdigest()}
+                  "windows": per_lang, "window_languages": order, "articles": used,
+                  "sha256": digest.hexdigest()}
     return batches, provenance
 
 

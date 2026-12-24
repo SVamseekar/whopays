@@ -126,6 +126,25 @@ def pq2_controllability_grid(models: Sequence[str] = (QWEN["1.5B"],),
             for m in models for c in langs for s in seeds for t in ("belebele", "flores_nll")]
 
 
+PQ2_ARMS = ("pooled", "energy", "minimax")
+
+
+def pq2_pilot_grid(models: Sequence[str] = (QWEN["1.5B"],), seeds: Sequence[int] = (0, 1, 2),
+                   ) -> list[dict]:
+    """ParityQuant v2 pilot (exploratory, DECISIONS 2026-12-24): act-order GPTQ, three mixes.
+
+    W3 with three calibration seeds per arm, which the decision uses, then W4 at seed 0 for the
+    strong baseline and the method, which only shows whether W4 is a better operating point.
+    The first two models are the baseline and the method at seed 0, one per worker, so a short
+    session already gives both timings.
+    """
+    cells = [("w3_gptq", mix, seed) for seed in seeds for mix in ("pooled", "minimax", "energy")]
+    cells += [("w4_gptq", mix, 0) for mix in ("pooled", "minimax")]
+    return [{"model": m, "task": t, "lang": "all", "weight": w, "calib": "multi", "seed": seed,
+             "calib_mix": mix, "act_order": True}
+            for m in models for w, mix, seed in cells for t in ("belebele", "flores_nll")]
+
+
 def scale_grid(models: Sequence[str] = (QWEN["7B"],)) -> list[dict]:
     """7B confirmation (exploratory): FP16 and W4 on Belebele and the first 30 MGSM items."""
     return [{"model": m, "task": t, "lang": "all", "limit": limit, **w}

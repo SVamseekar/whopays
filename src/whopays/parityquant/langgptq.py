@@ -21,7 +21,8 @@ a mixture of per-language Hessians H_l. This module keeps the H_l apart, so that
   per-language input streams, so later blocks see each language's quantized-model inputs.
 
 With steps=0, normalize=False and equal token counts per language, `quantize_by_language`
-gives the weights of pooled GPTQ (tests check this). Nothing here is used by logged runs.
+gives the weights of pooled GPTQ (tests check this). Runs reach this module through
+`RunConfig.calib_mix` and `apply_mix`.
 """
 from __future__ import annotations
 
@@ -31,13 +32,16 @@ from dataclasses import dataclass, field
 
 import torch
 
+from whopays.config import MIX_RECIPES
 from whopays.quant.fakequant import (
     _move,
     _stages,
+    bit_summary,
     capture_block_inputs,
     linear_layers,
     resolve_bitmap,
     run_stage,
+    weights_digest,
 )
 from whopays.quant.gptq import quantize_weight
 
@@ -63,14 +67,19 @@ def mix(hessians: Hessians, weights: Mapping[str, float], w: torch.Tensor, *,
     envelope γ in [0, 1] rescales H to S H S with S = diag((e / d)^(γ/2)), d = diag(H) and
     e = the per-channel maximum of diag(H_l) over languages: γ = 1 sets the diagonal to e.
     """
-    hs = normalized(hessians, w) if normalize else dict(hessians)
+    # Scale factors, not rescaled copies: eleven copies of a wide layer's Hessian do not fit a T4.
+    scale = dict.fromkeys(hessians, 1.0)
+    if normalize:
+        energies = {lang: energy(w, h) for lang, h in hessians.items()}
+        mean = sum(energies.values()) / len(energies)
+        scale = {lang: mean / e for lang, e in energies.items()}
     out = None
-    for lang, h in hs.items():
-        term = weights[lang] * h
-        out = term if out is None else out + term
+    for lang, h in hessians.items():
+        term = (weights[lang] * scale[lang]) * h
+        out = term if out is None else out.add_(term)
     if envelope:
         d = out.diag().clamp_min(torch.finfo(out.dtype).tiny)
-        e = torch.stack([h.diag() for h in hs.values()]).amax(0)
+        e = torch.stack([scale[lang] * h.diag() for lang, h in hessians.items()]).amax(0)
         s = (e / d).clamp_min(0).pow(envelope / 2)
         out = s[:, None] * out * s[None, :]
     return out
@@ -103,7 +112,8 @@ def minimax_quantize(w: torch.Tensor, hessians: Hessians, *, bits: int, group_si
                      steps: int = 0, eta: float = 1.0, anchor: float = 0.1,
                      disparity: float | None = None, normalize: bool = True,
                      envelope: float = 0.0,
-                     row_weights: Mapping[str, torch.Tensor] | None = None) -> MinimaxResult:
+                     row_weights: Mapping[str, torch.Tensor] | None = None,
+                     act_order: bool = False) -> MinimaxResult:
     """GPTQ on a λ-mixed Hessian, with up to `steps` worst-language reweighting rounds.
 
     Round t quantizes with H(λ_t) and scores each language's relative error. The next λ is
@@ -117,7 +127,7 @@ def minimax_quantize(w: torch.Tensor, hessians: Hessians, *, bits: int, group_si
     best, solves, history = None, 0, []
     for t in range(steps + 1):
         q = quantize_weight(w, mix(hessians, lam, w, normalize=normalize, envelope=envelope),
-                            bits, group_size)
+                            bits, group_size, act_order=act_order)
         solves += 1
         err = relative_errors(w, q, hessians, row_weights)
         history.append(err)
@@ -254,7 +264,7 @@ def quantize_by_language(model, bits, batches_by_lang: Mapping[str, list], *,
                          normalize: bool = True, envelope: float = 0.0,
                          row_weights: Mapping[str, Mapping[str, torch.Tensor]] | None = None,
                          quantize: bool = True, solve_device: str | None = None,
-                         on_module: Callable | None = None) -> dict:
+                         on_module: Callable | None = None, act_order: bool = False) -> dict:
     """Sequential block-by-block GPTQ with one input stream per language.
 
     Mirrors `quant.fakequant._gptq_blocks` (true-sequential stages, outputs of each
@@ -317,7 +327,8 @@ def quantize_by_language(model, bits, batches_by_lang: Mapping[str, list], *,
                     res = minimax_quantize(w, per, bits=bitmap[n], group_size=group_size,
                                            steps=steps, eta=eta, anchor=anchor,
                                            disparity=disparity, normalize=normalize,
-                                           envelope=envelope, row_weights=rows)
+                                           envelope=envelope, row_weights=rows,
+                                           act_order=act_order)
                     _sync(device)
                     timing["solve_s"] += time.perf_counter() - t0
                     errors[n], weights[n] = res.errors, res.weights
@@ -336,6 +347,29 @@ def quantize_by_language(model, bits, batches_by_lang: Mapping[str, list], *,
             _sync(device)
             timing["forward_s"] += time.perf_counter() - t0
     return {"errors": errors, "weights": weights, "solves": solves, "timing": timing}
+
+
+def apply_mix(model, bits, batches_by_lang: Mapping[str, list], mix_name: str, *,
+              group_size: int = 128, act_order: bool = False) -> dict:
+    """`fakequant.apply` for `calib_mix` "energy" or "minimax": same summary fields.
+
+    `layer_error` is the mean over languages; the values per language, the chosen weights and
+    the number of solves are kept beside it.
+    """
+    bitmap = resolve_bitmap(model, bits)
+    report = quantize_by_language(model, bits, batches_by_lang, group_size=group_size,
+                                  act_order=act_order, **MIX_RECIPES[mix_name])
+    summary = bit_summary(model, bitmap, "gptq")
+    summary["layer_error"] = {n: round(sum(e.values()) / len(e), 8)
+                              for n, e in report["errors"].items()}
+    summary["layer_languages"] = {
+        n: {"error": {k: round(v, 8) for k, v in e.items()},
+            "weight": {k: round(v, 6) for k, v in report["weights"][n].items()}}
+        for n, e in report["errors"].items()}
+    summary["solves"] = report["solves"]
+    summary["weights_sha256"] = weights_digest(linear_layers(model), bitmap)
+    summary["gptq_timing_s"] = {k: round(v, 2) for k, v in report["timing"].items()}
+    return summary
 
 
 def _sync(device) -> None:

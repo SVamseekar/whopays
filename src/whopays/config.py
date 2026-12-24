@@ -34,6 +34,13 @@ Calib = Literal["none", "multi", "en", "de", "fr", "es", "ru", "zh", "ja", "th",
 # form, so runs made before this field existed keep their IDs.
 CalibSource = Literal["wikipedia_128x2048", "flores_dev_sentences"]
 LEGACY_CALIB_SOURCE = "flores_dev_sentences"
+# How GPTQ combines multilingual calibration (parityquant.langgptq). "pooled": one Hessian over
+# all windows, as in every run before 2026-12-24. "energy": per-language Hessians rescaled to
+# equal output energy, then averaged. "minimax": starting from "energy", reweight languages in
+# each layer towards the one with the largest relative output error.
+CalibMix = Literal["pooled", "energy", "minimax"]
+MIX_RECIPES = {"energy": {"steps": 0, "normalize": True},
+               "minimax": {"steps": 3, "eta": 1.0, "anchor": 0.1, "normalize": True}}
 KVPolicy = Literal["full", "quant4", "evict", "evict_share"]
 Task = Literal["belebele", "mgsm", "flores_nll"]
 
@@ -65,6 +72,8 @@ class RunConfig(BaseModel):
     group_size: int = Field(128, gt=0)
     calib: Calib = "none"
     calib_source: CalibSource = "wikipedia_128x2048"
+    calib_mix: CalibMix = "pooled"
+    act_order: bool = False  # GPTQ rounds large-input columns first, with static groups
     seed: int = Field(0, ge=0)
     bitmap: dict[str, int] | None = None  # layer name -> bits, for weight="bitmap"
     budget: float | None = None  # average bits the bitmap was solved for (provenance)
@@ -104,6 +113,12 @@ class RunConfig(BaseModel):
             raise ValueError(f"weight={self.weight} needs calib='multi' or a language code")
         if self.weight not in CALIBRATED and self.calib != "none":
             raise ValueError(f"weight={self.weight} takes no calibration set")
+        own_gptq = self.weight in ("w4_gptq", "w3_gptq", "bitmap")
+        if self.act_order and not own_gptq:
+            raise ValueError(f"act_order does not apply to weight={self.weight}")
+        if self.calib_mix != "pooled" and not (
+                own_gptq and self.calib == "multi" and self.calib_source != LEGACY_CALIB_SOURCE):
+            raise ValueError("calib_mix needs our GPTQ with calib='multi' on Wikipedia windows")
         if (self.weight == "bitmap") != (self.bitmap is not None):
             raise ValueError("bitmap is required for weight='bitmap' and only allowed there")
         if self.bitmap and not set(self.bitmap.values()) <= ALLOWED_BITS:
@@ -130,6 +145,12 @@ class RunConfig(BaseModel):
             del d["seed"]
         if self.weight not in CALIBRATED or self.calib_source == LEGACY_CALIB_SOURCE:
             del d["calib_source"]
+        if not self.act_order:
+            del d["act_order"]
+        if self.calib_mix == "pooled":
+            del d["calib_mix"]
+        else:
+            d["mix_recipe"] = MIX_RECIPES[self.calib_mix]
         if self.weight == "w4_gptqmodel" and GPTQMODEL_RECIPE > 1:
             d["gptqmodel_recipe"] = GPTQMODEL_RECIPE
         if self.weight != "bitmap":
@@ -158,7 +179,8 @@ class RunConfig(BaseModel):
         if self.timing:  # draft-on and draft-off runs share one loaded model (loader.load)
             d["draft_model"] = self.draft_model
         keep = {"schema_version", "model", "weight", "group_size", "calib", "calib_source",
-                "seed", "bitmap", "draft_model", "gptqmodel_recipe"}
+                "seed", "bitmap", "draft_model", "gptqmodel_recipe", "act_order", "calib_mix",
+                "mix_recipe"}
         return stable_hash({k: v for k, v in d.items() if k in keep})
 
     def to_yaml(self) -> str:

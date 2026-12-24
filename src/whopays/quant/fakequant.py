@@ -7,7 +7,7 @@ from contextlib import suppress
 
 import torch
 
-from whopays.quant.gptq import factorize, quantize_weight
+from whopays.quant.gptq import factorize, factorize_ordered, quantize_weight
 from whopays.quant.rtn import quantize
 
 
@@ -153,7 +153,7 @@ def run_stage(block, inputs, modules, collect):
 
 
 @torch.no_grad()
-def _gptq_blocks(model, bitmap, calibration, group_size, timing=None):
+def _gptq_blocks(model, bitmap, calibration, group_size, timing=None, act_order=False):
     """Layer-by-layer GPTQ: capture the first block's inputs once, then feed each quantized
     block's outputs to the next (Frantar et al., 2023). Equivalent to recapturing every
     block's inputs from the partly quantized model, at one forward pass instead of L.
@@ -219,10 +219,11 @@ def _gptq_blocks(model, bitmap, calibration, group_size, timing=None):
             h /= count
             if not torch.isfinite(h).all():
                 raise ValueError(f'non-finite calibration activations for {stage}')
-            factor = factorize(h)
+            factor = factorize_ordered(h) if act_order else factorize(h)
             for n in stage:
                 w = layers[n].weight.float()
-                q = quantize_weight(layers[n].weight, h, bitmap[n], group_size, factor=factor)
+                q = quantize_weight(layers[n].weight, h, bitmap[n], group_size, factor=factor,
+                                    act_order=act_order)
                 d = w - q.float()
                 energy = float(((w @ h) * w).sum())
                 errors[n] = float(((d @ h) * d).sum()) / energy if energy > 0 else 0.0
@@ -245,29 +246,37 @@ def _gptq_blocks(model, bitmap, calibration, group_size, timing=None):
 
 
 @torch.no_grad()
-def apply(model, bits, method='rtn', calibration=None, group_size=128):
+def apply(model, bits, method='rtn', calibration=None, group_size=128, act_order=False):
     bitmap = resolve_bitmap(model, bits)
     if method not in ('rtn', 'gptq'):
         raise ValueError('method must be rtn or gptq')
+    if act_order and method != 'gptq':
+        raise ValueError('act_order applies to GPTQ only')
     if method == 'gptq' and not calibration:
         raise ValueError('GPTQ requires calibration batches')
     layers = linear_layers(model)
     errors, timing = None, {}
     if method == 'gptq':
-        errors = _gptq_blocks(model, bitmap, calibration, group_size, timing)
+        errors = _gptq_blocks(model, bitmap, calibration, group_size, timing, act_order)
     else:
         for name, bit in bitmap.items():
             layers[name].weight.copy_(quantize(layers[name].weight, bit, group_size))
-    quantized = sum(layers[n].weight.numel() for n in bitmap)
-    total = sum(p.numel() for p in model.parameters())
-    summary = {'bitmap': bitmap, 'method': method, 'memory_kind': 'computed_weight_bits',
-               'weight_bits': sum(layers[n].weight.numel() * b for n, b in bitmap.items())
-               + (total - quantized) * 16}
+    summary = bit_summary(model, bitmap, method)
     if errors is not None:
         summary['layer_error'] = {n: round(e, 8) for n, e in errors.items()}
         summary['weights_sha256'] = weights_digest(layers, bitmap)
         summary['gptq_timing_s'] = {k: round(v, 2) for k, v in timing.items()}
     return summary
+
+
+def bit_summary(model, bitmap, method) -> dict:
+    """Bit map, method and the theoretical weight size in bits (never a measured size)."""
+    layers = linear_layers(model)
+    quantized = sum(layers[n].weight.numel() for n in bitmap)
+    total = sum(p.numel() for p in model.parameters())
+    return {'bitmap': bitmap, 'method': method, 'memory_kind': 'computed_weight_bits',
+            'weight_bits': sum(layers[n].weight.numel() * b for n, b in bitmap.items())
+            + (total - quantized) * 16}
 
 
 def weights_digest(layers, names) -> str:

@@ -142,7 +142,9 @@ def _run_one(cfg: RunConfig, root: Path, models: _ModelCache, *, sync: bool, flu
         (run_dir / "layer_error.json").write_text(json.dumps(
             {"weights_sha256": quantization.get("weights_sha256"),
              "gptq_timing_s": quantization.get("gptq_timing_s"),
-             "layers": quantization["layer_error"]}, indent=1, sort_keys=True) + "\n")
+             "layers": quantization["layer_error"],
+             **{k: quantization[k] for k in ("layer_languages", "solves") if k in quantization}},
+            indent=1, sort_keys=True) + "\n")
 
     info = env_info()
     provenance = cfg.model_dump(mode="json", exclude={"tag"})
