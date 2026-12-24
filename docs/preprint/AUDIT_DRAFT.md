@@ -1,6 +1,6 @@
 # Who pays for faster inference? A per-language audit of LLM serving optimizations
 
-**Status, 2026-12-24: working draft.** Introduction, related work, method, quality results and limitations are written. Pending: the abstract, the speed results (two of three grid sessions are running), the MGSM results, the Shapley attribution, and the final prior-art search. Quality numbers come from `docs/figures/audit_full_*.csv` and the logged rows of the 858 audit runs.
+**Status, 2026-12-24: working draft.** Introduction, related work, method, quality results (Belebele and MGSM) and limitations are written. Pending: the abstract, the speed results (two of three grid sessions are running), the Shapley attribution, and the final prior-art search. Quality numbers come from `docs/figures/audit_full_*.csv` and the logged rows of the 858 audit runs.
 
 ## 1. Introduction
 
@@ -91,7 +91,7 @@ Speed is measured as plain time divided by treated time on the same problems, wi
 
 ## 4. Quality results
 
-This section reports Belebele with multilingual calibration, seed 0.
+This section uses multilingual calibration, seed 0. Sections 4.1 to 4.5 report Belebele, the primary outcome, and Section 4.6 reports MGSM.
 
 ### 4.1 Weight precision has the largest effect
 
@@ -155,13 +155,38 @@ The third case, Japanese under 1.5B W4 with the 4-bit cache, is negative and mar
 
 In no configuration is the item share below one half for three languages with non-Latin scripts. Most shares cannot be interpreted, because only 69 of 220 gaps have an interval that excludes zero. Of these 69, seven have a share below one half, all in Chinese at 1.5B. In most of the 69, English is the language that loses more raw points. FP16 log-probability also carries the floor effect, so a large item share is not evidence that languages are treated equally.
 
+### 4.6 Generated answers (MGSM, exploratory)
+
+MGSM answers are free text, so a score depends on how the final answer is read. Our primary score takes the last number in the output, as lm-evaluation-harness does. A second score takes the first number after the last answer word, such as "answer" or its equivalent in each language. We wrote the second one after seeing outputs. In a blind check it matched two readers more often than the last number did, but neither extractor matched a reader's answer on much more than half of the outputs. We therefore claim a change only if both scores give the same sign and both are significant after correction.
+
+**Table 4.** Change in MGSM accuracy (points) from FP16, full cache: last number / answer word. An asterisk marks a change that is significant with both.
+
+| Language | 1.5B W8 | 1.5B W4 | 1.5B W3 | 3B W8 | 3B W4 | 3B W3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| en | +1.6 / +1.6 | −14.8 / −11.2\* | −57.6 / −57.2\* | +0.8 / +3.2 | −20.4 / −19.2\* | −34.4 / −31.6\* |
+| de | +2.4 / +0.8 | −4.4 / −7.2 | −19.6 / −23.6\* | −2.4 / −2.0 | −12.8 / −12.8\* | −46.4 / −48.4\* |
+| fr | −2.8 / −3.6 | −6.8 / −11.6 | −30.4 / −34.8\* | −4.0 / −2.0 | −13.6 / −10.4\* | −41.6 / −39.2\* |
+| es | 0.0 / −1.6 | −15.2 / −12.4\* | −39.6 / −42.8\* | −2.4 / −3.6 | −1.6 / −4.8 | −26.8 / −29.6\* |
+| ru | +2.4 / −0.8 | +2.8 / −5.2 | −16.8 / −32.8\* | 0.0 / 0.0 | −6.0 / +2.4 | −39.2 / −33.6\* |
+| zh | −2.8 / −2.8 | −19.6 / −10.4\* | −46.4 / −46.0\* | −1.6 / −2.8 | −12.8 / −10.8\* | −53.6 / −47.2\* |
+| ja | +0.8 / −0.8 | −6.8 / −7.2\* | −14.0 / −17.6\* | −1.6 / +3.2 | −14.4 / −16.0\* | −32.8 / −30.0\* |
+| th | −2.8 / −0.4 | −6.4 / −6.0 | −10.0 / −17.2\* | −1.2 / +0.4 | −13.2 / −9.6\* | −26.4 / −32.8\* |
+| bn | −0.8 / −0.4 | +0.8 / +0.8 | −4.0 / −4.4\* | −3.6 / −3.2\* | −7.2 / −7.6\* | −9.2 / −8.4\* |
+| sw | −0.4 / −0.4 | −1.2 / −1.2 | −2.0 / −1.6 | −0.8 / +0.4 | −1.2 / −0.4 | −3.6 / −1.2 |
+| te | +1.2 / +1.2 | +2.0 / +2.0 | −0.4 / 0.0 | +1.2 / +1.6 | −1.2 / −1.2 | −3.2 / −2.8 |
+
+Of 242 comparisons across all weight and cache settings, 87 pass, and all 87 are losses. Of these, 56 are at W3, 29 at W4 and 2 at W8 (3B Bengali, with the full cache and with eviction). Twelve further comparisons are significant with only one extractor. With FP16 weights, neither cache policy produces a significant change with either extractor.
+
+The pattern agrees with Belebele: weight precision has the largest effect, and the languages with the highest baseline lose the most points. Languages that solve few problems at FP16 cannot lose many. Telugu solves 0.8% at 1.5B and 4.0% at 3B, so it shows no significant loss under both scores.
+
+The 256-token limit is part of the result. Quantized models write longer outputs, and many are cut off before an answer. At 3B W4, 84% of the answers that were lost had reached the limit. Truncation is not the whole explanation: among problems where neither output reached the limit, accuracy at 3B still falls from 73.6% to 67.3% under W4 and to 35.2% under W3 (from 72.5%; the sets of problems differ). These problems are a selected and easier group, so the figures describe them only. The changes in Table 4 are losses of accuracy within a fixed output budget, not a pure measure of reasoning.
+
 ## 5. Speed results
 
 *Pending. The section will report, for all 11 languages: speedup with intervals, draft acceptance, output agreement and the share of outputs that reach the 256-token limit. It must state the setting (T4, batch size 1, 0.5B draft, our own decoding loop), and that this loop makes one avoidable target call per round, with the projected effect of removing it.*
 
 ## 6. Still to add
 
-- **MGSM quality.** A claim needs the same sign and significance under two answer extractors. A blind check with two readers found that neither extractor is accurate in absolute terms.
 - **Attribution.** The preregistered Shapley values over weight, cache and speculation have not been computed. The cells with speculation and the 4-bit cache do not exist, so only the sub-grids with eviction are complete.
 - **Discussion and abstract**, after the speed results.
 
@@ -173,11 +198,12 @@ In no configuration is the item share below one half for three languages with no
 - **One calibration seed in the main analysis.** At 1.5B W4, accuracy varies by up to 4.9 points per language across seeds. Item intervals do not include this variation.
 - **A fixed eviction budget** is partly a token-premium treatment by construction.
 - **Analysis choices made after seeing data.** The H1 loss metric and the replication rule followed the replication results. Appendix B lists the amendments.
+- **Generated answers.** MGSM scores depend on answer extraction and on the 256-token limit. We require two extractors to agree, but both can miss an answer in the same way.
 - **Letter scoring.** Under heavy quantization, answers collapse toward one letter, so Belebele then measures letter preference as well as reading.
 
 ## Appendix A. H1 in all configurations
 
-**Table 4.** Spearman ρ [95% interval] over ten languages. H1 predicts a positive correlation with token premium and a negative one with FP16 accuracy. "Opposite" means that an interval excludes zero on the other side.
+**Table 5.** Spearman ρ [95% interval] over ten languages. H1 predicts a positive correlation with token premium and a negative one with FP16 accuracy. "Opposite" means that an interval excludes zero on the other side.
 
 | Model | Configuration | Premium ρ | Accuracy ρ | Relative loss | Premium ρ (raw) | Accuracy ρ (raw) | Raw points |
 | --- | --- | --- | --- | --- | --- | --- | --- |
