@@ -26,6 +26,12 @@ cheaper, what was rejected and why, and what is queued. Numbers come from logged
 
 ## Passes
 
+### 2026-12-24: after the speed grid, before the ParityQuant v2 pilot
+- Measured: session 1 took 11.0 h of Kaggle wall time for 110 runs; session 2 cost 3.75 USD on Modal for 44 runs. Remaining: v2 pilot, planning bound 10.5 GPU-hours, about 5.3 h wall on T4×2; the minimax solve time is unmeasured.
+- Candidates. *Idle hardware:* the pilot needs no timing, so both T4s work. *Repeated work:* reuse the logged multilingual W3 models as the baseline, rejected: other torch version and no act-order. *Cheaper measurement:* score only held-out FLORES items, rejected for now: Belebele is wanted beside NLL, and dropping the first 500 items changes batches against the FP16 reference. *Cheaper method:* fewer reweighting rounds, only after the first timings. *Statistical efficiency:* arms are paired by calibration seed.
+- Acted: job order puts the baseline and the method first, one per GPU, so the first hour gives both timings.
+- Next in queue: read forward and solve time of the first two pilot models before confirmatory runs are sized.
+
 ### 2026-12-23: before the worker test (notebook 11) and the speed grid
 - Remaining: 264 speed runs, 7,920 timed generations at batch 1. The logged projection of about 25 T4-hours was for 308 runs and predates the single timing loop, so it needs new rates. Kaggle counts session wall hours, so one worker costs about twice the quota of two.
 - Candidates. Repeated work: save the quantized weights of W4 and W3 so a later session does not repeat GPTQ (567–589 s per 1.5B model, RUN_LOG 25); worth it only if the grid spans sessions. Idle hardware: two workers, which notebook 11 tests; if only the quantizing phase fails, quantizing everything first and then timing is a possible later design, but the fixed rule still gives one worker now. Cheaper measurement: fewer than 30 items per language, rejected (preregistered). Cheaper method: price the cache accounting and move it out of the timed section if it matters. Statistical: draft off and on are paired by item already.

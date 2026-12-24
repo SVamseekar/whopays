@@ -1,9 +1,9 @@
 # Autonomous implementation status
 
-Updated 2026-12-23: the audit grid (858 runs) and replication grid (308) are complete; H1–H3 are
-analysed and reviewed; K3 is negative for the first ParityQuant allocator. The v2 controllability
-gate (notebook 08) was launched on Kaggle on 2026-12-23. It passed (RUN_LOG 24).
-The speed grid runs with one worker in three Kaggle sessions (RUN_LOG 28).
+Updated 2026-12-24: the audit grid (858 runs), replication grid (308) and speed grid (264) are
+complete. H1–H3 and the speed results are analysed and reviewed, and the audit draft has all its
+sections. K3 is negative for the first ParityQuant allocator. The v2 controllability gate passed
+(RUN_LOG 24), and the v2 pilot (notebook 12) is ready but not launched.
 The entries below are history.
 
 Earlier, 2026-11-13: K1 (2026-11-06) and FR-3 (2026-11-12, Modal) pass. K2 passes at the

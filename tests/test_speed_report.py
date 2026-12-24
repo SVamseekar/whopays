@@ -21,7 +21,8 @@ def _rows(speedup, *, weight="fp16", kv="full", spec=False, n=30, tokens=100):
                 wall_time_s=base / speedup[lang], output_tokens=tokens,
                 output_text="x" if not spec or i else "y", target_forwards=50 if spec else tokens,
                 accepted_tokens=60 if spec else 0, proposed_tokens=80 if spec else 0,
-                block_rounds=20 if spec else 0, hit_max_tokens=i < 15,
+                block_rounds=20 if spec else 0,
+                draft_forwards=100 if spec else 0, hit_max_tokens=i < 15,
                 correct=i < 10 + LANGS.index(lang), input_tokens=100 * PREMIUM[lang]))
     return pd.DataFrame(out)
 
@@ -41,6 +42,19 @@ def test_speculative_table_recovers_planted_speedup_and_rates():
     assert en.same_output == pytest.approx(29 / 30)
     # 20 saved calls per item at the plain cost per call (1/100 of the plain time).
     assert en.one_call_projection == pytest.approx(1 / (1 / 0.5 - 0.2))
+    # Draft calls: 2 - 50/100 = 1.5 plain times over 100 calls, so 20 fewer save another 0.3.
+    assert en.lean_loop_projection == pytest.approx(1 / (1 / 0.5 - 0.2 - 0.3))
+
+
+def test_items_timed_on_a_slow_machine_are_counted_and_left_out():
+    on = _rows(dict.fromkeys(LANGS, 0.5), spec=True)
+    off = _rows(FLAT)
+    off["wall_time_s"], on["wall_time_s"] = 5.0, 10.0
+    on.loc[(on.lang == "en") & on.item_id.isin(["i00", "i01", "i02"]), "wall_time_s"] = 15.0
+    table = speed.speculative_table(pd.concat([off, on]), n_resamples=20).set_index("lang")
+    assert table.slow_items.to_dict() == {**dict.fromkeys(LANGS, 0), "en": 3}
+    assert table.loc["en", "speedup"] < 0.5
+    assert table.speedup_clean.to_numpy() == pytest.approx(0.5)
 
 
 def test_per_token_speedup_corrects_for_a_shorter_output():

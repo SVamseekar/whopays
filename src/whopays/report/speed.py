@@ -15,6 +15,7 @@ from scipy.stats import rankdata
 from whopays.languages import CODES
 
 GROUP = ["model", "weight"]
+SLOW = 0.10
 
 
 def _panel(rows: pd.DataFrame, column: str) -> pd.DataFrame:
@@ -42,6 +43,13 @@ def _ratio(num: pd.DataFrame, den: pd.DataFrame, n_resamples: int, seed: int):
     return a.sum(axis=0) / b.sum(axis=0), low, high
 
 
+def _slow(arm: pd.DataFrame) -> pd.Series:
+    """True for items whose time per target call is far above the median of the same run."""
+    call = (arm.wall_time_s / arm.target_forwards).groupby(arm.lang)
+    ratio = call.transform(lambda x: x / x.median())
+    return (ratio > 1 + SLOW).set_axis(pd.MultiIndex.from_frame(arm[["item_id", "lang"]]))
+
+
 def speculative_table(rows: pd.DataFrame, *, n_resamples: int = 2000,
                       seed: int = 0) -> pd.DataFrame:
     """Draft on against draft off, one row per model, weight, cache policy and language.
@@ -52,6 +60,12 @@ def speculative_table(rows: pd.DataFrame, *, n_resamples: int = 2000,
     different length. `one_call_projection` is a projection, not a measurement: our loop spends
     a separate target call on each round's correction token, and it removes one plain-decoding
     call per round, which is what a loop that merges that token into the next block saves.
+    `lean_loop_projection` also removes one draft call per round, since the draft too takes that
+    token on its own; a draft call is priced at the time not explained by target calls.
+
+    `slow_items` counts problems whose time per target call, in either arm, is more than
+    `SLOW` above that run's median: a slow machine, not slow decoding. `speedup_clean` leaves
+    them out. Both were added after the 3B W4 German run was seen to be slow.
     """
     records = []
     for (model, weight, kv), cell in rows.groupby([*GROUP, "kv"], sort=False):
@@ -64,12 +78,17 @@ def speculative_table(rows: pd.DataFrame, *, n_resamples: int = 2000,
         same = _panel(off, "output_text") == _panel(on, "output_text")
         a = off.groupby("lang")[["wall_time_s", "output_tokens", "target_forwards"]].sum()
         b = on.groupby("lang")[["wall_time_s", "output_tokens", "target_forwards",
-                                "accepted_tokens", "proposed_tokens", "block_rounds"]].sum()
+                                "accepted_tokens", "proposed_tokens", "block_rounds",
+                                "draft_forwards"]].sum()
+        slow = pd.concat([_slow(off), _slow(on)]).groupby(level=[0, 1]).any().unstack("lang")
+        clean_off, clean_on = wall_off.mask(slow).sum(), wall_on.mask(slow).sum()
         cap_off = off.groupby("lang").hit_max_tokens.mean()
         cap_on = on.groupby("lang").hit_max_tokens.mean()
         for i, lang in enumerate(wall_off.columns):
             p, s = a.loc[lang], b.loc[lang]
-            merged = s.wall_time_s - s.block_rounds * p.wall_time_s / p.target_forwards
+            call = p.wall_time_s / p.target_forwards
+            merged = s.wall_time_s - s.block_rounds * call
+            draft_call = (s.wall_time_s - s.target_forwards * call) / s.draft_forwards
             records.append({
                 "model": model, "weight": weight, "kv": kv, "lang": lang, "items": len(wall_off),
                 "plain_s": p.wall_time_s, "spec_s": s.wall_time_s, "speedup": speedup[i],
@@ -80,7 +99,10 @@ def speculative_table(rows: pd.DataFrame, *, n_resamples: int = 2000,
                 "tokens_per_target_call": s.output_tokens / s.target_forwards,
                 "same_output": float(same[lang].mean()),
                 "cap_plain": float(cap_off[lang]), "cap_spec": float(cap_on[lang]),
-                "one_call_projection": p.wall_time_s / merged})
+                "one_call_projection": p.wall_time_s / merged,
+                "lean_loop_projection": p.wall_time_s / (merged - s.block_rounds * draft_call),
+                "slow_items": int(slow[lang].sum()),
+                "speedup_clean": clean_off[lang] / clean_on[lang]})
     return pd.DataFrame(records)
 
 

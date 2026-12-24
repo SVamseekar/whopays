@@ -6,7 +6,7 @@
 
 *Draft. The speed sentence waits for the complete grid. Quantization is simulated, so no memory or speed gain from low-bit weights is claimed.*
 
-Language models are often served with several optimizations at once: weights in fewer bits, a compressed key-value cache, and speculative decoding. Studies across languages mostly test one technique at a time. We audit combinations in Qwen2.5-Instruct (1.5B and 3B) across 11 languages: weights and cache for quality, and all three for speed. Hypotheses were preregistered, with dated amendments. On reading comprehension, 8-bit weights change accuracy by less than one point in every language, while 3-bit weights cost up to 52 points. Tests in English can miss the harm. At 3B with 4-bit weights and a cache cut to 256 tokens, English loses 2.3 points and Bengali 9.2, and Shapley values assign 7.1 points of that worst loss to the cache. Which languages lose most depends on the metric: losses follow token count or low baseline accuracy in 9 of 22 configurations when measured as a share of above-chance accuracy, but in 2 when measured in points, and 7 point the other way. We find no significant case where weight and cache compression make each other worse. **[Speed: one or two sentences after the 264 timed runs.]** We recommend reporting each language, in points and as a share, beside its accuracy before optimization.
+Language models are often served with several optimizations at once: weights in fewer bits, a compressed key-value cache, and speculative decoding. Studies across languages mostly test one technique at a time. We audit combinations in Qwen2.5-Instruct (1.5B and 3B) across 11 languages: weights and cache for quality, and all three for speed. Hypotheses were preregistered, with dated amendments. On reading comprehension, 8-bit weights change accuracy by less than one point in every language, while 3-bit weights cost up to 52 points. Tests in English can miss the harm. At 3B with 4-bit weights and a cache cut to 256 tokens, English loses 2.3 points and Bengali 9.2, and Shapley values assign 7.1 points of that worst loss to the cache. Which languages lose most depends on the metric: losses follow token count or low baseline accuracy in 9 of 22 configurations when measured as a share of above-chance accuracy, but in 2 when measured in points, and 7 point the other way. We find no significant case where weight and cache compression make each other worse. In our timed setup (one T4, batch size 1, a 0.5B draft), speculative decoding is slower than plain decoding in every language, at 0.52 to 0.73 times its speed, although most draft tokens are accepted. We recommend reporting each language, in points and as a share, beside its accuracy before optimization.
 
 ## 1. Introduction
 
@@ -28,6 +28,10 @@ The quality results are:
 - **Which languages lose most depends on the metric.** Measured as a share of above-chance accuracy, losses follow token premium or low baseline accuracy in 9 of 22 configurations. Measured in raw points, they do so in 2 and run the opposite way in 7.
 - **We find no significant case where weight compression and cache eviction make each other worse.** The two significant interactions with eviction are both sub-additive, and one of them is a floor effect.
 - **The layer that harms the worst-served language changes with the setup.** At 3B with 4-bit weights and eviction, the cache accounts for 7.1 of the 9.2 points lost by the worst-affected language. With 3-bit weights, the weights account for most of it.
+
+The speed result, which is exploratory, is:
+
+- **Speculative decoding saves no time in any language in our setup.** On a T4 at batch size 1, decoding with a 0.5B draft runs at 0.52 to 0.73 times the plain speed. At 1.5B, languages with a high token premium lose the least time, the opposite of what we had predicted.
 
 ## 2. Related work
 
@@ -202,7 +206,7 @@ The 256-token limit is part of the result. Under W3 and W4, outputs reach the li
 
 We split each loss between weight quantization and cache compression with Shapley values. For two layers, the share of one layer is the average of its effect alone and its effect when the other layer is already in place. The two shares add up to the total loss. The analysis is descriptive: it carries no hypothesis test and no correction, and we show all combinations.
 
-The preregistered version also includes speculative decoding as a third layer. That needs quality data for every combination, which exists only for 30 MGSM problems. If speculative decoding leaves the output unchanged, its share is zero and the other two shares stay as reported here. In FP16 this holds for most outputs but not all (Section 3.4).
+The preregistered version also includes speculative decoding as a third layer. That needs quality data for every combination, which exists only for 30 MGSM problems. If speculative decoding leaves the output unchanged, its share is zero and the other two shares stay as reported here. In FP16 this holds for most outputs but not all (Section 3.4). We therefore computed the three-layer version on those problems (1.5B with eviction), under a rule fixed beforehand: leaving speculative decoding out may move the other two shares by at most one problem (3.3 points) in any language and one point in the mean. The rule is met at W8, W4 and W3 under both answer extractors. The largest shift is 2.8 points in one language and 0.7 in the mean. Turning on the draft changed correctness in 30 of 2,640 cases with the last-number score (17 lost, 13 gained) and 29 with the answer word (13 lost, 16 gained). This supports the two-layer analysis at 1.5B on MGSM. It does not test Belebele or 3B.
 
 **Table 5.** Loss of the worst-affected language on Belebele, in accuracy points, split by layer [95% interval]. The last two columns give the total loss in English and the mean over the 11 languages, for comparison.
 
@@ -249,11 +253,71 @@ Two cautions apply. A maximum over languages is pushed upward by noise, so small
 
 ## 5. Speed results
 
-*Pending. The section will report, for all 11 languages: speedup with intervals, draft acceptance, output agreement and the share of outputs that reach the 256-token limit. It must state the setting (T4, batch size 1, 0.5B draft, our own decoding loop), and that this loop makes one avoidable target call per round, with the projected effect of removing it. Figure 4 shows the speedup per language. Its caption must say that times are comparable only within a panel, that intervals resample problems and leave out machine drift (up to 6.2% between repeats), and that many outputs stop at the token limit.*
+*All speed results are exploratory: the tables' rules were fixed after the first of three sessions had been read.* The setting is one Tesla T4, batch size 1, a 0.5B draft in FP16, blocks of four proposed tokens, and our own decoding loop on the first 30 MGSM problems. Ratios are comparable only within one model and weight level. The 1.5B runs used Kaggle and the 3B runs Modal.
+
+### 5.1 Speculative decoding is slower in every language
+
+In all 110 combinations of language and configuration, decoding with the draft takes longer than plain decoding. The speedup lies between 0.52 and 0.73, and no 95% interval reaches 0.75 (Table 7, Figure 4). Results with eviction are close to those with the full cache (`docs/figures/speed_speculative.csv` lists all of them).
+
+**Table 7.** Speedup from speculative decoding with the full cache: plain time divided by speculative time [95% interval over problems]. Below 1 is slower.
+
+| Language | 1.5B FP16 | 1.5B W8 | 1.5B W4 | 1.5B W3 | 3B FP16 | 3B W4 |
+| --- | --- | --- | --- | --- | --- | --- |
+| en | 0.60 [0.58, 0.62] | 0.59 [0.57, 0.62] | 0.59 [0.57, 0.61] | 0.56 [0.53, 0.59] | 0.73 [0.71, 0.75] | 0.73 [0.71, 0.75] |
+| de | 0.57 [0.55, 0.59] | 0.57 [0.54, 0.59] | 0.59 [0.57, 0.61] | 0.59 [0.57, 0.61] | 0.61 [0.60, 0.63] | 0.52 [0.49, 0.56]† |
+| fr | 0.57 [0.55, 0.59] | 0.57 [0.55, 0.58] | 0.56 [0.55, 0.58] | 0.52 [0.50, 0.55] | 0.63 [0.60, 0.65] | 0.66 [0.63, 0.69] |
+| es | 0.57 [0.55, 0.59] | 0.56 [0.54, 0.58] | 0.57 [0.55, 0.58] | 0.56 [0.52, 0.61] | 0.61 [0.58, 0.63] | 0.59 [0.57, 0.61] |
+| ru | 0.58 [0.56, 0.60] | 0.58 [0.57, 0.60] | 0.57 [0.54, 0.60] | 0.54 [0.51, 0.57] | 0.66 [0.64, 0.69] | 0.62 [0.57, 0.66] |
+| zh | 0.59 [0.57, 0.61] | 0.59 [0.57, 0.60] | 0.56 [0.54, 0.58] | 0.52 [0.50, 0.54] | 0.67 [0.65, 0.70] | 0.64 [0.61, 0.67] |
+| ja | 0.56 [0.54, 0.58] | 0.56 [0.54, 0.58] | 0.58 [0.57, 0.60] | 0.59 [0.56, 0.62] | 0.60 [0.58, 0.62] | 0.57 [0.54, 0.59] |
+| th | 0.61 [0.59, 0.63] | 0.61 [0.59, 0.63] | 0.58 [0.56, 0.60] | 0.65 [0.62, 0.67] | 0.69 [0.67, 0.71] | 0.67 [0.65, 0.69] |
+| bn | 0.62 [0.60, 0.64] | 0.62 [0.60, 0.64] | 0.61 [0.58, 0.63] | 0.60 [0.59, 0.62] | 0.64 [0.62, 0.66] | 0.65 [0.62, 0.68] |
+| sw | 0.63 [0.61, 0.65] | 0.63 [0.62, 0.65] | 0.65 [0.63, 0.67] | 0.64 [0.60, 0.66] | 0.67 [0.63, 0.70] | 0.66 [0.63, 0.70] |
+| te | 0.62 [0.59, 0.65] | 0.60 [0.57, 0.63] | 0.64 [0.62, 0.66] | 0.66 [0.63, 0.68] | 0.70 [0.68, 0.73] | 0.66 [0.63, 0.69] |
+
+† A slow period of the machine covers 12 of these 30 problems; without them the value is 0.59 (Section 5.4).
+
+![Figure 4: speedup from speculative decoding in 11 languages, below 1 in every configuration](../figures/paper/fig4_speed.png)
+
+**Figure 4.** Speedup from speculative decoding in all timed configurations. The dashed line marks no change. Compare values only within a panel. Lines are 95% intervals over problems and leave out machine drift. The low German value at 3B, 4-bit is affected by a slow machine (Section 5.4). Many outputs stop at the 256-token limit (Table 8).
+
+The draft is not rejected often. Between 58% and 80% of its tokens are accepted, and the number of target calls falls by almost half. The time is lost elsewhere. In this setup one draft call takes about 0.88 of a 1.5B target call and 0.70 to 0.73 of a 3B one, although the draft has three to six times fewer parameters, and each round needs five of them.
+
+**Table 8.** Full cache: accepted draft tokens (%) / outputs identical to plain decoding (of 30) / speculative outputs that reach the 256-token limit (%).
+
+| Language | 1.5B FP16 | 1.5B W8 | 1.5B W4 | 1.5B W3 | 3B FP16 | 3B W4 |
+| --- | --- | --- | --- | --- | --- | --- |
+| en | 72 / 28 / 20 | 71 / 28 / 23 | 71 / 27 / 37 | 66 / 23 / 87 | 76 / 24 / 60 | 75 / 28 / 90 |
+| de | 67 / 29 / 87 | 66 / 28 / 80 | 70 / 23 / 83 | 71 / 24 / 97 | 60 / 27 / 53 | 58 / 27 / 50 |
+| fr | 67 / 26 / 100 | 66 / 25 / 100 | 66 / 23 / 100 | 58 / 20 / 97 | 62 / 27 / 40 | 64 / 23 / 80 |
+| es | 66 / 26 / 47 | 65 / 26 / 43 | 67 / 24 / 73 | 62 / 23 / 97 | 62 / 26 / 63 | 62 / 27 / 67 |
+| ru | 69 / 23 / 77 | 70 / 28 / 83 | 66 / 22 / 57 | 64 / 26 / 97 | 67 / 24 / 47 | 64 / 25 / 53 |
+| zh | 70 / 28 / 40 | 69 / 28 / 43 | 65 / 24 / 80 | 60 / 24 / 87 | 69 / 27 / 27 | 65 / 29 / 30 |
+| ja | 66 / 23 / 90 | 65 / 29 / 83 | 69 / 28 / 100 | 70 / 24 / 100 | 58 / 28 / 43 | 58 / 25 / 80 |
+| th | 74 / 26 / 100 | 73 / 28 / 97 | 69 / 28 / 100 | 79 / 27 / 100 | 69 / 26 / 87 | 69 / 25 / 97 |
+| bn | 74 / 28 / 97 | 75 / 28 / 97 | 74 / 24 / 93 | 72 / 25 / 100 | 63 / 25 / 100 | 65 / 25 / 97 |
+| sw | 77 / 26 / 97 | 77 / 26 / 97 | 79 / 25 / 100 | 78 / 28 / 100 | 67 / 23 / 100 | 68 / 23 / 100 |
+| te | 74 / 28 / 60 | 73 / 28 / 57 | 79 / 27 / 93 | 80 / 26 / 97 | 73 / 25 / 87 | 67 / 26 / 80 |
+
+### 5.2 How much of this is our loop?
+
+Our loop feeds the correction token of each round to the target and to the draft in calls of their own. A leaner loop would start the next block with that token and save both calls. From the logged times we project what this would give. Saving the target call alone leaves every combination slower than plain decoding (at most 0.89). Saving both calls still leaves every 1.5B combination slower (at most 0.93). At 3B it would put English at 1.05 in FP16 and W4, and Telugu at 1.01 in FP16; the other languages stay below 1. These are projections and not measurements. They show that the slowdown at 1.5B does not depend on this detail, and that the result at 3B may.
+
+### 5.3 Which languages lose least time?
+
+Languages in which more draft tokens are accepted lose less time (Spearman ρ between 0.89 and 0.99 within each configuration). This is mostly mechanical. The order of the languages is less expected. H1 predicts that languages with a higher token premium gain less speed than English. At 1.5B the opposite holds in all eight configurations: the correlation is between −0.69 and −0.87, and every interval excludes zero. Swahili or Telugu has the highest ratio in seven of the eight configurations and Thai in the other. Low FP16 accuracy also goes with smaller slowdowns there. At 3B the token-premium correlation is −0.52 in FP16 and −0.44 in W4, with intervals that exclude zero (the second barely, and in the cell with the slow machine), and the accuracy correlation is not distinguishable from zero. English has the highest ratio at 3B. The configurations share problems and a draft model, so they are not independent confirmations.
+
+[Sandler et al.](https://arxiv.org/abs/2510.02128) report per-language acceptance for our 3B pair on this task and find that acceptance rises with accuracy. Our 1.5B pair leans the other way. We did not test why. One possible reason is that the 0.5B and 1.5B models make similar, predictable errors in languages they handle poorly.
+
+Compressed caches do not speed up plain decoding at 1.5B. Our simulated 4-bit cache costs 7% to 10% more time per token in every language and weight level. Eviction changes the time per token by at most 3%. It can still change the time per answer through the length of the output: in Telugu, answers take 1.45 times as long under FP16 and 1.51 times under W8, because they become longer.
+
+### 5.4 Reliability of the timings
+
+- **Output changes.** Speculative and plain outputs are identical in 269 to 302 of 330 problems per configuration. Differences are attributed to rounding in Section 3.4.
+- **Capped outputs.** Between 64% and 97% of outputs per configuration reach the token limit. Seconds per problem are therefore capped times and not times to an answer.
+- **Machine drift.** On Kaggle, repeated cells moved by up to 6.2%. At 3B W4 on Modal, time per target call moved by about 10% during the session. In the German run with the draft, 12 of 30 problems were more than 10% slower per call than the median of that run, around a lost connection to the machine. Without them the ratio is 0.59 instead of 0.52. The same check applied to every run changes the other ratios by about 0.01 at most.
 
 ## 6. Discussion
-
-*Draft from the quality results. Section 6.5 waits for the speed results.*
 
 ### 6.1 An English test or an average can mislead in both directions
 
@@ -291,11 +355,14 @@ Our results also differ in direction from [a study of machine translation](https
 
 ### 6.5 Speed
 
-*Pending. To cover, once all 264 runs are in: whether speculative decoding helps any language in this setting; whether the languages that lose quality also gain least speed, so that costs fall on the same languages; and what the result says about other hardware, draft models and decoding loops.*
+In our setting speculative decoding helps no language. The result is about one GPU, one request at a time, one small draft and one decoding loop, and it should not be read as a statement about speculative decoding in general. It does show that the acceptance rate is not enough to judge a draft model: 58% to 80% of the proposals were accepted, and decoding was still slower, because a call to the draft cost almost as much time as a call to the target.
+
+The costs of the layers do not fall on the same languages. Eviction at 3B hurts Bengali, Telugu and Thai most in accuracy (Section 4.7), while Thai and Telugu are among the languages that lose least time to speculative decoding there. An audit that measures one layer, or only quality or only speed, would name different languages as the ones that pay. The speed grid has no 3B runs with eviction, so we have not measured both costs in one configuration at that size.
 
 ## 7. Limitations
 
 - **One model family, two small sizes.** Results may differ for other families and larger models. At 1.5B, three languages score below 40% at FP16, which limits what their losses can show.
+- **One speed setup.** All timings use a T4, batch size 1, a 0.5B draft and our own loop, which makes two avoidable calls per round (Section 5.2). 30 problems per language were timed, mostly at the token limit.
 - **Simulated quantization.** We measure quality, not the memory or speed of low-bit kernels.
 - **Eleven languages.** Correlations across ten languages have wide intervals, and token premium and baseline accuracy are themselves related.
 - **One calibration seed in the main analysis.** At 1.5B W4, accuracy varies by up to 4.9 points per language across seeds. Item intervals do not include this variation.
@@ -306,12 +373,12 @@ Our results also differ in direction from [a study of machine translation](https
 
 ## 8. Still to add
 
-- **Three-layer attribution.** The version with speculative decoding, on the 30 timed MGSM problems with eviction, once the 1.5B speed grid is complete. It checks the approximation in Section 4.7, under a rule fixed before computing: leaving speculative decoding out may move the other two values by at most one problem in each language and one point in the mean, under both answer extractors.
-- **Section 5, Section 6.5 and the speed sentence of the abstract**, after the speed results.
+- **Repeat the prior-art search** in the week of submission.
+- **Optional:** a timed run of the leaner decoding loop at 3B, if the paper is to say more about speculative decoding at that size.
 
 ## Appendix A. H1 in all configurations
 
-**Table 7.** Spearman ρ [95% interval] over ten languages. H1 predicts a positive correlation with token premium and a negative one with FP16 accuracy. "Opposite" means that an interval excludes zero on the other side.
+**Table 9.** Spearman ρ [95% interval] over ten languages. H1 predicts a positive correlation with token premium and a negative one with FP16 accuracy. "Opposite" means that an interval excludes zero on the other side.
 
 | Model | Configuration | Premium ρ | Accuracy ρ | Relative loss | Premium ρ (raw) | Accuracy ρ (raw) | Raw points |
 | --- | --- | --- | --- | --- | --- | --- | --- |

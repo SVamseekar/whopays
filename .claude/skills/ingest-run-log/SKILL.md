@@ -78,3 +78,4 @@ Keep it short:
 - Before any verdict, check floor and ceiling: an H2 interaction at a cell near chance (3B W3 Bengali at 26.8%) is a floor effect, not a synergy.
 - MGSM: report the cap-hit rate per cell and score with both extractors (DECISIONS 2026-11-15) before reading any MGSM delta.
 - A blinded external check (agy, Gemini 3.8 Flash) caught two overstatements in our notes; it is useful for data forensics, unreliable for novelty and bug claims (verify its numbers).
+- Speed results (2026-12-24): before claiming that a technique is slower, count every call the loop makes per round and compare it with a lean implementation. We first projected only one avoidable target call; the review found an avoidable draft call too, which moved 3B English from below 1 to 1.05 in projection and narrowed the claim. An item bootstrap does not show a slow machine: check time per call per item as well.
