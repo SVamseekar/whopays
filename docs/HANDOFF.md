@@ -20,9 +20,10 @@ Two papers at main-conference quality, with released data, code and dashboard:
 
 ## In flight
 
-- **Speed grid session 1** (notebook 05, 1.5B W4 and W3, 110 runs) launched on Kaggle 2026-12-24 at `ab183e4f0412`, kernel version 17; about 9.3 h projected. Session 0 is complete (RUN_LOG 29).
-- When it ends: `python scripts/kaggle_run.py fetch 05_speed_grid`, ingest. If the quota stops it, push the same notebook again: finished runs are skipped. Then set `SESSION = 2` in `notebooks/src/05_speed_grid.py`, rebuild, commit, and push with `--ref` set to the full SHA of `ab183e4`, so all sessions run the same code. Projected about 7.6 h (3B is unmeasured). Check the Kaggle quota first.
-- After session 2: the H-speed tables on all 264 runs. Session 0 shows a slowdown from speculative decoding in every language; do not call it a finding before the grid is complete and `adversarial-review` has run.
+- **Speed grid session 1** (1.5B W4 and W3, 110 runs): Kaggle kernel version 17 at `ab183e4f0412`, 39 of 110 on HF at 04:15 UTC on 2026-12-24, projected end about 11:00 UTC. Do not push to Kaggle while it runs. When it ends: `python scripts/kaggle_run.py fetch 05_speed_grid`, ingest. If it was stopped, push the same notebook again at the same ref; finished runs are skipped.
+- **Speed grid session 2** (3B FP16 and W4, 44 runs): Modal, two T4s, same commit, torch 2.16.0. Log: `runs/modal/speed_session2.log`. Started about 04:15 UTC; projected end about 08:30 UTC. Results stay on the Modal Volume until the driver uploads them to HF. If the driver dies, run `python scripts/modal_run.py --ref ab183e4f0412dcec57cfc0d710314c04f8f8c7ed speed 2` again: finished runs are skipped and then uploaded. A third `MACHINE` line in the log means a restart: time the affected language pair again (DECISIONS 2026-12-24). A heartbeat failed at 04:56:00 UTC: check the rows around it for outliers.
+- **After both:** H-speed tables on all 264 runs with `whopays.report.speed`, then `adversarial-review`. Known limit: our loop spends one avoidable target call per round (DECISIONS 2026-12-24).
+- Local commits are not on GitHub yet; push them to `main` after session 1 ends.
 - `scripts/colab_run.py` is ready but untested: the owner has to sign in once with `~/.local/bin/colab usage`.
 
 ## Queue
@@ -31,7 +32,7 @@ Two papers at main-conference quality, with released data, code and dashboard:
 | --- | --- | --- | --- |
 | 1 | ~~Ingest notebook 08~~ Done 2026-12-23: gate passed for both languages | — | — |
 | 2 | ~~Exactness FAIL~~ Closed 2026-12-23 (RUN_LOG 26, 27; ninth amendment): full cache and eviction are rounding and may use block verification; the 4-bit cache is unresolved, so its 44 speculative runs are left out | — | — |
-| 3 | **Running.** Speed grid (notebook 05, 264 runs, all `timing: true`). Worker test done: one worker, cache accounting stays in the timer (RUN_LOG 28). Three sessions, see above. Compare wall times only within a weight level | 264 of 264 `DONE` on HF; H-speed tables | Resume in further sessions |
+| 3 | **Running.** Speed grid (notebook 05, 264 runs, all `timing: true`). Worker test done: one worker, cache accounting stays in the timer (RUN_LOG 28). Session 0 done; 1 on Kaggle and 2 on Modal running, see above. Compare wall times only within a weight level | 264 of 264 `DONE` on HF; H-speed tables | Resume in further sessions |
 | 4 | Decide on `batched_scoring` for v2 evaluations. T4 comparison logged (RUN_LOG 25): 0 to 6 of 900 predictions change, and only English gets faster | Decision made before the v2 preregistration, same for every arm including FP16 | Keep batch 1 |
 | 5 | ParityQuant v2 pilot at 1.5B W3: act-order equal mix (strong baseline) against layer minimax, all arms on one torch version | Effect against seed and rounding-path noise | One fallback design, then the mechanism paper |
 | 6 | v2 preregistration amendment, then confirmatory runs at 1.5B and 3B | Amendment committed before any run | Report the result as it is |
