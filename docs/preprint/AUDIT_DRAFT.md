@@ -1,6 +1,6 @@
 # Who pays for faster inference? A per-language audit of LLM serving optimizations
 
-**Status, 2026-12-24: working draft.** Introduction, related work, method, quality results (Belebele and MGSM) and limitations are written. Pending: the abstract, the speed results (two of three grid sessions are running), the Shapley attribution, and the final prior-art search. Quality numbers come from `docs/figures/audit_full_*.csv` and the logged rows of the 858 audit runs.
+**Status, 2026-12-24: working draft.** Introduction, related work, method, quality results (Belebele and MGSM) and limitations are written. Pending: the abstract, the speed results (two of three grid sessions are running), the three-layer attribution check, and the final prior-art search. Quality numbers come from `docs/figures/audit_full_*.csv` and the logged rows of the 858 audit runs.
 
 ## 1. Introduction
 
@@ -21,6 +21,7 @@ The quality results are:
 - **Weight precision has the largest effect.** With the full cache, 8-bit weights change Belebele accuracy by less than one point in every language. 3-bit GPTQ costs up to 51.6 points at 1.5B and 35.7 at 3B.
 - **Which languages lose most depends on the metric.** Measured as a share of above-chance accuracy, losses follow token premium or low baseline accuracy in 9 of 22 configurations. Measured in raw points, they do so in 2 and run the opposite way in 7.
 - **We find no significant case where weight compression and cache eviction make each other worse.** The two significant interactions with eviction are both sub-additive, and one of them is a floor effect.
+- **The layer that harms the worst-served language changes with the setup.** At 3B with 4-bit weights and eviction, the cache accounts for 7.1 of the 9.2 points lost by the worst-affected language. With 3-bit weights, the weights account for most of it.
 
 ## 2. Related work
 
@@ -91,7 +92,7 @@ Speed is measured as plain time divided by treated time on the same problems, wi
 
 ## 4. Quality results
 
-This section uses multilingual calibration, seed 0. Sections 4.1 to 4.5 report Belebele, the primary outcome, and Section 4.6 reports MGSM.
+This section uses multilingual calibration, seed 0. All parts report Belebele, the primary outcome, except Section 4.6, which reports MGSM.
 
 ### 4.1 Weight precision has the largest effect
 
@@ -181,13 +182,58 @@ The pattern agrees with Belebele: weight precision has the largest effect, and l
 
 The 256-token limit is part of the result. Under W3 and W4, outputs reach the limit more often in most languages, though not in all. At 3B W4, 84% of the answers that were lost had reached the limit. Truncation is not the whole explanation: among problems where neither output reached the limit, accuracy at 3B still falls from 73.6% to 67.3% under W4 and to 35.2% under W3 (from 72.5%; the sets of problems differ). These problems are a selected and easier group, so the figures describe them only. The changes in Table 4 are losses of accuracy within a fixed output budget, not a pure measure of reasoning.
 
+### 4.7 Which layer causes the loss?
+
+We split each loss between weight quantization and cache compression with Shapley values. For two layers, the share of one layer is the average of its effect alone and its effect when the other layer is already in place. The two shares add up to the total loss. The analysis is descriptive: it carries no hypothesis test and no correction, and we show all combinations.
+
+The preregistered version also includes speculative decoding as a third layer. That needs quality data for every combination, which exists only for 30 MGSM problems. If speculative decoding leaves the output unchanged, its share is zero and the other two shares stay as reported here. In FP16 this holds for most outputs but not all (Section 3.4).
+
+**Table 5.** Loss of the worst-affected language on Belebele, in accuracy points, split by layer [95% interval].
+
+| Model | Weights | Cache | From weights | From cache | Total |
+| --- | --- | --- | --- | --- | --- |
+| 1.5B | W8 | 4-bit | 0.0 [−0.3, 0.8] | 0.6 [0.2, 1.3] | 0.6 |
+| 1.5B | W8 | evict | 0.3 [0.1, 1.0] | 2.2 [0.6, 5.1] | 2.6 |
+| 1.5B | W4 | 4-bit | 9.6 [8.1, 12.4] | 0.8 [0.3, 1.6] | 10.3 |
+| 1.5B | W4 | evict | 8.4 [6.8, 11.4] | 1.0 [0.3, 2.6] | 9.4 |
+| 1.5B | W3 | 4-bit | 51.3 [47.4, 54.9] | 0.4 [0.2, 0.9] | 51.7 |
+| 1.5B | W3 | evict | 50.6 [46.6, 54.3] | 1.0 [0.3, 2.6] | 51.6 |
+| 3B | W8 | 4-bit | 0.4 [−0.1, 0.8] | 0.2 [−0.1, 0.9] | 0.6 |
+| 3B | W8 | evict | 0.2 [−0.3, 0.7] | 8.5 [5.6, 11.6] | 8.7 |
+| 3B | W4 | 4-bit | 4.4 [3.2, 6.4] | 0.9 [0.2, 1.6] | 5.3 |
+| 3B | W4 | evict | 2.1 [0.9, 3.9] | 7.1 [4.3, 9.9] | 9.2 |
+| 3B | W3 | 4-bit | 35.2 [32.8, 38.6] | −0.1 [−0.7, 1.4] | 35.1 |
+| 3B | W3 | evict | 31.3 [28.4, 35.2] | 4.6 [3.1, 6.1] | 35.9 |
+
+With 3-bit weights, the weights account for most of the worst loss at both sizes. At 3B with 8-bit or 4-bit weights and eviction, the cache does: 8.5 of 8.7 points under W8 and 7.1 of 9.2 under W4. The measured cells in Table 3 show the same. Starting from W4 with eviction, keeping the full cache lowers the worst loss from 9.2 to 4.0 points, while returning to FP16 weights leaves it at 9.0.
+
+**Table 6.** The same split for each language under eviction: from weights / from cache. An asterisk marks an uncorrected 95% interval that excludes zero.
+
+| Language | 1.5B W8 | 1.5B W4 | 1.5B W3 | 3B W8 | 3B W4 | 3B W3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| en | 0.1 / 0.0 | 8.6\* / 0.0 | 51.6\* / 0.0 | 0.2 / 0.0 | 2.3\* / 0.0 | 33.1\* / 0.0 |
+| de | 0.1 / 0.0 | 6.1\* / −0.2 | 42.9\* / 0.2 | 0.0 / 0.0 | 2.7\* / 0.1 | 35.8\* / 0.1 |
+| fr | 0.0 / 0.0 | 9.4\* / 0.1 | 44.9\* / 0.2 | −0.2 / −0.1 | 2.4\* / 0.0 | 33.1\* / 0.1 |
+| es | −0.3 / −0.2 | 9.4\* / −0.2 | 43.4\* / −0.1 | 0.3 / 0.0 | 2.1\* / −0.1 | 28.8\* / 0.0 |
+| ru | −0.1 / 0.4\* | 5.2\* / 0.2 | 40.2\* / 0.0 | −0.3 / 0.1 | 2.2\* / 0.0 | 28.4\* / −0.2 |
+| zh | −0.3 / 0.0 | 3.1\* / 0.0 | 42.8\* / 0.0 | 0.0 / 0.0 | 2.8\* / 0.0 | 29.2\* / 0.0 |
+| ja | −0.7 / 0.0 | 4.1\* / 0.0 | 38.9\* / 0.0 | 0.1 / 0.1 | 3.1\* / 0.1 | 21.3\* / 0.1 |
+| th | 0.1 / 1.4\* | 6.3\* / 1.1 | 36.5\* / 0.7 | 0.5 / 3.2\* | 3.7\* / 3.0\* | 17.6\* / 2.0\* |
+| bn | 0.3 / 2.3 | 5.6\* / 1.2 | 14.8\* / 1.9\* | −0.4 / 9.1\* | 1.1 / 8.1\* | 26.8\* / 3.7\* |
+| sw | −0.1 / 0.5 | 3.6\* / 0.4 | 5.7\* / 0.0 | −0.6 / 0.6 | 0.6 / 0.3 | 7.2\* / 0.1 |
+| te | 0.3 / 0.8 | 1.1 / 0.4 | 5.7\* / 0.1 | −0.1 / 2.4 | 0.2 / 3.2\* | 8.9\* / 0.6 |
+
+The two layers reach different languages. Weight quantization at 4 bits costs the well-served languages 2 to 9 points. Eviction costs almost nothing there and falls on Thai, Bengali and Telugu, whose passages exceed the budget. The share of the 4-bit cache is within 1.2 points of zero in every language, and the largest value is a gain (Japanese, 1.5B W8).
+
+Two cautions apply. A maximum over languages is pushed upward by noise, so small totals in Table 5 are overstated. And the loss of the worst language under both layers is smaller than the sum of the two worst losses partly because different languages are the worst case. That difference is not evidence that the damages overlap within a language; Section 4.4 tests this directly.
+
 ## 5. Speed results
 
 *Pending. The section will report, for all 11 languages: speedup with intervals, draft acceptance, output agreement and the share of outputs that reach the 256-token limit. It must state the setting (T4, batch size 1, 0.5B draft, our own decoding loop), and that this loop makes one avoidable target call per round, with the projected effect of removing it.*
 
 ## 6. Still to add
 
-- **Attribution.** The preregistered Shapley values over weight, cache and speculation have not been computed. The cells with speculation and the 4-bit cache do not exist, so only the sub-grids with eviction are complete.
+- **Three-layer attribution.** The version with speculative decoding, on the 30 timed MGSM problems with eviction, once the 1.5B speed grid is complete. It checks the approximation in Section 4.7.
 - **Discussion and abstract**, after the speed results.
 
 ## 7. Limitations
@@ -203,7 +249,7 @@ The 256-token limit is part of the result. Under W3 and W4, outputs reach the li
 
 ## Appendix A. H1 in all configurations
 
-**Table 5.** Spearman ρ [95% interval] over ten languages. H1 predicts a positive correlation with token premium and a negative one with FP16 accuracy. "Opposite" means that an interval excludes zero on the other side.
+**Table 7.** Spearman ρ [95% interval] over ten languages. H1 predicts a positive correlation with token premium and a negative one with FP16 accuracy. "Opposite" means that an interval excludes zero on the other side.
 
 | Model | Configuration | Premium ρ | Accuracy ρ | Relative loss | Premium ρ (raw) | Accuracy ρ (raw) | Raw points |
 | --- | --- | --- | --- | --- | --- | --- | --- |
