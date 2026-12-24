@@ -2,7 +2,15 @@
 import pandas as pd
 import pytest
 
-from whopays.report.attribution import attribute, attribution_table, two_player
+from whopays.report.attribution import (
+    attribute,
+    attribute_three,
+    attribution_table,
+    draft_flips,
+    three_player,
+    two_layers_adequate,
+    two_player,
+)
 from whopays.stats.shapley import pair_interactions, shapley_values
 
 N = 100
@@ -63,3 +71,51 @@ def test_a_missing_cell_is_an_error():
         attribute(rows[rows.kv == "full"], "w4_gptq", "evict", n_resamples=5)
     with pytest.raises(ValueError, match="quant4"):
         attribution_table(rows, n_resamples=5)
+
+
+def test_three_player_matches_the_exact_shapley_code():
+    v = dict(w=3.0, k=1.0, s=0.5, wk=7.0, ws=2.0, ks=1.5, wks=9.0)
+    exact = shapley_values({(): 0.0, **{tuple(name): x for name, x in v.items()}})
+    ours = three_player(**v)
+    assert [ours["from_weight"], ours["from_cache"], ours["from_spec"]] == pytest.approx(
+        [exact["w"], exact["k"], exact["s"]])
+    assert ours["weight_shift"] == pytest.approx(exact["w"] - two_player(3.0, 1.0, 7.0)[
+        "from_weight"])
+
+
+def _cube(draft_wk):
+    two = _grid(w={"en": 80, "te": 70}, k={"en": 90, "te": 80}, wk={"en": 80, "te": 65})
+    on = two.assign(spec=True)
+    cell = (on.weight == "w4_gptq") & (on.kv == "evict") & (on.lang == "te")
+    on.loc[cell, "correct"] = [i < draft_wk for i in range(N)]
+    return pd.concat([two, on], ignore_index=True)
+
+
+def test_a_draft_that_changes_nothing_reproduces_the_two_layer_table():
+    rows = _cube(draft_wk=65)
+    three = attribute_three(rows, "w4_gptq", n_resamples=50)
+    two = attribute(rows, "w4_gptq", "evict", n_resamples=50)
+    for column in ("from_weight", "from_cache", "from_weight_low", "from_cache_high", "total"):
+        assert three[column].to_numpy() == pytest.approx(two[column].to_numpy())
+    assert three.from_spec.to_numpy() == pytest.approx(0)
+    assert two_layers_adequate(three, items=N) == (True, [])
+    assert draft_flips(rows)[["lost", "gained"]].to_numpy().sum() == 0
+
+
+def test_a_draft_that_changes_answers_is_measured_and_reported():
+    rows = _cube(draft_wk=53)  # 12 more answers lost in one language and one cell
+    table = attribute_three(rows, "w4_gptq", n_resamples=5)
+    te = table.set_index("target").loc["te"]
+    assert te.from_spec == pytest.approx(0.12 / 3)
+    assert te.weight_shift == pytest.approx(0.12 / 3)
+    assert te.from_weight + te.from_cache + te.from_spec == pytest.approx(te.total)
+    assert two_layers_adequate(table, items=30) == (False, ["te", "mean"])
+    flips = draft_flips(rows).set_index(["weight", "kv", "lang"])
+    assert tuple(flips.loc[("w4_gptq", "evict", "te"), ["lost", "gained"]]) == (12, 0)
+
+
+def test_three_layers_need_all_eight_cells():
+    rows = _cube(draft_wk=65)
+    with pytest.raises(ValueError, match="fp16/evict/draft"):
+        attribute_three(rows[~((rows.weight == "fp16") & (rows.kv == "evict") & rows.spec)],
+                        "w4_gptq", n_resamples=5)

@@ -300,7 +300,7 @@ Our results also differ in direction from [a study of machine translation](https
 
 ## 8. Still to add
 
-- **Three-layer attribution.** The version with speculative decoding, on the 30 timed MGSM problems with eviction, once the 1.5B speed grid is complete. It checks the approximation in Section 4.7.
+- **Three-layer attribution.** The version with speculative decoding, on the 30 timed MGSM problems with eviction, once the 1.5B speed grid is complete. It checks the approximation in Section 4.7, under a rule fixed before computing: leaving speculative decoding out may move the other two values by at most one problem in each language and one point in the mean, under both answer extractors.
 - **Section 5, Section 6.5 and the abstract**, after the speed results.
 
 ## Appendix A. H1 in all configurations
