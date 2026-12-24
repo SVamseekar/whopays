@@ -51,3 +51,27 @@ def test_attribution_figure_draws_both_layers():
                           for m in MODELS for t in (*CODES, "worst", "spread")])
     fig = pf.attribution_figure(table)
     assert [len(c) for c in fig.axes[0].containers] == [len(CODES)] * 2
+
+
+def _speed():
+    cells = [(MODELS[1], w, kv) for w in pf.WEIGHTS for kv in ("full", "evict")]
+    cells += [(MODELS[0], w, "full") for w in ("w4_gptq", "fp16")]
+    return pd.DataFrame([dict(model=m, weight=w, kv=kv, lang=lang, speedup=0.5 + i / 20,
+                              low=0.45 + i / 20, high=0.55 + i / 20)
+                         for m, w, kv in cells for i, lang in enumerate(CODES)])
+
+
+def test_speed_figure_has_one_panel_per_model_and_weight_level():
+    fig = pf.speed_figure(_speed())
+    assert [ax.get_title(loc="left") for ax in fig.axes] == [
+        "1.5B, FP16", "1.5B, 8-bit", "1.5B, 4-bit", "1.5B, 3-bit", "3B, FP16", "3B, 4-bit"]
+    drawn = [{line.get_label() for line in ax.lines} for ax in fig.axes]
+    assert "Eviction to 256 tokens" in drawn[0] and "Eviction to 256 tokens" not in drawn[4]
+    full = next(line for line in fig.axes[0].lines if line.get_label() == "Full cache")
+    assert list(full.get_xdata()) == pytest.approx([0.5 + i / 20 for i in range(len(CODES))])
+
+
+def test_speed_figure_needs_every_language():
+    table = _speed()
+    with pytest.raises(ValueError, match="every language"):
+        pf.speed_figure(table[~((table.lang == "sw") & (table.kv == "evict"))])

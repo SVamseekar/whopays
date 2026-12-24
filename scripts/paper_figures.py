@@ -1,4 +1,4 @@
-"""Draw the audit paper's figures from docs/figures/audit_full_*.csv (CPU, seconds).
+"""Draw the audit paper's figures from the tables in docs/figures (CPU, seconds).
 
     python scripts/paper_figures.py             # writes docs/figures/paper/*.png and *.pdf
     python scripts/paper_figures.py --baseline  # first rebuild the FP16 table from results/
@@ -43,10 +43,12 @@ def main() -> None:
                                 for n in ("language_config", "h1", "h1_raw", "shapley"))
     out = FIGURES / "paper"
     out.mkdir(exist_ok=True)
+    speed = FIGURES / "speed_speculative.csv"  # exists once scripts/speed_tables.py accepts it
+    later = {"fig4_speed": pf.speed_figure(pd.read_csv(speed))} if speed.exists() else {}
     for name, fig in {
             "fig1_precision": pf.precision_figure(config),
             "fig2_metric": pf.metric_figure(config, pd.read_csv(path), h1, raw),
-            "fig3_attribution": pf.attribution_figure(shapley)}.items():
+            "fig3_attribution": pf.attribution_figure(shapley), **later}.items():
         fig.savefig(out / f"{name}.png", dpi=200, facecolor="white")
         fig.savefig(out / f"{name}.pdf", metadata={"CreationDate": None})
         print(out.relative_to(ROOT) / name)

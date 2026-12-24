@@ -243,7 +243,7 @@ Two cautions apply. A maximum over languages is pushed upward by noise, so small
 
 ## 5. Speed results
 
-*Pending. The section will report, for all 11 languages: speedup with intervals, draft acceptance, output agreement and the share of outputs that reach the 256-token limit. It must state the setting (T4, batch size 1, 0.5B draft, our own decoding loop), and that this loop makes one avoidable target call per round, with the projected effect of removing it.*
+*Pending. The section will report, for all 11 languages: speedup with intervals, draft acceptance, output agreement and the share of outputs that reach the 256-token limit. It must state the setting (T4, batch size 1, 0.5B draft, our own decoding loop), and that this loop makes one avoidable target call per round, with the projected effect of removing it. Figure 4 shows the speedup per language. Its caption must say that times are comparable only within a panel, that intervals resample problems and leave out machine drift (up to 6.2% between repeats), and that many outputs stop at the token limit.*
 
 ## 6. Discussion
 

@@ -17,6 +17,7 @@ BLUE, ORANGE = "#257de0", "#f47230"
 # Weight precision is ordered, so it takes steps of one hue, darker for fewer bits.
 PRECISION = {"w8_rtn": ("8-bit", "#84b9f3", "o"), "w4_gptq": ("4-bit", BLUE, "s"),
              "w3_gptq": ("3-bit", "#0e3d7e", "D")}
+WEIGHTS = {"fp16": "FP16", "w8_rtn": "8-bit", "w4_gptq": "4-bit", "w3_gptq": "3-bit"}
 STYLE = {"font.family": "sans-serif", "font.size": 9, "axes.edgecolor": GRID,
          "axes.labelcolor": INK, "text.color": INK, "xtick.color": MUTED, "ytick.color": INK,
          "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False,
@@ -181,4 +182,41 @@ def attribution_figure(shapley: pd.DataFrame, *, weight: str = "w4_gptq", kv: st
         fig.supxlabel("Share of the Belebele accuracy loss (points)", fontsize=9)
         handles, labels = axes[0][0].get_legend_handles_labels()
         fig.legend(handles, labels, loc="outside upper right", ncols=2)
+    return fig
+
+
+def speed_figure(spec: pd.DataFrame):
+    """Speedup from speculative decoding per language, one panel per model and weight level.
+
+    Weights are simulated, so times are comparable only inside a panel. The dashed line is
+    equal time: left of it, speculative decoding is slower.
+    """
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import MultipleLocator
+
+    panels = [(m, w) for m in _models(spec) for w in WEIGHTS
+              if ((spec.model == m) & (spec.weight == w)).any()]
+    with plt.rc_context(STYLE):
+        fig, axes = plt.subplots(1, len(panels), figsize=(7.2, 3.9), sharex=True, sharey=True,
+                                 layout="constrained", squeeze=False)
+        handles = {}
+        for ax, (model, weight) in zip(axes[0], panels, strict=True):
+            ax.axvline(1, color=MUTED, linewidth=1, linestyle=(0, (4, 3)))
+            rows = spec[(spec.model == model) & (spec.weight == weight)]
+            for kv, label, colour, marker, shift in (
+                    ("full", "Full cache", BLUE, "o", -0.17),
+                    ("evict", "Eviction to 256 tokens", ORANGE, "s", 0.17)):
+                if not (rows.kv == kv).any():
+                    continue
+                cell = _complete(rows[rows.kv == kv])
+                y = [i + shift for i in range(len(cell))]
+                ax.hlines(y, cell.low, cell.high, color=colour, linewidth=1.6)
+                handles[label], = ax.plot(cell.speedup, y, marker, color=colour, markersize=3.6,
+                                          label=label)
+            _language_axis(ax)
+            ax.xaxis.set_major_locator(MultipleLocator(0.2))
+            ax.set_title(f"{size_name(model)}, {WEIGHTS[weight]}")
+        fig.supxlabel("Speedup from speculative decoding (plain time / speculative time)",
+                      fontsize=9)
+        fig.legend(handles.values(), handles.keys(), loc="outside upper right", ncols=2)
     return fig

@@ -1,4 +1,6 @@
 """Speed tables on synthetic rows with planted speedups. No research measurements."""
+from types import SimpleNamespace
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -84,3 +86,26 @@ def test_h1_speed_is_not_supported_without_a_gap():
     result = speed.h1_speed(pd.concat([_rows(FLAT), _rows(FLAT, spec=True)]),
                             n_resamples=50).iloc[0]
     assert not result.supported
+
+
+def _logged(n_runs=3, items=30):
+    jobs = [SimpleNamespace(run_id=f"r{i}") for i in range(n_runs)]
+    rows = pd.DataFrame([dict(run_id=j.run_id, item_id=i, code_version="a", torch="t",
+                              transformers="f", gpu="Tesla T4")
+                         for j in jobs for i in range(items)])
+    return rows, jobs
+
+
+def test_check_runs_accepts_only_a_complete_uniform_grid():
+    rows, jobs = _logged()
+    speed.check_runs(rows, jobs)
+    with pytest.raises(ValueError, match="1 of 3 runs are missing"):
+        speed.check_runs(rows[rows.run_id != "r1"], jobs)
+    with pytest.raises(ValueError, match="exactly 30 items"):
+        speed.check_runs(rows.iloc[:-1], jobs)
+    with pytest.raises(ValueError, match="outside"):
+        speed.check_runs(rows, jobs[:2])
+    with pytest.raises(ValueError, match="differ in code_version"):
+        speed.check_runs(rows.assign(code_version=["b", *["a"] * (len(rows) - 1)]), jobs)
+    with pytest.raises(ValueError, match="3 of 3"):
+        speed.check_runs(pd.DataFrame(), jobs)

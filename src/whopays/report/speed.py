@@ -107,6 +107,26 @@ def cache_table(rows: pd.DataFrame, *, n_resamples: int = 2000, seed: int = 0) -
     return pd.DataFrame(records)
 
 
+def check_runs(rows: pd.DataFrame, jobs, *, items: int = 30) -> None:
+    """Raise unless every planned run is there in full and all were measured the same way.
+
+    Speed tables must not be built from a partial grid, or from a weight level whose runs
+    differ in code, torch, transformers or GPU model.
+    """
+    planned = {job.run_id for job in jobs}
+    counts = rows.groupby("run_id").item_id.nunique() if len(rows) else pd.Series(dtype=int)
+    missing = planned - set(counts.index)
+    if missing:
+        raise ValueError(f"{len(missing)} of {len(planned)} runs are missing")
+    if set(counts.index) - planned:
+        raise ValueError("rows from runs outside the speed grid")
+    if (counts != items).any() or len(rows) != items * len(planned):
+        raise ValueError(f"a run does not have exactly {items} items")
+    for column in ("code_version", "torch", "transformers", "gpu"):
+        if rows[column].nunique(dropna=False) != 1:
+            raise ValueError(f"runs differ in {column}: {sorted(map(str, rows[column].unique()))}")
+
+
 def _spearman(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     """Row-wise Spearman correlation; NaN where a row of x or y is constant."""
     x, y = rankdata(x, axis=1), rankdata(y, axis=1)
