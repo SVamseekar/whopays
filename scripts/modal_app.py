@@ -22,7 +22,7 @@ import modal
 
 REPO = "SVamseekar/whopays"
 SHA = os.environ.get("WHOPAYS_SHA", "")
-TORCH = "torch==2.15.0"
+TORCH = os.environ.get("WHOPAYS_TORCH", "torch==2.15.0")  # `speed` sets 2.16.0, as on Kaggle
 TORCH_INDEX = "https://download.pytorch.org/whl/cu132"
 GPU = "T4"
 
@@ -73,6 +73,29 @@ def run_jobs(jobs: list[dict], sync: bool = True, push: bool = False) -> list[di
 
     try:
         results = run(jobs, sync=sync, push=push)
+    finally:
+        volume.commit()
+    return [r.__dict__ for r in results]
+
+
+# CPU and memory are reserved because batch-1 decoding is limited by Python and kernel launches:
+# 2 physical cores are the 4 vCPUs of a Kaggle T4 session.
+@app.function(timeout=12 * 3600, cpu=2.0, memory=16384, **COMMON)
+def timed_jobs(jobs: list[dict]) -> list[dict]:
+    """Run one weight level of the speed grid, in the given order, alone on one T4.
+
+    Prints the machine first: a second MACHINE line in the log means Modal restarted the
+    container, possibly elsewhere, and the pair that was running must be timed again.
+    """
+    volume.reload()
+    gpu = subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True).stdout.strip()
+    with open("/proc/cpuinfo") as f:
+        cpu = next((line.split(":")[1].strip() for line in f if "model name" in line), "?")
+    print(f"MACHINE {jobs[0]['weight']} | {gpu} | {cpu}", flush=True)
+    from whopays.run import run
+
+    try:
+        results = run(jobs, sync=False)
     finally:
         volume.commit()
     return [r.__dict__ for r in results]
