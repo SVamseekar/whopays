@@ -4,7 +4,8 @@ Updated 2026-12-25: the audit grid (858 runs), replication grid (308) and speed 
 complete. H1–H3 and the speed results are analysed and reviewed, and the audit draft has all its
 sections. K3 is negative for the first ParityQuant allocator. The v2 controllability gate passed
 (RUN_LOG 24), and the v2 pilot (RUN_LOG 32) gave NO-GO.
-No per-layer measure passed the follow-up check (RUN_LOG 33); the next step is the mechanism paper.
+No per-layer measure passed the follow-up check (RUN_LOG 33). The mechanism paper is outlined, and its two tests
+(RUN_LOG 34) gave CONFIRMED for act-order and SUPPORTED for the unit of the layer error.
 The entries below are history.
 
 Earlier, 2026-11-13: K1 (2026-11-06) and FR-3 (2026-11-12, Modal) pass. K2 passes at the

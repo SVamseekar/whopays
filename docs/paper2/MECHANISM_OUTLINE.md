@@ -1,6 +1,6 @@
 # Outline: why layer-local quantization protects the wrong language
 
-**Status:** outline, 2026-12-25. Every number comes from a logged table named beside it. All results except H4 (section 3.5) are exploratory. Setting unless stated: Qwen2.5-1.5B-Instruct, GPTQ with fake quantization at 3 bits, T4 FP16, 11 languages, NLL increase over FP16 on 512 held-out FLORES devtest sentences per language.
+**Status:** outline, 2026-12-25, updated after runs A and B. Every number comes from a logged table named beside it. All results except H4 (section 3.5) are exploratory. Setting unless stated: Qwen2.5-1.5B-Instruct, GPTQ with fake quantization at 3 bits, T4 FP16, 11 languages, NLL increase over FP16 on 512 held-out FLORES devtest sentences per language.
 
 **Working title:** *Worst for Whom? Layer-Local Error Protects the Wrong Language in Multilingual Quantization*
 
@@ -20,7 +20,7 @@ A quantizer that tries to protect the worst-served language has to measure harm 
 | Calibration language moves per-language loss under GPTQ | **Known** ([Calibrating Beyond English, EACL 2026](https://arxiv.org/abs/2601.18306)) |
 | Relative layer error ranks *languages* in reverse of their loss per sentence, and equalizing it harms the worst language | **Candidate contribution.** Not found in the searches of 2026-12-25 |
 | The language that quantization harms most and the one it harms least can be the same language, depending on the unit | **Candidate contribution.** The papers above change the unit; none that we read reports this reversal for compression damage |
-| Act-order lowers the loss of all 11 languages at once | **Candidate observation.** Act-order is standard GPTQ practice; no per-language report was found |
+| Act-order lowers the loss of all 11 languages at once | **Candidate observation, repeated.** Act-order is standard GPTQ practice; no per-language report was found |
 
 ## 3. Results, in the order of the paper
 
@@ -52,6 +52,19 @@ Under *energy* and *minimax* (six models), the Spearman correlation of relative 
 Layer-local minimax cut Telugu's mean weight in the calibration from 0.091 to 0.042 and raised English's to 0.143. The largest layer error fell, as designed. Telugu's increase went from 44.9 (*pooled*) and 45.5 (*energy*) to 55.0 nats; worse in each of three seeds. Rule fixed before the run; verdict NO-GO.
 *Source:* `pq2_pilot_{flores,summary,layers}.csv`, RUN_LOG 32.
 
+**Same procedure, other unit (run B, rule fixed first, seeds 3 to 5): SUPPORTED.** With relative error, Telugu's mean weight falls to 0.043 and its loss rises by 8.8 nats over *energy*. With error times tokens per sentence, its weight rises to 0.333 and its loss falls by 8.3. Both signs hold in all three seeds.
+
+| Mean of seeds 3 to 5, nats | en | de | fr | es | ru | zh | ja | th | bn | sw | te |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| *plain* | 27.4 | 47.5 | 35.2 | 32.3 | 45.1 | 28.1 | 32.2 | 52.7 | 75.3 | 38.9 | 88.6 |
+| *pooled* | 10.3 | 22.0 | 15.8 | 15.0 | 18.5 | 9.6 | 13.8 | 24.4 | 37.4 | 23.7 | 44.5 |
+| *energy* | 10.3 | 21.8 | 16.2 | 15.5 | 18.5 | 9.6 | 13.8 | 24.0 | 38.4 | 21.9 | 44.1 |
+| *minimax* | 10.6 | 22.3 | 16.5 | 15.6 | 19.2 | 10.7 | 13.9 | 25.2 | 45.4 | 24.1 | 52.9 |
+| *minimax_tokens* | 13.0 | 25.5 | 19.9 | 18.6 | 21.0 | 12.5 | 17.1 | 24.8 | 31.9 | 28.9 | 35.8 |
+
+Bengali gains too, Thai is about level, the other eight languages lose, and the mean rises by 1.3 nats against *pooled*.
+*Source:* `mechanism_runs_*.csv`, RUN_LOG 34, `decisions/2026-12-25-mechanism-runs.md`. *Unplanned:* the worst of 11 languages is also lower than with *pooled*, by 8.3 nats on average; not a result for a method.
+
 ### 3.4 Better layer measures do not repair it
 Six more measures, three of them gradient-based, were tested under a rule fixed first. None passes. The best ranks languages at 0.93 on average; token count alone reaches 0.96. *Must be stated with it:* the response limit was close to seed noise, so only the comparison with token count carries the conclusion.
 *Source:* `pq2_measures_{verdict,values,changes}.csv`, RUN_LOG 33.
@@ -64,7 +77,7 @@ Confirmatory H4: a minimax bit allocation showed no advantage over an average ob
 - **Calibration share, at a price.** Without act-order, Telugu's increase is 193.9 nats with English-only, 86.4 with the equal mix and 49.4 with Telugu-only calibration. Under Telugu-only, Thai becomes the worst language at 109.1.
 - **Act-order, at no price between languages.** With the same equal mix, act-order divides the increase by 1.7 (Swahili) to 2.8 (Chinese). All 11 languages gain, in all three seeds, and Telugu goes from 86.4 to 44.9. It does more for Telugu than Telugu-only calibration did.
 
-*Source:* `pq2_controllability_flores.csv`, `pq2_pilot_flores.csv`. *Caution:* the act-order comparison was not planned, and its two sides come from different commits. The single-language models ran on torch 2.16.0 and the others on 2.15.0.
+*Source:* `pq2_controllability_flores.csv`, `pq2_pilot_flores.csv`. **Repeated under a rule fixed first (run A, seeds 3 to 5): CONFIRMED.** Lower in 33 of 33 language and seed cells, by a factor of 1.6 (Swahili) to 2.9 (Chinese); the worst language gains 44.0 nats. *Source:* `mechanism_runs_flores.csv`. *Caution:* the single-language models ran on torch 2.16.0 and the others on 2.15.0.
 
 ### 3.7 Lower NLL is not a better model
 The 3.5-bit minimax allocation has low NLL loss and chance-level Belebele accuracy. Known in general; a boundary on every claim above. Telugu, Swahili and Bengali are near the 25% floor already at FP16, so accuracy cannot say which language is worst here.
@@ -88,8 +101,8 @@ The 3.5-bit minimax allocation has low NLL loss and chance-level Belebele accura
 | "Local error misleads" is known | Section 2 | Narrow to *which language*, and to the harm from acting on it |
 | The reversal is arithmetic: Telugu has 192 tokens per sentence, English 27 | True in part | Keep, stated openly. The per-token value does not have to fall with length; at fixed content it falls only slightly (3.1), so arithmetic and splitting do not account for the whole gap by our best estimate, though this is unresolved |
 | One model, one size | Every result is Qwen2.5-1.5B | **Hold for a main conference.** Largest gap |
-| Causal wording: did the unit cause the backfire? | The pilot shows that lower weight goes with higher loss. No run gives weights by loss per sentence | **Hold.** Say "consistent with" until run B |
-| Act-order found by chance | Unplanned | Hold as an observation until run A |
+| Causal wording: did the unit cause the backfire? | Run B changes only the unit, and the direction reverses in three of three seeds | Keep as: the unit decides whether Telugu is protected or harmed. Not: tokens are the right weight |
+| Act-order found by chance | Repeated on new seeds under a rule fixed first: 33 of 33 cells | Keep, for this model and W3 |
 | Eleven languages, rank correlations | Wide uncertainty | Report every model's value, never only the mean |
 | Selection | 3.1 covers all multilingual models. In the seven English-, Telugu- and Bengali-only models the pattern is weaker: Telugu is worst per sentence in five | Report these seven in the same table |
 
@@ -101,12 +114,10 @@ The 3.5-bit minimax allocation has low NLL loss and chance-level Belebele accura
 | --- | --- | --- | --- |
 | ~~CPU 1~~ | Done 2026-12-25: length lowers loss per token slightly; its share of Telugu's gap is unresolved | | |
 | ~~CPU 2~~ | Done 2026-12-25: bytes and characters added to 3.1 | | |
-| Run A | Equal mix with and without act-order, same commit, new seeds, rule first | Act-order claim (3.6) | 6 models, about 2 USD |
-| Run B | Layer-local minimax on error × tokens per sentence, new seeds, rule first | The explanation. It predicts that weight moves to Telugu and its loss falls below the equal mix's | 3 models, about 1 USD, sharing run A's act-order baseline |
+| ~~Run A~~ | Done 2026-12-25: CONFIRMED (3.6) | | |
+| ~~Run B~~ | Done 2026-12-25: SUPPORTED (3.3) | | 3.38 USD for both |
 | Run C | Units, layer error and minimax on a second model | Whether the finding is more than one model | Not estimated; needs the owner's decision |
 
-Costs are projected from 3.96 USD for the pilot's 11 models (RUN_LOG 32). Run B is a test of the explanation, not a new method: it uses a measure (A1) that failed the rule of 2026-12-25, and is not evidence for a method if it succeeds.
-
-**Order:** one decision note that fixes the rules of A and B, then A and B together. Drafting of sections 3 to 5 can start now. If run B fails, the paper reports the mismatch only, without an explanation.
+**Order:** the owner's decision on run C; drafting of sections 3 to 5 can start now. A method test of token weighting is a separate question: it needs a preregistration amendment, new seeds and a fixed mix with the same average weights as a baseline.
 
 **Venue.** With one model: a workshop or Findings. With run C: main conference is realistic.

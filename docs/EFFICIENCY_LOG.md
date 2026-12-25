@@ -26,6 +26,11 @@ cheaper, what was rejected and why, and what is queued. Numbers come from logged
 
 ## Passes
 
+### 2026-12-25: after mechanism runs A and B
+- Measured: 3.38 USD and 51 minutes for 15 models on up to ten T4s (RUN_LOG 34), against 3.4 projected. Leaving out Belebele paid for one more arm in three seeds.
+- Candidates. *Repeated work:* these 15 models serve as the seen seeds of any later design. *Idle hardware:* 15 models on ten T4s need two waves; ten or fewer models finish in one. *Cheaper measurement:* score only sentences 500 to 1011, rejected again: it changes batches against the FP16 reference. *Cheaper method:* a fixed mix with the average weights of *minimax_tokens* needs one solve per layer in place of four, and is also the missing baseline. *Statistical efficiency:* arms paired by seed.
+- Next in queue: logged rates for a second model before its cost is estimated.
+
 ### 2026-12-25: after the layer measure check
 - Measured: 3.3 h on a free Kaggle CPU session, 0 GPU-hours, for six models (RUN_LOG 33). It replaced a GPU pilot of a new layer-local target, which the check shows has no support.
 - Candidates. *Repeated work:* the mechanism paper starts from logged tables only. *Idle hardware:* CPU sessions for forward and backward passes at 1.5B, as here. *Cheaper measurement:* two windows instead of four, rejected: ranking verdicts differ between halves. *Cheaper method:* the gradient proxies for the probe backlog item get no support as a language ranking; as a ranking of layers they are untested. *Statistical efficiency:* measure how well an outcome agrees between seeds before setting a per-seed limit on it; here it agreed at only 0.17 to 0.62.

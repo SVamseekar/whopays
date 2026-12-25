@@ -154,7 +154,9 @@ experiment is authorized by a passing unit test alone.
   - [x] Outline the mechanism paper from the logged tables; prior-art search; `adversarial-review` (`docs/paper2/MECHANISM_OUTLINE.md`, 2026-12-25).
   - [x] CPU: loss per token against sentence length; loss per byte and per character (2026-12-25, `docs/paper2/decisions/2026-12-25-length-and-units.md`). Length share of Telugu's gap unresolved: 0.31 [0.05, 0.55].
   - [x] Rules of runs A (act-order) and B (minimax on error × tokens) fixed before any run (`docs/paper2/decisions/2026-12-25-mechanism-runs.md`).
-  - [ ] Run A and B on Modal (`configs/mechanism.yaml`, 165 runs) and apply the rules. A second model (run C) needs the owner's decision.
+  - [x] Run A and B on Modal (165 runs, RUN_LOG 34): A CONFIRMED, B SUPPORTED, 2026-12-25.
+  - [ ] Owner's decisions: a second model for the mechanism paper; a preregistered method test of token weighting.
+  - [ ] Draft sections 3 to 5 of the mechanism paper. A second model (run C) needs the owner's decision.
   - [x] CPU: `parityquant/langgptq.py` (per-language Hessians in one sequential pass, mixing, energy normalization, envelope, layer-local minimax, output Fisher), `parityquant/explore.py`, `scripts/m1_langgptq.py`; tested on the tiny model (equal mix equals pooled GPTQ).
   - [ ] M1 0.5B diagnostics (exploratory): Hessian geometry, timing split, variants, layer-band ablation. Late-block ladder done (DECISIONS 2026-11-19): act-order is the large lever. Full-model runs are not logged.
   - [x] CPU: controllability gate prepared: `configs/pq2_controllability.yaml` (88 runs), notebook 08, `parityquant/controllability.py`, thresholds fixed (te < 76.1, bn < 63.5 nats).

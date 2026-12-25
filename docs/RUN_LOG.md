@@ -313,6 +313,12 @@ This is the timeline of every GPU run and of every check whose numbers someone m
 - Outcome: complete. 12 files, 51,744 rows (6 models, 11 languages, 4 windows, 196 layers), no missing values. As a check, the relative error recomputed here correlates at 0.99 with the one logged during quantization (ratio 0.89 to 1.08; other text windows).
 - Verdict: **no measure passes** (`docs/paper2/decisions/2026-12-25-layer-measure-check.md`, DECISIONS). The rows are kept locally in `runs/kaggle/13_layer_measures/20261225T093459Z/`, not on HF.
 
+### 34. 2026-12-25, Modal, up to ten T4s: mechanism runs A and B
+- `configs/mechanism.yaml`: 1.5B, W3, equal multilingual calibration, seeds 3 to 5; *plain*, *pooled*, *energy*, *minimax* and *minimax_tokens*; 15 models, 165 FLORES runs, at `7ea5838`; torch 2.15.0+cu132, transformers 5.19.0, Tesla T4. App `ap-kqhG3NrmeZDTczx1N45AIU`, 12:03 to 12:54 UTC. Cost 3.38 USD (`modal billing report` on the same day, which may still rise), against 3.4 projected. Log: `runs/modal/mechanism.log`.
+- Outcome: complete, 165 of 165 `DONE` on HF, 0 failed. Solve time per model: 109–128 s *plain* and *pooled*, 190–228 s *energy*, 721–931 s for both minimax arms.
+- The driver printed `evaluate: 0 chunks`, uploaded in one commit and ended by itself. This confirms the fix of `0807844`.
+- Verdicts: run A **CONFIRMED**, run B **SUPPORTED** (`docs/paper2/decisions/2026-12-25-mechanism-runs.md`).
+
 ## Results dataset snapshot (2026-11-13)
 
 Superseded: on 2026-12-23 the dataset holds `DONE` for all 858 audit and 308 replication runs, and none of the speed runs. On 2026-12-24 all 264 speed runs are done too (the plan dropped from 308 with the ninth amendment).
@@ -340,6 +346,6 @@ The audit's 165 done runs are Belebele full-cache cells shared with the replicat
 
 ## Open items (2026-11-13)
 - Replication gap direction: resolved by the fifth amendment. It is reproduced on FLORES NLL in 9 of 10 languages and on Belebele retention in 5 of 10 (no new GPU runs; DECISIONS 2026-11-13).
-- Modal driver hangs after `run_jobs.map` returns. Likely cause found 2026-12-25: `map` over an empty phase. Skipped since `0807844`, not yet confirmed on a run; if it hangs again, call `push_results` directly.
+- Modal driver hangs after `run_jobs.map` returns. Likely cause found 2026-12-25: `map` over an empty phase. Skipped since `0807844`; confirmed in entry 34. Closed.
 - K2: passed at 500 sentences per language (entry 15). The global noise flag is still on by 0.008, but the pairwise differences survive disattenuation.
 - HF uploads: fixed 2026-11-13 for Modal (one commit at the end). Kaggle grids still committed once per run and lost about 10.7 GPU-hours to HTTP 429 in entry 16; fixed 2026-11-14 with bulk commits from the parent every 15 minutes.
