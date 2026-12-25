@@ -20,9 +20,10 @@ Two papers at main-conference quality, with released data, code and dashboard:
 
 ## In flight
 
-Nothing is running on Kaggle or Modal.
+The ParityQuant v2 pilot is running on Modal (DECISIONS 2026-12-25), pinned to the commit in `runs/modal/pq2_sha`.
 
-- **Next step: launch the ParityQuant v2 pilot** (queue item 5). Kaggle's weekly quota is nearly used; the reset is believed to be Saturday 2026-12-26, 05:30 IST. Then `python scripts/kaggle_run.py push 12_pq2_pilot --ref <full pushed sha>`. Planning bound 10.5 GPU-hours, about 5.3 h wall. Rule: DECISIONS 2026-12-24, computed by `whopays.parityquant.pilot.decide`. Read `gptq_timing_s` of the first models early, since the cost of minimax is unmeasured.
+- **First model:** `runs/modal/pq2_first.yaml` (22 runs, W3 minimax seed 0), log in `runs/modal/pq2_first.log`.
+- **Next step:** when it ends, project the total cost from `gptq_timing_s`, the run times and `modal billing report`. Under 10 USD: launch `runs/modal/pq2_rest.yaml` (220 runs) at the same commit. Then ingest and apply the rule of DECISIONS 2026-12-24, computed by `whopays.parityquant.pilot.decide`.
 - **Known limits of the pilot:** act-order in float32 on a T4 is new at 1.5B; the FP16 reference rows come from torch 2.15.
 - `scripts/colab_run.py` is ready but untested: the owner has to sign in once with `~/.local/bin/colab usage`.
 
@@ -34,7 +35,7 @@ Nothing is running on Kaggle or Modal.
 | 2 | ~~Exactness FAIL~~ Closed 2026-12-23 (RUN_LOG 26, 27; ninth amendment): full cache and eviction are rounding and may use block verification; the 4-bit cache is unresolved, so its 44 speculative runs are left out | — | — |
 | 3 | ~~Speed grid~~ Done 2026-12-24, 264 of 264 (RUN_LOG 29–31): speculative decoding slower in all 110 language cells of our setup; claim narrowed because our loop makes two avoidable calls per round (DECISIONS 2026-12-24) | — | — |
 | 4 | Decide on `batched_scoring` for v2 evaluations. T4 comparison logged (RUN_LOG 25): 0 to 6 of 900 predictions change, and only English gets faster | Decision made before the v2 preregistration, same for every arm including FP16 | Keep batch 1 |
-| 5 | ParityQuant v2 pilot at 1.5B W3 (notebook 12, code and rule ready, not launched): act-order pooled, energy-normalized and layer-minimax GPTQ, all arms on one torch version | Effect against seed and rounding-path noise | One fallback design, then the mechanism paper |
+| 5 | ParityQuant v2 pilot at 1.5B W3 (first of 11 models running on Modal): act-order pooled, energy-normalized and layer-minimax GPTQ, all arms on one torch version | Effect against seed and rounding-path noise | One fallback design, then the mechanism paper |
 | 6 | v2 preregistration amendment, then confirmatory runs at 1.5B and 3B | Amendment committed before any run | Report the result as it is |
 | 7 | ~~MGSM extraction validation~~ Done 2026-12-23: answer-word matches both readers more often than the last number; readers agree with each other on 60 of 90 items. Primary score unchanged; MGSM claims still need both extractors (DECISIONS 2026-12-23) | — | — |
 | 8 | Audit paper. Draft: `docs/paper1/AUDIT_DRAFT.md`, all sections and four figures written 2026-12-24. Read through against its source tables on 2026-12-24 (DECISIONS). Dataset public since 2026-12-25: `Heavy-Dervish1205/whopays-audit`, built by `scripts/release_data.py` (never publish `whopays-results`: `lmeval-*` and its history hold benchmark text). References and statements on release, ethics and AI assistance added 2026-12-25. Open: venue format, author block, the owner's confirmation of the AI statement, a tag on the code version, and the prior-art queries of `docs/paper1/literature/audit-prior-art.md` repeated in the week of submission. Optional: a timed 3B run of a leaner speculative loop, with its rule fixed first | `adversarial-review` passed on every claim | — |

@@ -1,10 +1,10 @@
 # Who pays for faster inference? A per-language audit of LLM serving optimizations
 
-**Status, 2026-12-25: complete working draft, read through once against its source tables; references and statements added.** Open points are listed after the conclusion. Numbers come from `docs/paper1/figures/audit_full_*.csv`, `docs/paper1/figures/speed_*.csv` and the logged rows of the 858 audit runs and 264 speed runs.
+**Status, 2026-12-25: complete working draft, read through against its source tables; references and statements added; Table 5 corrected after outside review.** Open points are listed after the conclusion. Numbers come from `docs/paper1/figures/audit_full_*.csv`, `docs/paper1/figures/speed_*.csv` and the logged rows of the 858 audit runs and 264 speed runs.
 
 ## Abstract
 
-Language models are often served with several optimizations at once: low-bit weights, a compressed key-value cache and speculative decoding. Studies across languages mostly test one at a time. We audit combinations in Qwen2.5-Instruct (1.5B and 3B) across 11 languages, with preregistered hypotheses and simulated quantization. On reading comprehension, 8-bit weights change accuracy by less than one point in every language, while 3-bit weights cost up to 52. English tests can miss the harm: at 3B with 4-bit weights and a cache cut to 256 tokens, English loses 2.3 points and Bengali 9.2, of which Shapley values assign 7.1 to the cache. Which languages lose most depends on the metric. As a share of above-chance accuracy, losses follow token count or low baseline accuracy in 9 of 22 configurations; in points they do so in 2 and point the other way in 7. We find no significant case where low-bit weights and cache eviction make each other worse. In our timed setup (one T4, batch size 1, a 0.5B draft), speculative decoding runs at 0.52 to 0.73 times plain speed, slower in every language. We recommend reporting each language, in points and as a share, beside its accuracy before optimization.
+Language models are often served with several optimizations at once: low-bit weights, a compressed key-value cache and speculative decoding. Studies across languages mostly test one at a time. We audit combinations in Qwen2.5-Instruct (1.5B and 3B) across 11 languages, with preregistered hypotheses and simulated quantization. On reading comprehension, 8-bit weights change accuracy by less than one point in every language, while 3-bit weights cost up to 52. English tests can miss the harm: at 3B with 4-bit weights and a cache cut to 256 tokens, English loses 2.3 points and Bengali 9.2, of which Shapley values assign 8.1 to the cache. Which languages lose most depends on the metric. As a share of above-chance accuracy, losses follow token count or low baseline accuracy in 9 of 22 configurations; in points they do so in 2 and point the other way in 7. We find no significant case where low-bit weights and cache eviction make each other worse. In our timed setup (one T4, batch size 1, a 0.5B draft), speculative decoding runs at 0.52 to 0.73 times plain speed, slower in every language. We recommend reporting each language, in points and as a share, beside its accuracy before optimization.
 
 ## 1. Introduction
 
@@ -25,7 +25,7 @@ The quality results are:
 - **Weight precision has the largest effect.** With the full cache, 8-bit weights change Belebele accuracy by less than one point in every language. 3-bit GPTQ costs up to 51.6 points at 1.5B and 35.7 at 3B.
 - **Which languages lose most depends on the metric.** Measured as a share of above-chance accuracy, losses follow token premium or low baseline accuracy in 9 of 22 configurations. Measured in raw points, they do so in 2 and run the opposite way in 7.
 - **We find no significant case where weight compression and cache eviction make each other worse.** The two significant interactions with eviction are both sub-additive, and one of them is a floor effect. One marginal case with the 4-bit cache does point to compounding (Japanese, Section 4.4).
-- **The layer that harms the worst-served language changes with the setup.** At 3B with 4-bit weights and eviction, the cache accounts for 7.1 of the 9.2 points lost by the worst-affected language. With 3-bit weights, the weights account for most of it.
+- **The layer that harms the worst-served language changes with the setup.** At 3B with 4-bit weights and eviction, the cache accounts for 8.1 of the 9.2 points lost by Bengali, the worst-affected language. With 3-bit weights, the weights account for most of it.
 - **Item properties do not settle the third question.** Only 69 of 220 gaps to English can be told apart from zero, and in 61 of them English loses more points. Our hypothesis about the item share is not supported.
 
 The speed result, which is exploratory, is:
@@ -93,9 +93,9 @@ The speed grid has 264 runs at batch size 1. At 1.5B it times all 12 cells witho
 
 ### 3.5 Analysis
 
-All quality effects are changes from FP16 with the full cache on the same items. Intervals are 95% percentile intervals from 2,000 bootstrap resamples of items ([Efron, 1979](https://doi.org/10.1214/aos/1176344552)), with one draw shared across languages. Tests of single changes are corrected with the [Benjamini and Hochberg (1995)](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x) procedure at q = 0.05 over all 814 comparisons of a language and configuration on both tasks.
+All quality effects are changes from FP16 with the full cache on the same items. Intervals are 95% percentile intervals from 2,000 bootstrap resamples of items ([Efron, 1979](https://doi.org/10.1214/aos/1176344552)), with one draw shared across languages. Tests of single changes are corrected with the [Benjamini and Hochberg (1995)](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x) procedure at q = 0.05 over all 814 comparisons of a language and configuration on both tasks. This family includes the repeats over calibration sets and seeds. Restricted to the 484 comparisons of the main grid, the correction changes three results from significant to not significant and none the other way: Russian at 3B W4 with eviction on Belebele, and two last-number MGSM results that we do not claim.
 
-- **H1: gaps grow with token premium and with lower FP16 accuracy.** For each configuration we compute the Spearman correlation of each language's loss with each predictor, over the ten languages other than English. H1 holds if at least one interval excludes zero on the predicted side. Loss is the share of above-chance accuracy lost. This metric was chosen after raw points had shown a floor effect in the replication data, so raw points are always reported beside it.
+- **H1: gaps grow with token premium and with lower FP16 accuracy.** For each configuration we compute the Spearman correlation of each language's loss with each predictor, over the ten languages other than English. H1 holds if at least one interval excludes zero on the predicted side. Loss is the share of above-chance accuracy lost. This metric was chosen after raw points had shown a floor effect in the replication data, so raw points are always reported beside it. FP16 accuracy is also part of this metric, through its denominator, so noise in it can create a correlation between the two. Token premium is not part of the metric.
 - **H2: at least one language has a weight × cache interaction.** We test the interaction on the logit of correctness with a binomial generalized estimating equation (GEE; [Liang and Zeger, 1986](https://doi.org/10.1093/biomet/73.1.13)) clustered by item, fitted in statsmodels ([Seabold and Perktold, 2010](https://doi.org/10.25080/Majora-92bf1922-011)), corrected within each family of 11 languages.
 - **H3: item properties explain less than half of the gap in at least three languages with non-Latin scripts.** A pooled Oaxaca–Blinder decomposition ([Oaxaca, 1973](https://doi.org/10.2307/2525981); [Blinder, 1973](https://doi.org/10.2307/144855)) compares each language with English, using token count, item length and FP16 gold log-probability. It is descriptive, not causal.
 
@@ -163,7 +163,7 @@ Both readings describe the same data. Under 3-bit weights, languages the model h
 
 **Figure 2.** The same losses under W3 with the full cache, in points (left) and as a share of above-chance accuracy (right), against FP16 accuracy. ρ is the Spearman correlation with its 95% interval over the ten languages other than English. Values above 100% mean accuracy below chance. In the 3B panels, Russian and Spanish almost coincide.
 
-Two cautions apply. Five of the nine supported configurations involve eviction, where the link to token premium follows almost directly from a budget fixed in tokens. And the 22 configurations share items and a baseline, and no correction across them was preregistered. In an exploratory check without the languages that score below 40% at FP16, all nine supports remain.
+Three cautions apply. Five of the nine supported configurations involve eviction, where the link to token premium follows almost directly from a budget fixed in tokens. The contrast between the metrics does not depend on them: in the 14 configurations without eviction, H1 is supported in four as a share and in none in points, where five point the opposite way. Second, FP16 accuracy enters both sides of its own correlation with the share lost (Section 3.5). None of the nine supports rests on that correlation alone: in each, the interval for token premium also excludes zero. Third, the 22 configurations share items and a baseline, and no correction across them was preregistered. In an exploratory check without the languages that score below 40% at FP16, all nine supports remain. The other two calibration seeds at 1.5B give a less regular picture (exploratory). At W4, H1 as a share is supported in four of six further configurations; at W3, where the main seed gives no support, it is supported in three of six, all with the same seed. In points it is supported in none of these twelve.
 
 ### 4.4 H2: no significant compounding of weight and eviction damage
 
@@ -177,23 +177,23 @@ The item share is the part of a gap to English that the decomposition assigns to
 
 ### 4.6 Generated answers (MGSM, exploratory)
 
-MGSM answers are free text, so a score depends on how the final answer is read. Our primary score takes the last number in the output, as lm-evaluation-harness does. A second score takes the first number after the last answer word, such as "answer" or its equivalent in each language. We wrote the second one after seeing outputs. In a blind check, two readers judged a sample of outputs: a language model (Claude), which read 440, and one of the authors, who read 88 of them in the main check. The author does not read most of the 11 languages and worked from English translations written by the same language model, so the two readers are not independent (see the statement on AI assistance). The answer word matched both readers more often than the last number did, but neither extractor matched a reader's answer on much more than half of the outputs. We therefore claim a change only if both scores give the same sign and both are significant after correction.
+MGSM answers are free text, so a score depends on how the final answer is read. Our primary score takes the last number in the output, as lm-evaluation-harness does. A second score takes the first number after the last answer word, such as "answer" or its equivalent in each language. We wrote the second one after seeing outputs. In a blind check, two readers judged a sample of outputs: a language model (Claude), which read 440, and one of the authors, who read 88 of them in the main check. The author does not read most of the 11 languages and worked from English translations written by the same language model, so the two readers are not independent (see the statement on AI assistance). The answer word matched both readers more often than the last number did, but neither extractor matched a reader's answer on much more than half of the outputs. More than half of the misses are outputs in which the reader found no final answer but the extractor still returned a number. Where the reader did find one, the answer word matched it in 75% of outputs (Claude) and 79% (the author), and the last number in 66% and 70%. The two readers differ mostly on the same question, whether an answer was stated at all; where both read a number, they agree on 48 of 52. We therefore claim a change only if both scores give the same sign and both are significant after correction.
 
-**Table 4.** Change in MGSM accuracy (points) from FP16, full cache: last number / answer word. An asterisk marks a change that is significant with both.
+**Table 4.** MGSM accuracy at FP16 (%) and change from it (points), full cache: last number / answer word. An asterisk marks a change that is significant with both.
 
-| Language | 1.5B W8 | 1.5B W4 | 1.5B W3 | 3B W8 | 3B W4 | 3B W3 |
-| --- | --- | --- | --- | --- | --- | --- |
-| en | +1.6 / +1.6 | −14.8 / −11.2\* | −57.6 / −57.2\* | +0.8 / +3.2 | −20.4 / −19.2\* | −34.4 / −31.6\* |
-| de | +2.4 / +0.8 | −4.4 / −7.2 | −19.6 / −23.6\* | −2.4 / −2.0 | −12.8 / −12.8\* | −46.4 / −48.4\* |
-| fr | −2.8 / −3.6 | −6.8 / −11.6 | −30.4 / −34.8\* | −4.0 / −2.0 | −13.6 / −10.4\* | −41.6 / −39.2\* |
-| es | 0.0 / −1.6 | −15.2 / −12.4\* | −39.6 / −42.8\* | −2.4 / −3.6 | −1.6 / −4.8 | −26.8 / −29.6\* |
-| ru | +2.4 / −0.8 | +2.8 / −5.2 | −16.8 / −32.8\* | 0.0 / 0.0 | −6.0 / +2.4 | −39.2 / −33.6\* |
-| zh | −2.8 / −2.8 | −19.6 / −10.4\* | −46.4 / −46.0\* | −1.6 / −2.8 | −12.8 / −10.8\* | −53.6 / −47.2\* |
-| ja | +0.8 / −0.8 | −6.8 / −7.2\* | −14.0 / −17.6\* | −1.6 / +3.2 | −14.4 / −16.0\* | −32.8 / −30.0\* |
-| th | −2.8 / −0.4 | −6.4 / −6.0 | −10.0 / −17.2\* | −1.2 / +0.4 | −13.2 / −9.6\* | −26.4 / −32.8\* |
-| bn | −0.8 / −0.4 | +0.8 / +0.8 | −4.0 / −4.4\* | −3.6 / −3.2\* | −7.2 / −7.6\* | −9.2 / −8.4\* |
-| sw | −0.4 / −0.4 | −1.2 / −1.2 | −2.0 / −1.6 | −0.8 / +0.4 | −1.2 / −0.4 | −3.6 / −1.2 |
-| te | +1.2 / +1.2 | +2.0 / +2.0 | −0.4 / 0.0 | +1.2 / +1.6 | −1.2 / −1.2 | −3.2 / −2.8 |
+| Language | 1.5B FP16 | 1.5B W8 | 1.5B W4 | 1.5B W3 | 3B FP16 | 3B W8 | 3B W4 | 3B W3 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| en | 61.2 / 61.2 | +1.6 / +1.6 | −14.8 / −11.2\* | −57.6 / −57.2\* | 52.0 / 53.6 | +0.8 / +3.2 | −20.4 / −19.2\* | −34.4 / −31.6\* |
+| de | 22.4 / 27.2 | +2.4 / +0.8 | −4.4 / −7.2 | −19.6 / −23.6\* | 55.6 / 56.8 | −2.4 / −2.0 | −12.8 / −12.8\* | −46.4 / −48.4\* |
+| fr | 34.0 / 38.4 | −2.8 / −3.6 | −6.8 / −11.6 | −30.4 / −34.8\* | 50.0 / 51.6 | −4.0 / −2.0 | −13.6 / −10.4\* | −41.6 / −39.2\* |
+| es | 42.0 / 45.2 | 0.0 / −1.6 | −15.2 / −12.4\* | −39.6 / −42.8\* | 44.4 / 48.0 | −2.4 / −3.6 | −1.6 / −4.8 | −26.8 / −29.6\* |
+| ru | 20.8 / 36.4 | +2.4 / −0.8 | +2.8 / −5.2 | −16.8 / −32.8\* | 47.2 / 49.6 | 0.0 / 0.0 | −6.0 / +2.4 | −39.2 / −33.6\* |
+| zh | 51.2 / 51.2 | −2.8 / −2.8 | −19.6 / −10.4\* | −46.4 / −46.0\* | 67.2 / 66.8 | −1.6 / −2.8 | −12.8 / −10.8\* | −53.6 / −47.2\* |
+| ja | 16.0 / 20.0 | +0.8 / −0.8 | −6.8 / −7.2\* | −14.0 / −17.6\* | 38.0 / 36.8 | −1.6 / +3.2 | −14.4 / −16.0\* | −32.8 / −30.0\* |
+| th | 11.2 / 18.0 | −2.8 / −0.4 | −6.4 / −6.0 | −10.0 / −17.2\* | 30.0 / 36.8 | −1.2 / +0.4 | −13.2 / −9.6\* | −26.4 / −32.8\* |
+| bn | 5.2 / 5.2 | −0.8 / −0.4 | +0.8 / +0.8 | −4.0 / −4.4\* | 12.4 / 12.0 | −3.6 / −3.2\* | −7.2 / −7.6\* | −9.2 / −8.4\* |
+| sw | 2.8 / 2.8 | −0.4 / −0.4 | −1.2 / −1.2 | −2.0 / −1.6 | 4.8 / 2.4 | −0.8 / +0.4 | −1.2 / −0.4 | −3.6 / −1.2 |
+| te | 0.8 / 0.4 | +1.2 / +1.2 | +2.0 / +2.0 | −0.4 / 0.0 | 4.0 / 3.6 | +1.2 / +1.6 | −1.2 / −1.2 | −3.2 / −2.8 |
 
 Of the 242 MGSM comparisons, 87 pass, and all 87 are losses. Of these, 56 are at W3, 29 at W4 and 2 at W8 (3B Bengali, with the full cache and with eviction). Twelve further comparisons are significant with only one extractor. With FP16 weights, neither cache policy produces a significant change with either extractor.
 
@@ -207,24 +207,24 @@ We split each loss between weight quantization and cache compression with Shaple
 
 The preregistered version also includes speculative decoding as a third layer. That needs quality data for every combination, which exists only for 30 MGSM problems. If speculative decoding leaves the output unchanged, its share is zero and the other two shares stay as reported here. In FP16 this holds for most outputs but not all (Section 3.4). We therefore computed the three-layer version on those problems (1.5B with eviction), under a rule fixed beforehand: leaving speculative decoding out may move the other two shares by at most one problem (3.3 points) in any language and one point in the mean. The rule is met at W8, W4 and W3 under both answer extractors. The largest shift is 2.8 points in one language and 0.7 in the mean. Turning on the draft changed correctness in 30 of 2,640 cases with the last-number score (17 lost, 13 gained) and 29 with the answer word (13 lost, 16 gained). This supports the two-layer analysis at 1.5B on MGSM. It does not test Belebele or 3B.
 
-**Table 5.** Loss of the worst-affected language on Belebele, in accuracy points, split by layer [95% interval]. The last two columns give the total loss in English and the mean over the 11 languages, for comparison.
+**Table 5.** The language that loses most on Belebele in each combination, with its own loss in accuracy points split by layer [95% interval]. The last two columns give the total loss in English and the mean over the 11 languages, for comparison. Parts may not add up exactly because of rounding.
 
-| Model | Weights | Cache | From weights | From cache | Total | English loss | Mean loss |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1.5B | W8 | 4-bit | 0.0 [−0.3, 0.8] | 0.6 [0.2, 1.3] | 0.6 | 0.3 | −0.2 |
-| 1.5B | W8 | evict | 0.3 [0.1, 1.0] | 2.2 [0.6, 5.1] | 2.6 | 0.1 | 0.4 |
-| 1.5B | W4 | 4-bit | 9.6 [8.1, 12.4] | 0.8 [0.3, 1.6] | 10.3 | 8.9 | 6.4 |
-| 1.5B | W4 | evict | 8.4 [6.8, 11.4] | 1.0 [0.3, 2.6] | 9.4 | 8.6 | 5.9 |
-| 1.5B | W3 | 4-bit | 51.3 [47.4, 54.9] | 0.4 [0.2, 0.9] | 51.7 | 51.7 | 33.3 |
-| 1.5B | W3 | evict | 50.6 [46.6, 54.3] | 1.0 [0.3, 2.6] | 51.6 | 51.6 | 33.7 |
-| 3B | W8 | 4-bit | 0.4 [−0.1, 0.8] | 0.2 [−0.1, 0.9] | 0.6 | 0.2 | −0.2 |
-| 3B | W8 | evict | 0.2 [−0.3, 0.7] | 8.5 [5.6, 11.6] | 8.7 | 0.2 | 1.4 |
-| 3B | W4 | 4-bit | 4.4 [3.2, 6.4] | 0.9 [0.2, 1.6] | 5.3 | 2.6 | 2.6 |
-| 3B | W4 | evict | 2.1 [0.9, 3.9] | 7.1 [4.3, 9.9] | 9.2 | 2.3 | 3.4 |
-| 3B | W3 | 4-bit | 35.2 [32.8, 38.6] | −0.1 [−0.7, 1.4] | 35.1 | 32.3 | 25.2 |
-| 3B | W3 | evict | 31.3 [28.4, 35.2] | 4.6 [3.1, 6.1] | 35.9 | 33.1 | 25.2 |
+| Model | Weights | Cache | Language | From weights | From cache | Total | English loss | Mean loss |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.5B | W8 | 4-bit | de | 0.0 [−0.7, 0.7] | 0.6 [−0.2, 1.3] | 0.6 [−0.4, 1.6] | 0.3 | −0.2 |
+| 1.5B | W8 | evict | bn | 0.3 [−0.4, 0.9] | 2.3 [−0.7, 5.2] | 2.6 [−0.4, 5.7] | 0.1 | 0.4 |
+| 1.5B | W4 | 4-bit | es | 9.7 [6.8, 12.6] | 0.6 [0.0, 1.3] | 10.3 [7.3, 13.2] | 8.9 | 6.4 |
+| 1.5B | W4 | evict | fr | 9.4 [6.7, 12.1] | 0.1 [−0.1, 0.2] | 9.4 [6.8, 12.1] | 8.6 | 5.9 |
+| 1.5B | W3 | 4-bit | en | 51.6 [47.8, 55.4] | 0.1 [0.0, 0.3] | 51.7 [48.0, 55.6] | 51.7 | 33.3 |
+| 1.5B | W3 | evict | en | 51.6 [47.9, 55.4] | 0.0 [0.0, 0.0] | 51.6 [47.9, 55.4] | 51.6 | 33.7 |
+| 3B | W8 | 4-bit | es | 0.2 [−0.2, 0.7] | 0.3 [0.1, 0.7] | 0.6 [0.0, 1.1] | 0.2 | −0.2 |
+| 3B | W8 | evict | bn | −0.4 [−1.2, 0.3] | 9.1 [6.2, 12.1] | 8.7 [5.7, 11.7] | 0.2 | 1.4 |
+| 3B | W4 | 4-bit | th | 4.7 [2.6, 6.7] | 0.7 [0.0, 1.3] | 5.3 [3.1, 7.6] | 2.6 | 2.6 |
+| 3B | W4 | evict | bn | 1.1 [−0.9, 3.1] | 8.1 [5.4, 10.8] | 9.2 [6.0, 12.7] | 2.3 | 3.4 |
+| 3B | W3 | 4-bit | de | 35.5 [32.0, 39.1] | −0.4 [−1.2, 0.5] | 35.1 [31.6, 38.6] | 32.3 | 25.2 |
+| 3B | W3 | evict | de | 35.8 [32.2, 39.3] | 0.1 [−0.2, 0.4] | 35.9 [32.3, 39.4] | 33.1 | 25.2 |
 
-With 3-bit weights, the weights account for most of the worst loss at both sizes. At 3B with 8-bit or 4-bit weights and eviction, the cache does: 8.5 of 8.7 points under W8 and 7.1 of 9.2 under W4. The measured cells in Table 3 show the same. Starting from W4 with eviction, keeping the full cache lowers the worst loss from 9.2 to 4.0 points, while returning to FP16 weights leaves it at 9.0.
+With 3-bit weights, the weights account for nearly all of the largest loss at both sizes. At 3B with 8-bit or 4-bit weights and eviction, the largest loss is in Bengali and comes mostly from the cache: all of the 8.7 points under W8, and 8.1 of 9.2 under W4. The measured cells in Table 3 show the same. Starting from W4 with eviction, keeping the full cache lowers the largest loss in any language from 9.2 points (Bengali) to 4.0 (Thai), while returning to FP16 weights leaves it at 9.0 (Bengali).
 
 **Table 6.** The same split for each language under eviction: from weights / from cache. An asterisk marks an uncorrected 95% interval that excludes zero.
 
@@ -248,7 +248,9 @@ With 3-bit weights, the weights account for most of the worst loss at both sizes
 
 The two layers reach different languages. Weight quantization at 4 bits costs the well-served languages 2 to 9 points. Eviction costs almost nothing there and falls on Thai, Bengali and Telugu, whose passages exceed the budget. The share of the 4-bit cache is within 1.2 points of zero in every language, and the largest value is a gain (Japanese, 1.5B W8).
 
-Two cautions apply. A maximum over languages is pushed upward by noise, so small totals in Table 5 are overstated. And the loss of the worst language under both layers is smaller than the sum of the two worst losses partly because different languages are the worst case. That difference is not evidence that the damages overlap within a language; Section 4.4 tests this directly.
+Two cautions apply to Table 5. The language is chosen because its loss is the largest, so noise pushes its total upward, and small totals are overstated. The intervals treat the choice of language as fixed; at 1.5B W4 with eviction, for example, French and Spanish are only 0.2 points apart.
+
+Our analysis plan also named a split of the maximum itself, which takes the largest loss of any language separately for each layer and for both. We do not interpret it, because its parts can come from different languages. At 3B W3 with eviction it assigns 4.6 points to the cache, more than the cache costs in any single language (Table 6). The values are in `docs/paper1/figures/audit_full_shapley.csv` (target `worst`).
 
 ### 4.8 Calibration language (descriptive)
 
@@ -271,6 +273,8 @@ At 1.5B we repeated GPTQ with English-only calibration and with three seeds per 
 | te | −2.7 [−3.7, −1.1] | −1.8 [−2.7, −0.9] | −8.0 [−9.1, −7.3] | −5.7 [−6.9, −4.6] |
 
 Averaged over languages, the two sets differ little next to the spread between seeds: at W4 the mean loss is 4.5 to 5.6 points with English windows and 4.7 to 5.8 with multilingual ones. For single languages the seed ranges separate in five cases. At W4, multilingual calibration loses less in Russian and Thai and more in Spanish. At W3 it loses less in Swahili and Telugu. Three seeds are few, and the W3 accuracies are near chance, so we draw no conclusion about which set to prefer. The spread itself matters for the rest of Section 4: in one language, two seeds of the same setup can differ by several points.
+
+The seed of the main analysis, seed 0, lies on the harsh side. With the full cache, its loss is the largest of the three seeds in six of eleven languages at W4 and in six at W3. Its mean loss is 5.8 points at W4, against 5.1 over the three seeds, and 33.5 at W3, against 32.2. In English at W4 it is 8.6 against 6.3. The 1.5B losses in Tables 2, 5 and 6 should be read with this in mind. The main pattern holds for every seed: W4 lowers accuracy significantly in nine or ten languages, and W3 in all eleven. The 3B models have one seed each, so we cannot say where they lie.
 
 ## 5. Speed results
 
@@ -387,7 +391,7 @@ The costs of the layers do not fall on the same languages. Eviction at 3B hurts 
 - **Simulated quantization.** We measure quality, not the memory or speed of low-bit kernels.
 - **Chance level.** Under W3 at 1.5B every language is within nine points of chance, so differences there say little.
 - **Eleven languages.** Correlations across ten languages have wide intervals, and token premium and baseline accuracy are themselves related.
-- **One calibration seed in the main analysis.** At 1.5B W4 with multilingual calibration, accuracy in one language varies by up to 5.1 points across three seeds. Item intervals do not include this variation.
+- **One calibration seed in the main analysis.** At 1.5B W4 with multilingual calibration, accuracy in one language varies by up to 4.0 points across three seeds with the full cache (Table 7) and up to 5.1 with the 4-bit cache (Spanish). The main seed gives larger losses than the average seed (Section 4.8). Item intervals do not include this variation, and at 3B we did not measure it.
 - **A fixed eviction budget** is partly a token-premium treatment by construction.
 - **Analysis choices made after seeing data.** The H1 loss metric and the replication rule followed the replication results. Appendix B lists the amendments.
 - **Generated answers.** MGSM scores depend on answer extraction and on the 256-token limit. We require two extractors to agree, but both can miss an answer in the same way.

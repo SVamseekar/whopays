@@ -10,6 +10,7 @@ from whopays.report.attribution import (
     three_player,
     two_layers_adequate,
     two_player,
+    worst_languages,
 )
 from whopays.stats.shapley import pair_interactions, shapley_values
 
@@ -55,6 +56,21 @@ def test_planted_losses_are_recovered_and_sum_to_the_total():
     assert table.loc["worst", "total"] == pytest.approx(0.25)
     assert table.loc["spread", "total"] == pytest.approx(0.15)
     assert te.from_weight_low <= te.from_weight <= te.from_weight_high
+
+
+def test_the_worst_language_keeps_its_own_split():
+    # The weights hurt `en` most and the cache hurts `te` most; `te` is worst under both.
+    rows = _grid(w={"en": 70, "te": 88}, k={"en": 90, "te": 60}, wk={"en": 70, "te": 58})
+    rows = pd.concat([rows, _cell({"en": 90, "te": 90}, kv="quant4"),
+                      _cell({"en": 70, "te": 88}, "w4_gptq", "quant4")])
+    table = attribution_table(rows, n_resamples=5)
+    worst = worst_languages(table).set_index("kv")
+    assert worst.lang.to_dict() == {"quant4": "en", "evict": "te"}
+    assert worst.loc["evict", ["from_weight", "from_cache", "total"]].tolist() == pytest.approx(
+        [0.02, 0.30, 0.32])
+    assert worst.loc["evict", ["en_loss", "mean_loss"]].tolist() == pytest.approx([0.20, 0.26])
+    mixed = table[(table.target == "worst") & (table.kv == "evict")].iloc[0]
+    assert mixed.from_weight == pytest.approx(0.11)  # `en` enters the split of the maximum
 
 
 def test_the_table_keeps_the_weight_level_apart_from_its_contribution():

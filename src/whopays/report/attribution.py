@@ -106,6 +106,20 @@ def attribution_table(rows: pd.DataFrame, **kwargs) -> pd.DataFrame:
     return pd.concat(tables, ignore_index=True)
 
 
+def worst_languages(table: pd.DataFrame) -> pd.DataFrame:
+    """The language that loses most under both layers, with its own split, per sub-grid.
+
+    The `worst` target is a different quantity: it takes the maximum over languages in every
+    cell separately, so its parts can come from different languages and describe none of them.
+    """
+    keys = ["model", "weight", "kv"]
+    langs = table[table.target.isin(CODES)]
+    worst = langs.loc[langs.groupby(keys, sort=False).total.idxmax()]
+    context = pd.concat([table[table.target == t].set_index(keys).total.rename(f"{t}_loss")
+                         for t in ("en", "mean")], axis=1)
+    return worst.rename(columns={"target": "lang"}).join(context, on=keys).reset_index(drop=True)
+
+
 def attribute_three(rows: pd.DataFrame, weight: str, kv: str = "evict", *,
                     n_resamples: int = 2000, seed: int = 0) -> pd.DataFrame:
     """W, K and S values over one 2 x 2 x 2 sub-grid, same targets and loss as `attribute`."""
