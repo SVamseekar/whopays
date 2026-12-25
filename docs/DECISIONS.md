@@ -2,6 +2,10 @@
 
 Newest first. One paragraph per decision: what was decided, why, and what would reverse it.
 
+## 2026-12-25 — ParityQuant v2 pilot moves from Kaggle to Modal (before any pilot run)
+
+The owner proposed Modal in place of waiting for the Kaggle quota. Arms, run IDs, seeds and decision rule are unchanged (entry of 2026-12-24). **Different:** one T4 per quantized model on Modal, and torch 2.15.0 for all 11 models in place of 2.16.0, which also matches the FP16 reference rows. **Cost control:** the W3 minimax seed-0 model runs first, to measure the unmeasured solve time. The other 10 start only if the projected total stays under 10 USD. That first model is an ordinary pilot model and is kept; its scores do not affect whether the rest run.
+
 ## 2026-12-25 — Audit draft: reference list generated from one BibTeX file; release and AI-assistance statements
 
 **References.** `docs/preprint/references.bib` holds 40 entries, and `scripts/build_references.py` writes the list in the draft. A test fails when a cited paper has no entry, an entry is never cited, or the list is out of date. Metadata was checked against the arXiv API, Crossref, Zenodo or the project's own citation text. From general knowledge and not from those sources: the ICLR 2023 venue of the MGSM paper and the last pages of Oaxaca (1973) and Blinder (1973). The cited name "MoE-XBench" was wrong; the paper calls it MoEXBench. **Release.** The results dataset is private, and making it public as it is would publish full Belebele and MGSM items with answers: the `lmeval-*` folder keeps them, and so does the repository history. Plan: a new, clean dataset repository without that text, CC BY-SA 4.0 like the benchmarks. Qwen2.5-3B-Instruct has a non-commercial research licence, unlike the 0.5B and 1.5B models (Apache 2.0). **Disclosure added.** The draft presented the two MGSM readers without saying that the human reader worked from Claude's translations and had help on three items (DECISIONS 2026-12-23). Section 4.6, the limitations and the new AI statement now say so. The owner still has to confirm the AI statement and the licence.
