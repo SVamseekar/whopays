@@ -44,3 +44,20 @@ def test_gradient_measures_average_windows_and_sum_layers():
     assert (row.B1_absolute_error, row.B2_fisher_error, row.B3_first_order) == (30, 40, 60)
     with pytest.raises(ValueError, match="incomplete"):
         check.gradient_measures(rows.iloc[1:], tokens)
+
+
+def test_changes_are_relative_to_energy_and_seed_agreement_finds_a_reversed_seed():
+    rows = []
+    for seed in (0, 1):
+        for i, lang in enumerate(CODES):
+            gain = i if seed == 0 else -i
+            rows.append({"seed": seed, "lang": lang, "calib_mix": "energy",
+                         "increase": 100.0, "A0_x": 50.0})
+            rows.append({"seed": seed, "lang": lang, "calib_mix": "minimax",
+                         "increase": 100.0 + gain, "A0_x": 50.0 + i})
+    table = check.changes(pd.DataFrame(rows))
+    assert table.loc[1, "increase"] == pytest.approx(0.01)
+    assert table.loc[1, "A0_x"] == pytest.approx(0.02)
+    agreement = check.seed_agreement(table)
+    assert agreement.loc["increase", "0-1"] == pytest.approx(-1)
+    assert agreement.loc["A0_x", "0-1"] == pytest.approx(1)

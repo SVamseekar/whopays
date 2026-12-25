@@ -26,6 +26,11 @@ cheaper, what was rejected and why, and what is queued. Numbers come from logged
 
 ## Passes
 
+### 2026-12-25: after the layer measure check
+- Measured: 3.3 h on a free Kaggle CPU session, 0 GPU-hours, for six models (RUN_LOG 33). It replaced a GPU pilot of a new layer-local target, which the check shows has no support.
+- Candidates. *Repeated work:* the mechanism paper starts from logged tables only. *Idle hardware:* CPU sessions for forward and backward passes at 1.5B, as here. *Cheaper measurement:* two windows instead of four, rejected: ranking verdicts differ between halves. *Cheaper method:* the gradient proxies for the probe backlog item get no support as a language ranking; as a ranking of layers they are untested. *Statistical efficiency:* measure how well an outcome agrees between seeds before setting a per-seed limit on it; here it agreed at only 0.17 to 0.62.
+- Next in queue: list which mechanism claims need new runs before planning any.
+
 ### 2026-12-25: after the ParityQuant v2 pilot
 - Measured: 3.96 USD and 1.4 h wall for 242 runs on Modal, one T4 per model (RUN_LOG 32). *Minimax* spends 728–741 s in solves per W3 model against 109–113 s for *pooled*; forward passes take 331–392 s in every arm.
 - Candidates. *Repeated work:* keep the 11 models' logged rows as fixed baselines for a fallback pilot on the same torch version, so only the new arm and new seeds need a GPU. *Idle hardware:* skip empty Modal phases, which hung the driver before the upload (done, `0807844`). *Cheaper measurement:* score FLORES only until the rule passes, since Belebele does not enter it. *Cheaper method:* check on logged layer errors whether a proxy ranks languages as the final NLL does before any GPU run; this pilot's proxy ranks them in reverse. *Statistical efficiency:* pair arms by seed, as here.

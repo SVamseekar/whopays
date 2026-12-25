@@ -2,6 +2,10 @@
 
 Newest first. One paragraph per decision: what was decided, why, and what would reverse it.
 
+## 2026-12-25 — Layer measure check: no per-layer measure passes, so ParityQuant goes to the mechanism paper (exploratory)
+
+Rule and measures were committed before computing (`5762581`); result and all numbers are in `docs/paper2/decisions/2026-12-25-layer-measure-check.md`. Six W3 models of the pilot, 11 languages, 196 layers; gradient measures from a Kaggle CPU run (RUN_LOG 33, torch 2.16.0, transformers 5.19.0, commit `af84c4f`). **Verdict:** none of the seven measures passes. The best, the squared first-order loss change (B3), ranks languages with a mean Spearman of 0.93 and puts Telugu first, but tokens per sentence alone reach 0.96. The lowest per-seed response is 0.36 to 0.50 for the gradient measures, against 0.6 needed. **Per token, Telugu loses least of all languages;** it is the worst language per sentence because its sentences have the most tokens (192 against 27 in English). **Caveat:** the outcome's own response agrees weakly between seeds (0.17 to 0.62), so the response limit was near the noise, and failing it does not show that the measures do not respond. The ranking condition against the token count fails without that problem. **Decision:** no further layer-local method; the consequence fixed in the note is the mechanism paper. **Reversal:** a method that weights languages by their loss in the finished model is not covered by this check. It would need a rule and new seeds fixed first, and has to beat the act-order pooled baseline (44.1–45.9 nats for Telugu).
+
 ## 2026-12-25 — ParityQuant v2 pilot: NO-GO. Layer-local minimax makes the worst language worse (exploratory)
 
 RUN_LOG 32: Qwen2.5-1.5B, 11 quantized models, 242 runs, torch 2.15.0, transformers 5.19.0, Tesla T4, commit `a30431c`. Rule of 2026-12-24, computed by `pilot.decide`; all three checks fail. Values are held-out FLORES NLL increases per sentence over FP16, in nats. Telugu is the worst language in every model.

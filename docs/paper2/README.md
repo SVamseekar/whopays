@@ -1,6 +1,6 @@
 # Paper 2: ParityQuant
 
-Everything written for the method paper: quantization that lowers the loss of the worst-served language. The first allocator gave a preregistered negative result. A second method (v2, layer-local minimax) failed its exploratory pilot on 2026-12-25.
+Everything written for the method paper: quantization that lowers the loss of the worst-served language. The first allocator gave a preregistered negative result. A second method (v2, layer-local minimax) failed its exploratory pilot on 2026-12-25, and a [check of seven per-layer measures](decisions/2026-12-25-layer-measure-check.md) found none that could replace its target. The next step is a paper on the mechanism.
 
 | Path | What it is |
 | --- | --- |

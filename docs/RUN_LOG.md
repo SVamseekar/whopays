@@ -308,6 +308,11 @@ This is the timeline of every GPU run and of every check whose numbers someone m
 - Both drivers hung after printing `evaluate: 0 chunks`, before the upload. The results were pushed with `push_results` directly. `scripts/modal_run.py` now skips an empty phase (`0807844`); not yet confirmed on a run.
 - Verdict: **NO-GO** (DECISIONS 2026-12-25). Tables: `docs/paper2/figures/pq2_pilot_*.csv`, written by `scripts/pq2_pilot_report.py`.
 
+### 33. 2026-12-25, Kaggle, CPU only: per-layer measures on the pilot's W3 models
+- Notebook 13 at `af84c4f`, kernel version 18; torch 2.16.0+cu132 on CPU, transformers 5.19.0, no GPU quota used. Weights of the six W3 *energy* and *minimax* models came from a private HF repository. Four rounds per seed, 06:37 to 09:33 UTC, 15 to 17 minutes per round; 3.3 h by the log against the 10 h limit.
+- Outcome: complete. 12 files, 51,744 rows (6 models, 11 languages, 4 windows, 196 layers), no missing values. As a check, the relative error recomputed here correlates at 0.99 with the one logged during quantization (ratio 0.89 to 1.08; other text windows).
+- Verdict: **no measure passes** (`docs/paper2/decisions/2026-12-25-layer-measure-check.md`, DECISIONS). The rows are kept locally in `runs/kaggle/13_layer_measures/20261225T093459Z/`, not on HF.
+
 ## Results dataset snapshot (2026-11-13)
 
 Superseded: on 2026-12-23 the dataset holds `DONE` for all 858 audit and 308 replication runs, and none of the speed runs. On 2026-12-24 all 264 speed runs are done too (the plan dropped from 308 with the ninth amendment).

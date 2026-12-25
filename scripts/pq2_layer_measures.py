@@ -4,7 +4,8 @@
 
 `--scored` adds measures B1 to B3 from the parquet files of notebook 13. The measures and the
 rule are fixed in docs/paper2/decisions/2026-12-25-layer-measure-check.md. Writes
-docs/paper2/figures/pq2_measures_{values,verdict}.csv.
+docs/paper2/figures/pq2_measures_{values,verdict,changes}.csv. The changes table was added after the
+verdict and decides nothing.
 """
 from __future__ import annotations
 
@@ -54,6 +55,24 @@ def verdict(values: pd.DataFrame) -> pd.DataFrame:
     table["more_than_size"] = table.rank_mean >= control
     table["passes"] = table.ranking & table.response & table.more_than_size
     return table
+
+
+def changes(values: pd.DataFrame) -> pd.DataFrame:
+    """Relative change from *energy* to *minimax* per seed and language: outcome and measures."""
+    names = ["increase", *(c for c in values if c[:1] in "AB" and c[1:2].isdigit())]
+    wide = values.pivot(index=["seed", "lang"], columns="calib_mix", values=names)
+    table = pd.DataFrame({c: wide[c].minimax / wide[c].energy - 1 for c in names})
+    return table.reindex(pd.MultiIndex.from_product(
+        [sorted(values.seed.unique()), CODES], names=["seed", "lang"])).reset_index()
+
+
+def seed_agreement(table: pd.DataFrame) -> pd.DataFrame:
+    """Spearman correlation of each column's changes between two seeds, over the languages."""
+    seeds = sorted(table.seed.unique())
+    wide = table.pivot(index="lang", columns="seed")
+    return pd.DataFrame({f"{a}-{b}": {c: wide[c][a].corr(wide[c][b], method="spearman")
+                                      for c in table.columns.drop(["seed", "lang"])}
+                         for i, a in enumerate(seeds) for b in seeds[i + 1:]})
 
 
 def block_costs() -> pd.DataFrame:
@@ -125,6 +144,12 @@ def main() -> None:
     result = verdict(values)
     result.to_csv(OUT / "pq2_measures_verdict.csv", index=False)
     print(result.round(3).to_string(index=False))
+    change = changes(values)
+    change.to_csv(OUT / "pq2_measures_changes.csv", index=False)
+    means = change.groupby("lang").mean().drop(columns="seed")
+    print("changes: agreement between seeds, then of the seed means with the outcome")
+    print(seed_agreement(change).round(3).to_string())
+    print(means.corr(method="spearman").increase.round(3).to_string())
 
 
 if __name__ == "__main__":
