@@ -155,7 +155,9 @@ experiment is authorized by a passing unit test alone.
   - [x] CPU: loss per token against sentence length; loss per byte and per character (2026-12-25, `docs/paper2/decisions/2026-12-25-length-and-units.md`). Length share of Telugu's gap unresolved: 0.31 [0.05, 0.55].
   - [x] Rules of runs A (act-order) and B (minimax on error × tokens) fixed before any run (`docs/paper2/decisions/2026-12-25-mechanism-runs.md`).
   - [x] Run A and B on Modal (165 runs, RUN_LOG 34): A CONFIRMED, B SUPPORTED, 2026-12-25.
-  - [ ] Owner's decisions: a second model for the mechanism paper; a preregistered method test of token weighting.
+  - [x] Preregister the method test of token weighting: H5, tenth amendment, 2026-12-25.
+  - [ ] Build H5's runs: *token_share* and *fixed_mean* arms, FLORES dev scoring with FP16 reference, `configs/` job list (32 models), report script. Then launch on Modal (about 12 USD).
+  - [ ] Owner's decision: a second model for the mechanism paper.
   - [ ] Draft sections 3 to 5 of the mechanism paper. A second model (run C) needs the owner's decision.
   - [x] CPU: `parityquant/langgptq.py` (per-language Hessians in one sequential pass, mixing, energy normalization, envelope, layer-local minimax, output Fisher), `parityquant/explore.py`, `scripts/m1_langgptq.py`; tested on the tiny model (equal mix equals pooled GPTQ).
   - [ ] M1 0.5B diagnostics (exploratory): Hessian geometry, timing split, variants, layer-band ablation. Late-block ladder done (DECISIONS 2026-11-19): act-order is the large lever. Full-model runs are not logged.

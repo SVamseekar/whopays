@@ -329,3 +329,87 @@ so part of any speed difference would have come from the loop. Speed runs carry 
 their run IDs; IDs of all earlier runs are unchanged.
 
 **Unchanged.** H1–H4, languages, models, prompts, draft length, budgets and K1–K4.
+
+## Tenth amendment — 2026-12-25, a new hypothesis (H5), before any of its runs
+
+**Disclosure.** H4 was tested and falsified (RUN_LOG 16) and stays falsified. H5 is a new hypothesis
+about a different method, and it was formed after seeing results. Layer-local minimax on relative
+error failed its pilot (RUN_LOG 32). In a mechanism test on seeds 3 to 5 (RUN_LOG 34), the same
+procedure on error times tokens per sentence lowered the worst language's loss below act-order
+GPTQ by 2.6, 10.6 and 11.8 nats per sentence. That comparison was not planned. It raised the mean
+over languages by 1.3 nats, and eight languages lost. No accuracy was measured. Not seen: any
+model of the arms below at seeds 6 to 13, any loss on FLORES dev, any Belebele score of a
+token-weighted model, and any model of the two fixed mixes.
+
+**H5.** On Qwen2.5-1.5B-Instruct at 3 bits, layer-local minimax on error times tokens per sentence
+gives the worst of 11 languages a smaller loss than act-order GPTQ with an equal mix, and than
+fixed language mixes that do not adapt to the layer, without a larger loss of reading accuracy.
+
+**Arms.** All use act-order GPTQ, 3 bits, group 128, and the same 128 multilingual calibration
+windows within a seed. The last three rescale each language's Hessian to equal output energy.
+
+| Arm | Language weights |
+| --- | --- |
+| *pooled* (baseline) | one Hessian over all windows |
+| *token_share* | the same in every layer, proportional to tokens per sentence |
+| *fixed_mean* | the same in every layer, equal to the method's own average weights at seeds 3 to 5 |
+| *minimax_tokens* (method) | per layer, recipe of RUN_LOG 34 unchanged |
+
+| Weight | en | de | fr | es | ru | zh | ja | th | bn | sw | te |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| *token_share* | .0382 | .0594 | .0600 | .0580 | .0680 | .0397 | .0542 | .0973 | .1911 | .0732 | .2610 |
+| *fixed_mean* | .0279 | .0424 | .0429 | .0388 | .0412 | .0275 | .0364 | .0997 | .2800 | .0304 | .3328 |
+
+Weights are divided by their sum. *fixed_mean* is the hardest rival: it knows which languages the
+method favours and lacks only the choice per layer.
+
+**Data.** Calibration seeds 6 to 13, eight per arm, 32 models. Loss: all 997 sentences of FLORES-200
+*dev*, which no run of ours has scored; devtest has been used to form H5 and is not used again.
+A language's loss is its mean increase in NLL per sentence over FP16, scored on the same stack.
+Accuracy: Belebele, 900 items per language, letter-prior calibrated
+(`tasks.belebele.calibrated_accuracy`), averaged over the eight languages whose FP16 accuracy
+exceeds 60% (en, de, fr, es, ru, zh, ja, th). Telugu, Bengali and Swahili are near chance in FP16
+and cannot show a loss.
+
+**Rule** (`parityquant.method_test.decide`). For each seed, a model's worst loss is the largest of its
+11 languages. Differences are paired by seed, with t intervals over the eight seeds.
+
+1. **Worst language.** The 95% interval of *pooled* minus *minimax_tokens* in worst loss lies above 0.
+2. **Layer choice.** The same holds against *token_share* and against *fixed_mean*, each.
+3. **Accuracy.** The one-sided 95% lower bound of the method's accuracy minus *pooled*'s is above −3
+   points.
+4. **Price.** The method's mean loss over 11 languages exceeds *pooled*'s by at most 2.1 nats on
+   average.
+
+| Outcome | Condition | What the paper may say |
+| --- | --- | --- |
+| METHOD | 1 to 4 hold | H5 is supported for this model at 3 bits |
+| NO_LAYER_GAIN | 1, 3 and 4 hold, 2 does not | No evidence that choosing weights per layer adds anything. H5 is not supported and no method is claimed |
+| NEGATIVE | 1, 3 or 4 fails | H5 is not supported. Published as a negative result |
+
+METHOD needs every condition, so no correction for multiple tests is applied. A fixed mix may be
+recommended only if it meets conditions 1, 3 and 4 itself; that finding is labelled secondary.
+
+**Why these limits.** Eight seeds give 98% power for condition 1 if the gain is the 8.3 nats seen,
+with its standard deviation of 5.0, and 68% for a gain of 5 nats. The seen gain is probably too
+high, because it prompted this test. No difference between the method and the fixed mixes is known,
+so condition 2 may fail for lack of power; a failure is reported as no evidence, not as equality.
+For condition 3, H4 allowed one point. With the seed spread of the pilot (3.2 points), eight seeds
+would confirm one point with a power of 20% and three points with 77%, if the true loss is zero.
+The wider margin is a real weakening against H4 and is stated wherever the result is. For
+condition 4, 2.1 nats is 10% of *pooled*'s mean loss at seeds 0 to 5.
+
+**Conduct.** All 32 models are made before any is analysed. No interim look, no added seed, no tuning.
+A failed run is repeated with the same configuration. With a run missing the outcome is
+INCOMPLETE. If the FP16 loss on dev differs from devtest in a way that suggests a data fault, the
+fault is fixed before quantized scores are read. Compute: Modal T4, one commit and one stack for
+every run.
+
+**Reported whatever the outcome.** All 11 languages for every arm and seed; which languages pay; loss
+per token and per character; raw accuracy; each condition's interval; intervals that also resample
+sentences.
+
+**After METHOD.** Claims stay at this model and 3 bits. 4 bits and a second model need a further
+amendment before their runs.
+
+**Unchanged.** H1 to H4 and their verdicts, K1 to K4, and every earlier grid.

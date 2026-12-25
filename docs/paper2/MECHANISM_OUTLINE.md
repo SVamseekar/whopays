@@ -118,6 +118,6 @@ The 3.5-bit minimax allocation has low NLL loss and chance-level Belebele accura
 | ~~Run B~~ | Done 2026-12-25: SUPPORTED (3.3) | | 3.38 USD for both |
 | Run C | Units, layer error and minimax on a second model | Whether the finding is more than one model | Not estimated; needs the owner's decision |
 
-**Order:** the owner's decision on run C; drafting of sections 3 to 5 can start now. A method test of token weighting is a separate question: it needs a preregistration amendment, new seeds and a fixed mix with the same average weights as a baseline.
+**Order:** the owner's decision on run C; drafting of sections 3 to 5 can start now. A method test of token weighting is a separate question, preregistered as H5 (tenth amendment, 2026-12-25).
 
 **Venue.** With one model: a workshop or Findings. With run C: main conference is realistic.

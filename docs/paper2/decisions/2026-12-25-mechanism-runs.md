@@ -107,4 +107,4 @@ Sections 1 to 5 are unchanged. RUN_LOG 34: 165 of 165 runs, commit `7ea5838`, to
 
 The causal wording held back in the outline may now be used in this form: *with the procedure fixed, the unit of the layer error decides whether Telugu is protected or harmed.* Limits: one model, W3, NLL only.
 
-A method test is possible again. It would need its own rule, new seeds, and as baselines *pooled* and a fixed mix with the same average language weights; the preregistration would be amended first. That is a separate decision.
+A method test is possible again. It would need its own rule, new seeds, and as baselines *pooled* and a fixed mix with the same average language weights; the preregistration would be amended first. That is a separate decision. *(Taken the same day: H5, tenth amendment.)*
