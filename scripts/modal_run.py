@@ -135,6 +135,8 @@ def main() -> int:
         failed = 0
         for phase, chunks in (("quantize", first), ("evaluate", rest)):
             print(f"{phase}: {len(chunks)} chunks")
+            if not chunks:  # `map` over an empty list never returned (2026-12-25)
+                continue
             payload = [[c.model_dump(mode="json") for c in chunk] for chunk in chunks]
             kwargs = {"sync": not args.no_sync, "push": args.push_each}
             for results in modal_app.run_jobs.map(payload, kwargs=kwargs,
