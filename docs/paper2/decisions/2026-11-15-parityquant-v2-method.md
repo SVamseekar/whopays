@@ -24,7 +24,7 @@ a fixed bit budget in dense multilingual LLMs, using calibration data only.
 | --- | --- | --- |
 | Layer sensitivity differs by language (K2 PASS, min Spearman 0.420, te–zh) | RUN_LOG 15 | Motivation: one allocation cannot be best for all languages |
 | Additive single-block model breaks with 2-bit blocks (observed/predicted 1.3–3.8) | DECISIONS 2026-11-14 | Explains the v1 failure; v2 must not rely on it |
-| NLL gains need not become accuracy (3.5-bit minimax at chance on Belebele) | `docs/preprint/PARITYQUANT_NEGATIVE.md` | v2's confirmatory test must include accuracy |
+| NLL gains need not become accuracy (3.5-bit minimax at chance on Belebele) | `docs/paper2/PARITYQUANT_NEGATIVE.md` | v2's confirmatory test must include accuracy |
 | GPTQ seed spread 5–7 nats (Telugu), 0.8–4.9 Belebele points | adversarial review 2026-11-14; RUN_LOG 20 | v2 must evaluate over several GPTQ seeds |
 | Calibration language moves results (multi vs en: en −3, ru +2 points) | RUN_LOG 20 | Direct evidence that calibration weights are a lever |
 | Own GPTQ with per-module Hessian hooks | `src/whopays/quant/fakequant.py`, `quant/gptq.py` | Per-language Hessians are a small change |
@@ -112,7 +112,7 @@ preregistered or run yet.
 - **Risk:** arXiv 2611.11079 finds single-pass GPTQ responds weakly to calibration data across task families at 3 bits. Our replication data says language is different: English versus multilingual calibration moves Telugu's 3-bit held-out increase from 200.4 to 85.4 nats and 4-bit from 65.5 to 38.4. A one-model pilot tests this first.
 - **Second arm:** "Saturation Makes Quantization Error Additive" (arXiv 2607.12266) reports additivity at 4 bits; our v1 maps were super-additive only with 2-bit blocks. A width-capped allocator (widths {3, 4, 8}) can therefore use the measured profile; it is a new, preregistered arm, not a re-test of v1.
 - **Pilot (proposed):** 1.5B, W3, seed 0: equal mix versus ParityGPTQ (5 rounds), held-out FLORES and Belebele. About 1.5–2 T4-hours; Modal about 1.5–2 USD or a Kaggle session after the quota reset.
-- Full corpus: `docs/literature/parityquant-v2.md`.
+- Full corpus: `docs/paper2/literature/parityquant-v2.md`.
 
 ## Revision (2026-11-18): lead changed to layer-local minimax inside GPTQ
 

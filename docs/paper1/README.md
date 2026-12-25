@@ -13,4 +13,4 @@ Everything written for *Who pays for faster inference? A per-language audit of L
 
 Some files serve both papers and stay where they are: [preregistration](../../PREREGISTRATION.md), [decision log](../DECISIONS.md), [run log](../RUN_LOG.md) and [research context](../RESEARCH_CONTEXT.md). The public dataset is [whopays-audit](https://huggingface.co/datasets/Heavy-Dervish1205/whopays-audit); its card and licence are in [release/audit/](../../release/audit/).
 
-Paper 2 (ParityQuant) is not in this folder. That includes [the negative result of the first allocator](../preprint/PARITYQUANT_NEGATIVE.md).
+Paper 2 (ParityQuant) is not in this folder. That includes [the negative result of the first allocator](../paper2/PARITYQUANT_NEGATIVE.md).

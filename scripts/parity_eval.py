@@ -3,7 +3,7 @@
     python scripts/parity_eval.py 1.5B            # pulls runs from HF into results/
     python scripts/parity_eval.py 1.5B --no-pull  # uses runs already under results/
 
-Writes docs/figures/parityquant_<size>_{h4,languages,bits_to_parity}.csv and prints the H4
+Writes docs/paper2/figures/parityquant_<size>_{h4,languages,bits_to_parity}.csv and prints the H4
 table, the K3 verdict and all-language tables. Uses the cached `hf auth login` token; an
 invalid `HF_TOKEN` in the environment is ignored. Runs on the M1 (statistics only).
 """
@@ -60,7 +60,7 @@ def main() -> int:
     worst = increases.groupby(["budget", "method"]).increase.max().rename("worst").reset_index()
     curve = bits_to_parity(worst)
 
-    out = ROOT / "docs" / "figures"
+    out = ROOT / "docs" / "paper2" / "figures"
     table.to_csv(out / f"parityquant_{args.size}_h4.csv", index=False)
     increases.to_csv(out / f"parityquant_{args.size}_languages.csv", index=False)
     curve.to_csv(out / f"parityquant_{args.size}_bits_to_parity.csv", index=False)

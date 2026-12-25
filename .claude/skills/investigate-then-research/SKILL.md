@@ -26,7 +26,8 @@ Never jump from a symptom to a fix. Work through these steps in order and show t
 
 - Follow `.claude/skills/researching-design-choices/references/literature-protocol.md`:
   scholarly API first, snowball, both sides searched, deciding sources read in full,
-  evidence graded, citations checked, corpus saved to `docs/literature/`.
+  evidence graded, citations checked, corpus saved to `docs/paper1/literature/` (audit) or
+  `docs/paper2/literature/` (ParityQuant).
 - Library behaviour: read the source at the pinned version, plus its issue tracker for the
   symptom.
 - Answer three questions: what is standard practice, what are the known failure modes, and what

@@ -222,7 +222,7 @@ widths at budgets 3.0 and 4.0, and the K2 sensitivity profile (`probe-6f52db8b40
 sentences per language), which is the allocator's input. The reason for this amendment was seen
 in that profile: in the original per-token units, Telugu and Bengali rank 11th and 10th of 11 by
 4-bit summed sensitivity because their FLORES sentences need about 191 and 140 tokens against
-English's 29. The research record is docs/decisions/2026-11-13-h4-degradation-metric.md.
+English's 29. The research record is docs/paper2/decisions/2026-11-13-h4-degradation-metric.md.
 
 **Allocator unit.** The sensitivity s(l, j, b) is the increase in total NLL per parallel FLORES
 sentence (nats per sentence): the profiled per-token increase of each text half times that

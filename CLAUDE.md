@@ -9,7 +9,7 @@ This is a research codebase with two parts.
 1. **WhoPays.** An audit of how LLM inference optimizations change quality and speed differently across 11 languages, with each gap attributed to a layer. The optimizations are weight quantization, KV-cache compression and speculative decoding.
 2. **ParityQuant.** A mixed-precision quantizer that minimizes the *worst* language's degradation at a fixed average bit-width.
 
-The full spec is `docs/PRD.md`. Research context and novelty boundaries are in `docs/RESEARCH_CONTEXT.md`. Everything written for the audit paper is in `docs/paper1/`; new tables, notes and literature for it go there. Decisions already made are in `docs/DECISIONS.md`; don't relitigate them without saying so.
+The full spec is `docs/PRD.md`. Research context and novelty boundaries are in `docs/RESEARCH_CONTEXT.md`. Everything written for the audit paper is in `docs/paper1/` and for ParityQuant in `docs/paper2/`; new tables, decision notes and literature go in the folder of their paper. Decisions already made are in `docs/DECISIONS.md`; don't relitigate them without saying so.
 
 Owner: Soura Vamseekar Marti (GitHub: SVamseekar; Hugging Face: Heavy-Dervish1205). He prefers brief, direct communication and expects you to make technical calls and flag gaps proactively.
 

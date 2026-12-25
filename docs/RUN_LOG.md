@@ -156,8 +156,8 @@ This is the timeline of every GPU run and of every check whose numbers someone m
 - Kernel `souramarti/whopays-runner` version 5, status `COMPLETE`. Session about 5.2 h, with 18,797 s from start to the K2 line. Blocks took about 640 s each, and the final projection was 5.12 h. No HF rate-limit waits occurred: the background upload thread committed about every 10 min.
 - The log shows `secret HF_TOKEN not available (ConnectionError)` from the first secret source. The private-dataset fallback supplied the token, and the profile is complete on HF: `probe-6f52db8b4007`, 2,464 rows, all at `4ac29ab`.
 - **K2: PASS.** `min_spearman` 0.420 (te, zh), limit ≤ 0.9. `split_half_min` 0.806 (es), about 0.892 after Spearman-Brown correction, so the `noise_limited` flag is still true under its rule, by 0.008.
-- Corrected split-half reliability for all 11 languages: es 0.892, ru 0.899, en 0.900, ja 0.905, de 0.912, zh 0.928, th 0.948, fr 0.949, sw 0.952, bn 0.985, te 0.985 (`docs/figures/k2_probe500_reliability.csv`).
-- Disattenuation (M1 analysis): each pairwise Spearman divided by the geometric mean of the two languages' reliabilities. 45 of 55 pairs stay below 0.9. Lowest: te–zh 0.44, en–te 0.50, bn–en 0.53, bn–zh 0.55, en–sw 0.56. Bengali and Telugu share a profile (0.89), as do Russian and Thai (0.91). Full matrix: `docs/figures/k2_probe500_pairwise.csv`.
+- Corrected split-half reliability for all 11 languages: es 0.892, ru 0.899, en 0.900, ja 0.905, de 0.912, zh 0.928, th 0.948, fr 0.949, sw 0.952, bn 0.985, te 0.985 (`docs/paper2/figures/k2_probe500_reliability.csv`).
+- Disattenuation (M1 analysis): each pairwise Spearman divided by the geometric mean of the two languages' reliabilities. 45 of 55 pairs stay below 0.9. Lowest: te–zh 0.44, en–te 0.50, bn–en 0.53, bn–zh 0.55, en–sw 0.56. Bengali and Telugu share a profile (0.89), as do Russian and Thai (0.91). Full matrix: `docs/paper2/figures/k2_probe500_pairwise.csv`.
 - Agreement with the 100-sentence profile, Spearman per language at 4 bits: 0.86 (de, zh) to 0.97 (bn).
 - Log: `runs/kaggle/03_sensitivity_probe/20261113T134448Z/whopays-runner.log` (local, gitignored).
 
@@ -169,7 +169,7 @@ This is the timeline of every GPU run and of every check whose numbers someone m
 - About 10.7 of those GPU-hours were idle. Eleven HTTP 429 responses on the per-run HF commit (`run.py`, `pusher(force=True)` in the worker thread) each made a worker sleep about an hour (5 on GPU 0, 6 on GPU 1). Fix planned: bulk background commits for Kaggle grids.
 - Result (confirmatory, H4 under the sixth amendment): **K3 NEGATIVE_RESULT**. Worst-language (Telugu) held-out FLORES NLL increase per sentence, minimax against the best baseline (the average objective): +1.50 nats [0.06, 2.98] at 3.0 bits, −1.89 [−2.69, −1.20] at 3.5, −2.23 [−2.70, −1.80] at 4.0. Both sensitivity-aware maps cut Telugu's increase against uniform-multi (85.4 / 56.0 / 38.4).
 - Belebele accuracy (secondary): at 3.5 bits the minimax model is at chance in all 11 languages (20.9–26.0%). At 4.0 bits both allocators trail uniform by 3–11 points in the high-resource languages. The 3.5-bit minimax map has four middle blocks at 2 bits (9, 12, 13, 14); the average map has one. Under investigation (DECISIONS 2026-11-14).
-- Tables: `docs/figures/parityquant_1.5B_{h4,languages,bits_to_parity}.csv` from `scripts/parity_eval.py 1.5B`.
+- Tables: `docs/paper2/figures/parityquant_1.5B_{h4,languages,bits_to_parity}.csv` from `scripts/parity_eval.py 1.5B`.
 - Log: `runs/kaggle/06_parityquant_eval/20261114T053729Z/whopays-runner.log` (local, gitignored).
 
 ### 17. 2026-11-14, Modal T4: MGSM batch gate at `22993ed`

@@ -41,7 +41,7 @@ reopen one); failed runs or gates (`investigate-then-research`); naming and styl
    result is seen. If a related result was already seen, disclose that in the amendment. Never
    pick an option because it makes a seen result pass.
 7. **Record.**
-   - Full note: `docs/decisions/YYYY-MM-DD-<slug>.md` with: choice, options (as written in
+   - Full note: `docs/paper<1 or 2>/decisions/YYYY-MM-DD-<slug>.md` with: choice, options (as written in
      step 1), constraints, sources (title, URL, the exact claim or number used), decision,
      rejected options and why, what would reverse it.
    - One dated paragraph at the top of `docs/DECISIONS.md` linking the note.
@@ -59,7 +59,7 @@ reopen one); failed runs or gates (`investigate-then-research`); naming and styl
 | Sources read in full | 6–10 |
 | Distinct sources cited | 12, from 3+ types, all passed `litsearch.py check` |
 | Case against | searched for every option; stated if none found |
-| Corpus saved | `docs/literature/<topic>.md` |
+| Corpus saved | `docs/paper<1 or 2>/literature/<topic>.md` |
 | Prereg amendment if protocol changes | before the result is seen |
 
 ## Common mistakes

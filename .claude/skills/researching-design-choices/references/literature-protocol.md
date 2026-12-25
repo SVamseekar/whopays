@@ -83,7 +83,7 @@ the note is committed. Never cite a paper that was not opened.
 ## 8. Save the corpus for reuse
 
 Append the final candidate table (id, title, grade, one-line relevance) to
-`docs/literature/<topic>.md`. Next time, start from that file and only search for work newer
+`docs/paper<1 or 2>/literature/<topic>.md`. Next time, start from that file and only search for work newer
 than its date. This is the main efficiency saving: the same literature is never searched twice.
 
 ## Budgets

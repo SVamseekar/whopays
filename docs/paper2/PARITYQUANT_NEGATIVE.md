@@ -1,7 +1,7 @@
 # ParityQuant: a preregistered negative result
 
-Draft section for the audit paper. Wording follows the adversarial review of 2026-11-14
-(`docs/decisions/2026-11-14-parityquant-adversarial-review.md`). Every number comes from logged
+Written as a section of the audit paper; since 2026-11-15 it belongs to the ParityQuant paper. Wording follows the adversarial review of 2026-11-14
+(`docs/paper2/decisions/2026-11-14-parityquant-adversarial-review.md`). Every number comes from logged
 runs: RUN_LOG 15 (sensitivity probe) and 16 (evaluation, Kaggle T4×2, commit `2a7caef`). The
 tables regenerate with `python scripts/parity_eval.py 1.5B`. Setting throughout: Qwen2.5-1.5B-
 Instruct, GPTQ with fake quantization on a T4 in FP16, one GPTQ seed per bit map, 11 languages.
@@ -147,6 +147,6 @@ overlap the profile's sentences, so Belebele is not fully held out from the allo
 
 396 evaluation runs and 22 FP16 references on the HF dataset `Heavy-Dervish1205/whopays-results`
 (commit `2a7caef`); bit maps in `configs/parityquant_1.5B.allocations.json`; tables in
-`docs/figures/parityquant_1.5B_{h4,languages,belebele}.csv`. The replication grid's seed-0
+`docs/paper2/figures/parityquant_1.5B_{h4,languages,belebele}.csv`. The replication grid's seed-0
 uniform runs reproduce the ParityQuant uniform values from separate runs (Telugu 85.37 against
 85.38 nats at 3 bits; 38.35 against 38.36 at 4 bits).

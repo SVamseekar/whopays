@@ -4,7 +4,7 @@
 
 Status: the quality audit is complete (858 runs, Qwen2.5 1.5B and 3B, 11 languages); draft
 results are in [the audit draft](docs/paper1/AUDIT_DRAFT.md). The first ParityQuant allocator
-gave a [negative result](docs/preprint/PARITYQUANT_NEGATIVE.md), and a new method is being
+gave a [negative result](docs/paper2/PARITYQUANT_NEGATIVE.md), and a new method is being
 tested. The speed grid is complete (264 runs). See the [build plan](docs/BUILD_PLAN.md).
 
 ```bash
@@ -18,6 +18,7 @@ python -m whopays.cli hash configs/x.yaml  # print run IDs for a job list
 ```
 
 - Audit paper (draft, figures, tables, notes): [docs/paper1](docs/paper1/README.md)
+- ParityQuant paper (results, tables, notes): [docs/paper2](docs/paper2/README.md)
 - Spec: `docs/PRD.md`
 - Build order: `docs/BUILD_PLAN.md`
 - Decisions: `docs/DECISIONS.md`

@@ -1,6 +1,6 @@
 # Literature: ParityQuant v2 (worst-language post-training quantization)
 
-Saved 2026-11-15 for `docs/decisions/2026-11-15-parityquant-v2-method.md`. Found through OpenAlex
+Saved 2026-11-15 for `docs/paper2/decisions/2026-11-15-parityquant-v2-method.md`. Found through OpenAlex
 (`litsearch.py`, IDs verified) and web search. Grade A = full text read; B = abstract.
 
 ## Closest prior art (must cite and contrast)
@@ -72,7 +72,7 @@ with an answer-letter Fisher (DECISIONS 2026-11-18). Nearest neighbours and how 
 | B | Language-Conditional Dequantization, [arXiv 2608.11786](https://arxiv.org/abs/2608.11786) | Per-language rank-2 LoRA on INT3; closes 63.5–69.1% of non-English perplexity gap but 17–28% of the GlobalMMLU gap | Post-hoc adapters and routing; its perplexity-versus-accuracy split matches ours |
 
 Checked on 2026-11-18 against the pages (abstract or body text). Corrections to claims in the
-owner's external strategy report (`docs/ParityQuant Novelty and Method Strategy.docx`):
+owner's external strategy report (`docs/paper2/ParityQuant Novelty and Method Strategy.docx`):
 2608.11786 does not find the same late hotspot band across models (Qwen2.5-3B blocks 18–30,
 Llama-3.2-3B blocks 7–14); 2607.12266 measures 4-bit weight-and-activation precisions, not
 "≥ 3 bits"; 2611.11079's "+0.06 pp" is a pooled iterative-versus-single-pass contrast, not a
