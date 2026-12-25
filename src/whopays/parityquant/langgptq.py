@@ -113,7 +113,8 @@ def minimax_quantize(w: torch.Tensor, hessians: Hessians, *, bits: int, group_si
                      disparity: float | None = None, normalize: bool = True,
                      envelope: float = 0.0,
                      row_weights: Mapping[str, torch.Tensor] | None = None,
-                     act_order: bool = False) -> MinimaxResult:
+                     act_order: bool = False,
+                     language_scale: Mapping[str, float] | None = None) -> MinimaxResult:
     """GPTQ on a λ-mixed Hessian, with up to `steps` worst-language reweighting rounds.
 
     Round t quantizes with H(λ_t) and scores each language's relative error. The next λ is
@@ -121,23 +122,28 @@ def minimax_quantize(w: torch.Tensor, hessians: Hessians, *, bits: int, group_si
     early when max r / mean r falls below `disparity`. Returns the iterate with the smallest
     maximum error (round 0 is the uniform mix, so the result is never worse than it on the
     calibration data).
+
+    `language_scale` multiplies each language's error when the worst one is chosen and when
+    iterates are compared (for example tokens per sentence). Reported errors stay unscaled.
     """
     langs = list(hessians)
+    scale = {lang: 1.0 if language_scale is None else language_scale[lang] for lang in langs}
     lam = dict.fromkeys(langs, 1.0 / len(langs))
-    best, solves, history = None, 0, []
+    best, least, solves, history = None, float("inf"), 0, []
     for t in range(steps + 1):
         q = quantize_weight(w, mix(hessians, lam, w, normalize=normalize, envelope=envelope),
                             bits, group_size, act_order=act_order)
         solves += 1
         err = relative_errors(w, q, hessians, row_weights)
         history.append(err)
-        if best is None or max(err.values()) < max(best.errors.values()):
-            best = MinimaxResult(q, dict(lam), err, 0)
-        mean = sum(err.values()) / len(err)
+        harm = {lang: err[lang] * scale[lang] for lang in langs}
+        if best is None or max(harm.values()) < least:
+            best, least = MinimaxResult(q, dict(lam), err, 0), max(harm.values())
+        mean = sum(harm.values()) / len(harm)
         if t == steps or mean <= 0 or (disparity is not None
-                                       and max(err.values()) / mean < disparity):
+                                       and max(harm.values()) / mean < disparity):
             break
-        raw = {lang: lam[lang] * float(torch.exp(torch.tensor(eta * err[lang] / mean)))
+        raw = {lang: lam[lang] * float(torch.exp(torch.tensor(eta * harm[lang] / mean)))
                for lang in langs}
         total = sum(raw.values())
         lam = {lang: (1 - anchor) * raw[lang] / total + anchor / len(langs) for lang in langs}
@@ -264,7 +270,8 @@ def quantize_by_language(model, bits, batches_by_lang: Mapping[str, list], *,
                          normalize: bool = True, envelope: float = 0.0,
                          row_weights: Mapping[str, Mapping[str, torch.Tensor]] | None = None,
                          quantize: bool = True, solve_device: str | None = None,
-                         on_module: Callable | None = None, act_order: bool = False) -> dict:
+                         on_module: Callable | None = None, act_order: bool = False,
+                         language_scale: Mapping[str, float] | None = None) -> dict:
     """Sequential block-by-block GPTQ with one input stream per language.
 
     Mirrors `quant.fakequant._gptq_blocks` (true-sequential stages, outputs of each
@@ -328,7 +335,8 @@ def quantize_by_language(model, bits, batches_by_lang: Mapping[str, list], *,
                                            steps=steps, eta=eta, anchor=anchor,
                                            disparity=disparity, normalize=normalize,
                                            envelope=envelope, row_weights=rows,
-                                           act_order=act_order)
+                                           act_order=act_order,
+                                           language_scale=language_scale)
                     _sync(device)
                     timing["solve_s"] += time.perf_counter() - t0
                     errors[n], weights[n] = res.errors, res.weights
@@ -351,7 +359,7 @@ def quantize_by_language(model, bits, batches_by_lang: Mapping[str, list], *,
 
 def apply_mix(model, bits, batches_by_lang: Mapping[str, list], mix_name: str, *,
               group_size: int = 128, act_order: bool = False) -> dict:
-    """`fakequant.apply` for `calib_mix` "energy" or "minimax": same summary fields.
+    """`fakequant.apply` for every `calib_mix` but "pooled": same summary fields.
 
     `layer_error` is the mean over languages; the values per language, the chosen weights and
     the number of solves are kept beside it.

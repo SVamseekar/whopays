@@ -145,6 +145,20 @@ def pq2_pilot_grid(models: Sequence[str] = (QWEN["1.5B"],), seeds: Sequence[int]
             for m in models for w, mix, seed in cells for t in ("belebele", "flores_nll")]
 
 
+def mechanism_grid(models: Sequence[str] = (QWEN["1.5B"],), seeds: Sequence[int] = (3, 4, 5),
+                   ) -> list[dict]:
+    """Two tests for the mechanism paper (decision note 2026-12-25-mechanism-runs): W3, FLORES.
+
+    Run A: the equal mix with and without act-order. Run B: from *energy*, the same minimax
+    steps on relative error and on error times tokens per sentence. Seeds are new.
+    """
+    arms = [("pooled", False), ("pooled", True), ("energy", True), ("minimax", True),
+            ("minimax_tokens", True)]
+    return [{"model": m, "task": "flores_nll", "lang": "all", "weight": "w3_gptq",
+             "calib": "multi", "seed": seed, "calib_mix": mix, "act_order": act}
+            for m in models for seed in seeds for mix, act in arms]
+
+
 def scale_grid(models: Sequence[str] = (QWEN["7B"],)) -> list[dict]:
     """7B confirmation (exploratory): FP16 and W4 on Belebele and the first 30 MGSM items."""
     return [{"model": m, "task": t, "lang": "all", "limit": limit, **w}

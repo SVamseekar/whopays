@@ -65,7 +65,7 @@ def test_mix_options_are_hashed_and_older_runs_keep_their_ids():
     assert not {"act_order", "calib_mix", "mix_recipe"} & set(plain)
     keys = {RunConfig(**base, act_order=a, calib_mix=m).model_key()
             for a in (False, True) for m in ("pooled", *MIX_RECIPES)}
-    assert len(keys) == 6
+    assert len(keys) == 2 * (1 + len(MIX_RECIPES))
     with pytest.raises(ValueError, match="act_order"):
         RunConfig(model="m", task="belebele", lang="en", act_order=True)
     with pytest.raises(ValueError, match="calib_mix"):
@@ -99,7 +99,7 @@ def test_equal_mix_with_act_order_matches_pooled_act_order(tiny_model_dir):
         assert torch.allclose(a, b, atol=1e-5, rtol=0), name
 
 
-@pytest.mark.parametrize("mix", ["energy", "minimax"])
+@pytest.mark.parametrize("mix", ["energy", "minimax", "minimax_tokens"])
 def test_the_loader_runs_a_mix_from_shuffled_windows(tiny_model_dir, monkeypatch, mix):
     from whopays.models import loader
     from whopays.quant import calibration

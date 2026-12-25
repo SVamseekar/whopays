@@ -2,6 +2,10 @@
 
 Newest first. One paragraph per decision: what was decided, why, and what would reverse it.
 
+## 2026-12-25 — Mechanism runs A and B: arms and rules fixed before any run (exploratory)
+
+Full note: `docs/paper2/decisions/2026-12-25-mechanism-runs.md`; rules in `whopays.parityquant.mechanism`, tested on planted values. 15 models (Qwen2.5-1.5B, W3, equal multilingual calibration, new seeds 3 to 5), FLORES only, 165 runs, `configs/mechanism.yaml`, on Modal with torch 2.15.0. **Run A** repeats the unplanned act-order comparison. **Run B** runs the same layer minimax twice, once on relative error and once on error times tokens per sentence, so only the unit differs. An arm with relative error was added to the plan in the outline: without it, run B would show only that Telugu gains when it gets weight. Belebele is left out: it enters neither rule and took about two thirds of the pilot's scoring time. Projected 3.4 USD from logged rates, against about 3 in the outline.
+
 ## 2026-12-25 — Length and units: Telugu is least harmed only per token; how much of that is length stays unresolved (exploratory)
 
 Rule and estimator committed before computing (`5e6c894`); full result in `docs/paper2/decisions/2026-12-25-length-and-units.md`. Logged rows only, 512 parallel sentences, W3 act-order equal mix over three seeds. With content held fixed, loss grows with tokens to the power 0.90 [0.82, 0.985], so finer splitting lowers loss per token slightly. This explains 0.31 [0.05, 0.55] of Telugu's gap, against a limit of 0.5: **unresolved**. Without act-order the share is 0.67 [0.53, 0.81]. Per character Telugu is worst in 13 of 14 multilingual models; per byte Swahili (11) or German (3) is. Relative layer error runs against the loss in all units but the token. **Consequence:** the paper offers length as a partial explanation only. **Method note:** a first, linear estimator failed on planted data and was replaced before real sentences were analysed. **Reversal:** a second tokenizer or model in which the share is clearly above or below one half.

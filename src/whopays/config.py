@@ -37,10 +37,16 @@ LEGACY_CALIB_SOURCE = "flores_dev_sentences"
 # How GPTQ combines multilingual calibration (parityquant.langgptq). "pooled": one Hessian over
 # all windows, as in every run before 2026-12-24. "energy": per-language Hessians rescaled to
 # equal output energy, then averaged. "minimax": starting from "energy", reweight languages in
-# each layer towards the one with the largest relative output error.
-CalibMix = Literal["pooled", "energy", "minimax"]
-MIX_RECIPES = {"energy": {"steps": 0, "normalize": True},
-               "minimax": {"steps": 3, "eta": 1.0, "anchor": 0.1, "normalize": True}}
+# each layer towards the one with the largest relative output error. "minimax_tokens": the same
+# steps, but the error is multiplied by the language's tokens per sentence.
+CalibMix = Literal["pooled", "energy", "minimax", "minimax_tokens"]
+# Mean Qwen2.5 tokens of FLORES devtest sentences 0-499, which no evaluation uses (logged rows).
+TOKENS_PER_SENTENCE = {"en": 27.84, "de": 43.28, "fr": 43.68, "es": 42.25, "ru": 49.53,
+                       "zh": 28.96, "ja": 39.46, "th": 70.87, "bn": 139.24, "sw": 53.34,
+                       "te": 190.14}
+_MINIMAX = {"steps": 3, "eta": 1.0, "anchor": 0.1, "normalize": True}
+MIX_RECIPES = {"energy": {"steps": 0, "normalize": True}, "minimax": _MINIMAX,
+               "minimax_tokens": {**_MINIMAX, "language_scale": TOKENS_PER_SENTENCE}}
 KVPolicy = Literal["full", "quant4", "evict", "evict_share"]
 Task = Literal["belebele", "mgsm", "flores_nll"]
 
