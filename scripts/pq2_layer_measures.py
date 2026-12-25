@@ -1,12 +1,13 @@
 """Do per-layer error measures rank languages as the final loss does? (CPU, under a minute)
 
-    python scripts/pq2_layer_measures.py
+    python scripts/pq2_layer_measures.py [--scored DIR]
 
-Logged measures of docs/paper2/decisions/2026-12-25-layer-measure-check.md, which fixes the
+`--scored` adds measures B1 to B3 from the parquet files of notebook 13. Logged measures of docs/paper2/decisions/2026-12-25-layer-measure-check.md, which fixes the
 rule. Writes docs/paper2/figures/pq2_measures_{values,verdict}.csv.
 """
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -61,7 +62,23 @@ def block_costs() -> pd.DataFrame:
     return rows.pivot_table(index="layer", columns="lang", values="sensitivity")[list(CODES)]
 
 
+def gradient_measures(rows: pd.DataFrame, tokens: pd.Series) -> pd.DataFrame:
+    """B1 to B3 per model and language: mean over windows, sum over layers, times the tokens of
+    a held-out sentence. Every model needs the same layers in every window and language."""
+    size = rows.groupby(["calib_mix", "seed", "lang", "window"]).layer.nunique()
+    if size.nunique() != 1 or set(rows.lang) != set(CODES):
+        raise ValueError("incomplete round: layers or languages are missing")
+    total = (rows.groupby(["calib_mix", "seed", "lang", "layer"])[["B1", "B2", "B3"]].mean()
+             .groupby(["calib_mix", "seed", "lang"]).sum())
+    total = total.mul(tokens.reindex(total.index.get_level_values("lang")).to_numpy(), axis=0)
+    return total.rename(columns={"B1": "B1_absolute_error", "B2": "B2_fisher_error",
+                                 "B3": "B3_first_order"}).reset_index()
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scored", type=Path, help="folder with seed*-round*.parquet")
+    scored = parser.parse_args().scored
     jobs = [j for j in load_jobs(ROOT / "configs" / "pq2_pilot.yaml")
             if j.weight == "w3_gptq" and j.calib_mix != "pooled" and j.task == "flores_nll"]
     fp16 = [c for c in load_jobs(replication_grid())
@@ -91,6 +108,18 @@ def main() -> None:
         t["C1_tokens"], t["C2_fp16_nll"] = tokens, base.nll_sum
         tables.append(t.rename_axis("lang").reset_index().assign(calib_mix=mix, seed=seed))
     values = pd.concat(tables, ignore_index=True)
+    if scored:
+        rows = pd.concat([pd.read_parquet(p) for p in sorted(scored.glob("seed*-round*.parquet"))])
+        print(rows.groupby("seed").window.nunique().rename("rounds").to_string())
+        values = values.merge(gradient_measures(rows, base.n_tokens),
+                              on=["calib_mix", "seed", "lang"], validate="one_to_one")
+        # Half of the rounds against the other half: how much is window noise?
+        halves = [verdict(values.drop(columns=[c for c in values if c[0] == "B"]).merge(
+            gradient_measures(rows[rows.window % 2 == k], base.n_tokens),
+            on=["calib_mix", "seed", "lang"])) for k in (0, 1)
+            if (rows.window % 2 == k).any()]
+        for half in halves:
+            print(half[half.measure.str.startswith("B")].round(3).to_string(index=False))
     values.to_csv(OUT / "pq2_measures_values.csv", index=False)
     result = verdict(values)
     result.to_csv(OUT / "pq2_measures_verdict.csv", index=False)
