@@ -2,8 +2,9 @@
 
     python scripts/pq2_layer_measures.py [--scored DIR]
 
-`--scored` adds measures B1 to B3 from the parquet files of notebook 13. Logged measures of docs/paper2/decisions/2026-12-25-layer-measure-check.md, which fixes the
-rule. Writes docs/paper2/figures/pq2_measures_{values,verdict}.csv.
+`--scored` adds measures B1 to B3 from the parquet files of notebook 13. The measures and the
+rule are fixed in docs/paper2/decisions/2026-12-25-layer-measure-check.md. Writes
+docs/paper2/figures/pq2_measures_{values,verdict}.csv.
 """
 from __future__ import annotations
 
