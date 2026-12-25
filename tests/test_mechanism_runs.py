@@ -94,3 +94,14 @@ def test_unit_rule():
     assert me.decide_unit(_table(minimax=44), _weights())["verdict"] == "UNRESOLVED"
     assert me.decide_unit(_table(), _weights(tokens=0.05))["verdict"] == "MANIPULATION_FAILED"
     assert me.decide_unit(_table(), _weights().iloc[1:])["verdict"] == "INCOMPLETE"
+
+
+def test_arm_table_keeps_the_two_pooled_arms_apart():
+    def rows(weight, act, seed, nll):
+        return [dict(task="flores_nll", weight=weight, calib_mix="pooled", act_order=act,
+                     seed=seed, lang=c, item_id=f"i{i:04d}", nll_sum=nll)
+                for c in CODES for i in range(502)]
+    table = me.arm_table(pd.DataFrame(rows("fp16", None, 0, 10.0) + rows("w3_gptq", False, 3, 90.0)
+                                      + rows("w3_gptq", True, 3, 50.0)))
+    assert table.groupby("arm").increase.mean().to_dict() == {"plain": 80.0, "pooled": 40.0}
+    assert len(table) == 2 * len(CODES)
