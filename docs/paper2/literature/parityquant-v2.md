@@ -83,3 +83,22 @@ framework (OpenReview NJ6JEwvZn5). Do not cite these until read.
 
 One web search (2026-11-18, "minimax layer-wise reconstruction GPTQ per-group Hessian worst-case
 calibration") found no GPTQ variant that takes a worst case over calibration groups.
+
+## 2026-12-25 additions: the mechanism paper
+
+Ten OpenAlex queries, five web searches. Grade A = body text read; those marked * were checked directly on the page for the claim used, the others were read through a reading agent only.
+
+| Grade | Work | What it shows | Relation |
+| --- | --- | --- | --- |
+| A* | Xu et al., Understanding the Difficulty of Low-Precision PTQ, [IJCNN 2025](https://doi.org/10.1109/ijcnn64981.2025.11228337) | "Lack of correlation" between generalization and local quantization error; scatter plots, no coefficient; the gap is largest at int2 to int4 | General claim is theirs; no groups or languages |
+| A* | When Compression Scores Cannot Decide, [2608.02940](https://doi.org/10.48550/arxiv.2608.02940) (now read in full) | Hard-max worst-group KL 0.5193, 32.7% above pooled; predicted gains of 16% became losses of 6.0% and 7.7% | Closest backfire; pruning, data sources |
+| A* | Structure of Quantization Damage, [2609.01587](https://doi.org/10.48550/arxiv.2609.01587) | In Qwen3-8B, reconstruction error is negatively related to accuracy recovery across layers | Layers, not languages |
+| A | Signal–Noise Perspective, [2608.08188](https://doi.org/10.48550/arxiv.2608.08188) | **Dissenting:** module signal-to-noise orders settings consistently with retention (87% to 98%) | Local measures can work across settings; ours compares languages |
+| A | Activation Sensitivity, [2601.11663](https://doi.org/10.48550/arxiv.2601.11663) | Gradient-weighted error beats plain error; synthetic data only | Same idea as our B2 |
+| A | Apples to Apples, [EMNLP 2026](https://doi.org/10.18653/2026.emnlp-main.1724) | Sentence NLL is the least biased unit across languages | Supports the unit; no compression |
+| A* | Iakovenko and Dupont, [ESANN 2025](https://doi.org/10.14428/esann/2025.es2025-190) | LLaMA models under four quantizers; perplexity normalized by English token counts on FLORES+; Hindi or Ukrainian worst | Closest on units; does not compare units |
+| A | Calibrating Beyond English, [EACL 2026](https://doi.org/10.18653/v1/2026.eacl-long.223) | Calibration mix moves GPTQ perplexity by up to 3.52 points; no mention of act-order | Calibration share is not our claim |
+| A | Language-Conditional Dequantization, [2608.11786](https://doi.org/10.48550/arxiv.2608.11786) | Per-layer error hotspots by model; no layer numbers per language; no mention of act-order | Per-token perplexity ratio only |
+| B | Component Type, Not Reconstruction Error, [ICMLA 2026](https://doi.org/10.1109/icmla69890.2026.00026) | Title claim only; not read | Read before citing |
+
+Still to do before submission: read the ICMLA paper, search for act-order per language in library issues, and repeat the search in the week of submission.

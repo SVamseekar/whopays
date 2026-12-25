@@ -1,0 +1,64 @@
+arm,seed,unit,worst,least,tokens,layer_error
+"plain, bn",0,per_sentence,te,zh,0.6545454545454547,
+"plain, bn",0,per_token,de,bn,-0.17272727272727276,
+"plain, bn",0,relative,de,bn,0.045454545454545456,
+"plain, bn",1,per_sentence,te,en,0.6545454545454547,
+"plain, bn",1,per_token,de,bn,-0.11818181818181818,
+"plain, bn",1,relative,th,bn,0.09090909090909091,
+"plain, en",0,per_sentence,te,en,0.8454545454545455,
+"plain, en",0,per_token,ja,en,0.07272727272727274,
+"plain, en",0,relative,te,sw,0.6727272727272727,
+"plain, en",1,per_sentence,te,en,0.9090909090909091,
+"plain, en",1,per_token,th,en,0.18181818181818182,
+"plain, en",1,relative,bn,sw,0.6818181818181819,
+"plain, en",2,per_sentence,te,en,0.8363636363636365,
+"plain, en",2,per_token,th,en,0.08181818181818183,
+"plain, en",2,relative,bn,sw,0.5727272727272729,
+"plain, multi",0,per_sentence,te,en,0.9272727272727275,
+"plain, multi",0,per_token,zh,te,-0.8272727272727273,
+"plain, multi",0,relative,bn,sw,0.5818181818181819,
+"plain, multi",1,per_sentence,te,zh,0.9545454545454546,
+"plain, multi",1,per_token,de,te,-0.6727272727272727,
+"plain, multi",1,relative,ru,sw,0.46363636363636374,
+"plain, multi",2,per_sentence,te,en,0.9272727272727275,
+"plain, multi",2,per_token,de,te,-0.790909090909091,
+"plain, multi",2,relative,bn,sw,0.6272727272727273,
+"plain, te",0,per_sentence,th,en,0.6090909090909091,
+"plain, te",0,per_token,de,te,-0.27272727272727276,
+"plain, te",0,relative,th,te,0.05454545454545456,
+"plain, te",1,per_sentence,th,en,0.6090909090909091,
+"plain, te",1,per_token,de,te,-0.22727272727272727,
+"plain, te",1,relative,ru,te,0.045454545454545456,
+"w3 act-order, energy",0,per_sentence,te,zh,0.9727272727272729,-0.7454545454545456
+"w3 act-order, energy",0,per_token,de,te,-0.39090909090909093,0.43636363636363645
+"w3 act-order, energy",0,relative,bn,zh,0.7272727272727273,-0.3181818181818182
+"w3 act-order, energy",1,per_sentence,te,en,0.9636363636363637,-0.9181818181818183
+"w3 act-order, energy",1,per_token,de,te,-0.22727272727272727,0.20909090909090913
+"w3 act-order, energy",1,relative,bn,zh,0.7727272727272727,-0.6454545454545455
+"w3 act-order, energy",2,per_sentence,te,zh,0.9454545454545454,-0.9090909090909091
+"w3 act-order, energy",2,per_token,de,te,-0.7090909090909092,0.5090909090909091
+"w3 act-order, energy",2,relative,bn,sw,0.6636363636363638,-0.5
+"w3 act-order, minimax",0,per_sentence,te,en,0.9545454545454546,-0.7818181818181819
+"w3 act-order, minimax",0,per_token,de,te,-0.4727272727272727,0.10909090909090911
+"w3 act-order, minimax",0,relative,bn,zh,0.7727272727272727,-0.3181818181818182
+"w3 act-order, minimax",1,per_sentence,te,zh,0.9636363636363637,-0.9
+"w3 act-order, minimax",1,per_token,de,te,-0.3181818181818182,0.3727272727272728
+"w3 act-order, minimax",1,relative,bn,zh,0.7272727272727273,-0.5454545454545455
+"w3 act-order, minimax",2,per_sentence,te,zh,0.9636363636363637,-0.9363636363636365
+"w3 act-order, minimax",2,per_token,de,te,-0.4090909090909091,0.28181818181818186
+"w3 act-order, minimax",2,relative,bn,zh,0.8090909090909091,-0.6181818181818182
+"w3 act-order, pooled",0,per_sentence,te,zh,0.9636363636363637,
+"w3 act-order, pooled",0,per_token,de,te,-0.5363636363636364,
+"w3 act-order, pooled",0,relative,bn,zh,0.7181818181818183,
+"w3 act-order, pooled",1,per_sentence,te,zh,0.9727272727272729,
+"w3 act-order, pooled",1,per_token,de,te,-0.19090909090909092,
+"w3 act-order, pooled",1,relative,bn,zh,0.7636363636363637,
+"w3 act-order, pooled",2,per_sentence,te,en,0.9363636363636365,
+"w3 act-order, pooled",2,per_token,de,te,-0.29090909090909095,
+"w3 act-order, pooled",2,relative,bn,sw,0.7090909090909092,
+"w4 act-order, minimax",0,per_sentence,te,en,0.9181818181818183,
+"w4 act-order, minimax",0,per_token,sw,te,-0.20909090909090913,
+"w4 act-order, minimax",0,relative,bn,zh,0.7545454545454545,
+"w4 act-order, pooled",0,per_sentence,te,en,0.9,
+"w4 act-order, pooled",0,per_token,sw,te,-0.41818181818181827,
+"w4 act-order, pooled",0,relative,bn,sw,0.6454545454545455,

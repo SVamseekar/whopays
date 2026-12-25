@@ -151,7 +151,9 @@ experiment is authorized by a passing unit test alone.
   - [x] Pilot code: act-order, `calib_mix`, job list, notebook 12, decision rule (DECISIONS 2026-12-24).
   - [x] Pilot run (242 runs, Modal, one T4 per model) and verdict: NO-GO, 2026-12-25 (RUN_LOG 32, DECISIONS). Telugu's held-out NLL increase at W3 is 55.0 nats with minimax against 44.9 with the pooled baseline.
   - [x] Choose a fallback design or the mechanism paper: the layer measure check (notebook 13, RUN_LOG 33) found no passing measure, so the mechanism paper (DECISIONS 2026-12-25).
-  - [ ] Outline the mechanism paper from the logged tables; prior-art search; `adversarial-review`.
+  - [x] Outline the mechanism paper from the logged tables; prior-art search; `adversarial-review` (`docs/paper2/MECHANISM_OUTLINE.md`, 2026-12-25).
+  - [ ] CPU: loss per token against sentence length within a language; loss per byte and per character.
+  - [ ] Fix the rules of runs A (act-order) and B (minimax on error × tokens), then run both. A second model (run C) needs the owner's decision.
   - [x] CPU: `parityquant/langgptq.py` (per-language Hessians in one sequential pass, mixing, energy normalization, envelope, layer-local minimax, output Fisher), `parityquant/explore.py`, `scripts/m1_langgptq.py`; tested on the tiny model (equal mix equals pooled GPTQ).
   - [ ] M1 0.5B diagnostics (exploratory): Hessian geometry, timing split, variants, layer-band ablation. Late-block ladder done (DECISIONS 2026-11-19): act-order is the large lever. Full-model runs are not logged.
   - [x] CPU: controllability gate prepared: `configs/pq2_controllability.yaml` (88 runs), notebook 08, `parityquant/controllability.py`, thresholds fixed (te < 76.1, bn < 63.5 nats).
