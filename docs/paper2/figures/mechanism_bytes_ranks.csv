@@ -1,0 +1,43 @@
+arm,seed,unit,worst,least,layer_error
+"plain, bn",0,byte,de,bn,
+"plain, bn",0,character,ja,en,
+"plain, bn",1,byte,de,bn,
+"plain, bn",1,character,ja,en,
+"plain, en",0,byte,te,en,
+"plain, en",0,character,te,en,
+"plain, en",1,byte,te,en,
+"plain, en",1,character,te,en,
+"plain, en",2,byte,te,en,
+"plain, en",2,character,te,en,
+"plain, multi",0,byte,de,th,
+"plain, multi",0,character,zh,en,
+"plain, multi",1,byte,de,th,
+"plain, multi",1,character,te,en,
+"plain, multi",2,byte,de,th,
+"plain, multi",2,character,te,en,
+"plain, te",0,byte,de,te,
+"plain, te",0,character,ja,en,
+"plain, te",1,byte,de,te,
+"plain, te",1,character,ja,en,
+"w3 act-order, energy",0,byte,sw,th,-0.30000000000000004
+"w3 act-order, energy",0,character,te,en,-0.7818181818181819
+"w3 act-order, energy",1,byte,sw,ru,-0.3454545454545455
+"w3 act-order, energy",1,character,te,en,-0.7000000000000001
+"w3 act-order, energy",2,byte,sw,th,-0.5181818181818182
+"w3 act-order, energy",2,character,te,en,-0.5818181818181819
+"w3 act-order, minimax",0,byte,sw,th,-0.5
+"w3 act-order, minimax",0,character,te,en,-0.7363636363636363
+"w3 act-order, minimax",1,byte,sw,th,-0.4000000000000001
+"w3 act-order, minimax",1,character,te,en,-0.690909090909091
+"w3 act-order, minimax",2,byte,sw,ru,-0.6000000000000001
+"w3 act-order, minimax",2,character,te,en,-0.5272727272727273
+"w3 act-order, pooled",0,byte,sw,ru,
+"w3 act-order, pooled",0,character,te,en,
+"w3 act-order, pooled",1,byte,sw,th,
+"w3 act-order, pooled",1,character,te,en,
+"w3 act-order, pooled",2,byte,sw,th,
+"w3 act-order, pooled",2,character,te,en,
+"w4 act-order, minimax",0,byte,sw,th,
+"w4 act-order, minimax",0,character,te,en,
+"w4 act-order, pooled",0,byte,sw,ru,
+"w4 act-order, pooled",0,character,te,en,

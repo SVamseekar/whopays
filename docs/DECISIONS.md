@@ -2,6 +2,10 @@
 
 Newest first. One paragraph per decision: what was decided, why, and what would reverse it.
 
+## 2026-12-25 — Length and units: Telugu is least harmed only per token; how much of that is length stays unresolved (exploratory)
+
+Rule and estimator committed before computing (`5e6c894`); full result in `docs/paper2/decisions/2026-12-25-length-and-units.md`. Logged rows only, 512 parallel sentences, W3 act-order equal mix over three seeds. With content held fixed, loss grows with tokens to the power 0.90 [0.82, 0.985], so finer splitting lowers loss per token slightly. This explains 0.31 [0.05, 0.55] of Telugu's gap, against a limit of 0.5: **unresolved**. Without act-order the share is 0.67 [0.53, 0.81]. Per character Telugu is worst in 13 of 14 multilingual models; per byte Swahili (11) or German (3) is. Relative layer error runs against the loss in all units but the token. **Consequence:** the paper offers length as a partial explanation only. **Method note:** a first, linear estimator failed on planted data and was replaced before real sentences were analysed. **Reversal:** a second tokenizer or model in which the share is clearly above or below one half.
+
 ## 2026-12-25 — Mechanism paper: thesis narrowed to which language a layer measure protects
 
 Outline: `docs/paper2/MECHANISM_OUTLINE.md`. That local error is a poor guide to final loss is prior art (Xu et al., IJCNN 2025; arXiv 2609.01587), and so is the backfire of a worst-group step in pruning (2608.02940). The claim kept is narrower: relative layer error ranks *languages* in reverse of their loss per sentence, and equalizing it harmed the worst language. New from logged rows (`scripts/mechanism_tables.py`, exploratory): in all 14 models with multilingual calibration, Telugu has the largest increase per sentence and the smallest per token. **Held back:** causal wording until a run weights languages by error times tokens; the act-order gain until it is repeated with a rule and new seeds; any claim beyond Qwen2.5-1.5B. **Reversal:** a paper that already reports this reversal across languages, or a second model that does not show it.

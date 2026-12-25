@@ -33,10 +33,19 @@ In all 14 models calibrated on the multilingual mix (3 without act-order, 11 wit
 | Per token, nats | 0.37 | 0.52 | 0.37 | 0.37 | 0.39 | 0.37 | 0.36 | 0.36 | 0.28 | 0.43 | 0.23 |
 | Share of FP16 NLL, % | 10.9 | 17.2 | 14.4 | 12.6 | 15.4 | 9.3 | 10.9 | 17.4 | 20.6 | 9.2 | 18.8 |
 
-*Source:* `mechanism_units.csv`, `mechanism_ranks.csv`. *Caution:* the sentence value is the token value times the token count, so its correlation with token count (0.90 to 0.97) is partly built in. The result is the reversal, not that correlation. Which unit is right depends on what is held equal; we argue for the parallel sentence and report all three.
+**Two more units.** Per character, Telugu is worst in 13 of the 14 models and English least harmed in all. Per UTF-8 byte, Swahili is worst in 11 and German in 3; Thai or Russian is least harmed. Telugu is least harmed only per token.
 
-### 3.2 Relative layer error follows neither unit well
-Under *energy* and *minimax* (six models), the Spearman correlation of relative layer error with the increase is −0.94 to −0.75 per sentence, −0.65 to −0.32 as a share and 0.11 to 0.51 per token. Telugu is the worst language in none of 196 layers. Per token, the sign is right but the link is weak.
+| W3 act-order, equal mix | en | de | fr | es | ru | zh | ja | th | bn | sw | te |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Per byte, nats | 0.076 | 0.142 | 0.098 | 0.095 | 0.070 | 0.081 | 0.081 | 0.068 | 0.113 | 0.169 | 0.128 |
+| Per character, nats | 0.076 | 0.144 | 0.101 | 0.097 | 0.129 | 0.232 | 0.240 | 0.198 | 0.303 | 0.169 | 0.344 |
+
+**Is it length?** With content held fixed, loss grows with tokens to the power 0.90 [0.82, 0.985], so finer splitting lowers the loss per token slightly. That explains an estimated 31% [5%, 55%] of Telugu's gap to the other languages; whether it is most of the gap is unresolved. Without act-order the values are 0.71 and 67% [53%, 81%].
+
+*Source:* `mechanism_units.csv`, `mechanism_ranks.csv`, `mechanism_bytes.csv`, `mechanism_length.csv`; rule in `decisions/2026-12-25-length-and-units.md`. *Caution:* the sentence value is the token value times the token count, so its correlation with token count (0.90 to 0.97) is partly built in. The result is the reversal, not that correlation. Which unit is right depends on what is held equal; we argue for the parallel sentence and report all five.
+
+### 3.2 Relative layer error follows no unit well
+Under *energy* and *minimax* (six models), the Spearman correlation of relative layer error with the increase is −0.94 to −0.75 per sentence, −0.65 to −0.32 as a share and 0.11 to 0.51 per token. Per byte it is −0.60 to −0.30 and per character −0.78 to −0.53, so the token is the only one of five units in which layer error has the right sign. Telugu is the worst language in none of 196 layers. Per token, the sign is right but the link is weak.
 *Source:* `mechanism_ranks.csv`, `pq2_pilot_layers.csv`.
 
 ### 3.3 Acting on that error backfires
@@ -65,7 +74,7 @@ The 3.5-bit minimax allocation has low NLL loss and chance-level Belebele accura
 
 1. Introduction: the protective step that harmed the language it was built for.
 2. Background: GPTQ, calibration mixes, units for comparing languages.
-3. Three units, three worst languages (3.1). **Figure 1:** rank of each language per unit.
+3. Five units and four different worst languages (3.1). **Figure 1:** rank of each language per unit.
 4. Layer error against final loss (3.2, 3.4). **Figure 2:** error against loss, 11 languages. **Table 1:** seven measures and two controls.
 5. Two protective methods that fail, for two reasons (3.3, 3.5). **Figure 3:** change in weight against change in loss.
 6. What moves the worst language (3.6). **Figure 4:** Telugu against the other languages, by calibration, with and without act-order.
@@ -77,7 +86,7 @@ The 3.5-bit minimax allocation has low NLL loss and chance-level Belebele accura
 | Attack | Evidence | Verdict |
 | --- | --- | --- |
 | "Local error misleads" is known | Section 2 | Narrow to *which language*, and to the harm from acting on it |
-| The reversal is arithmetic: Telugu has 192 tokens per sentence, English 27 | True in part | Keep, stated openly. The per-token value does not have to fall with length; that it does is the empirical part |
+| The reversal is arithmetic: Telugu has 192 tokens per sentence, English 27 | True in part | Keep, stated openly. The per-token value does not have to fall with length; at fixed content it falls only slightly (3.1), so arithmetic and splitting do not account for the whole gap by our best estimate, though this is unresolved |
 | One model, one size | Every result is Qwen2.5-1.5B | **Hold for a main conference.** Largest gap |
 | Causal wording: did the unit cause the backfire? | The pilot shows that lower weight goes with higher loss. No run gives weights by loss per sentence | **Hold.** Say "consistent with" until run B |
 | Act-order found by chance | Unplanned | Hold as an observation until run A |
@@ -90,14 +99,14 @@ The 3.5-bit minimax allocation has low NLL loss and chance-level Belebele accura
 
 | | Work | Tests | Cost |
 | --- | --- | --- | --- |
-| CPU 1 | Within one language, does the increase per token fall as sentences get longer? Logged rows only | Whether length itself lowers loss per token, or the language does | None |
-| CPU 2 | Loss per UTF-8 byte and per character | A fourth and fifth unit, before a reviewer asks | None |
+| ~~CPU 1~~ | Done 2026-12-25: length lowers loss per token slightly; its share of Telugu's gap is unresolved | | |
+| ~~CPU 2~~ | Done 2026-12-25: bytes and characters added to 3.1 | | |
 | Run A | Equal mix with and without act-order, same commit, new seeds, rule first | Act-order claim (3.6) | 6 models, about 2 USD |
 | Run B | Layer-local minimax on error × tokens per sentence, new seeds, rule first | The explanation. It predicts that weight moves to Telugu and its loss falls below the equal mix's | 3 models, about 1 USD, sharing run A's act-order baseline |
 | Run C | Units, layer error and minimax on a second model | Whether the finding is more than one model | Not estimated; needs the owner's decision |
 
 Costs are projected from 3.96 USD for the pilot's 11 models (RUN_LOG 32). Run B is a test of the explanation, not a new method: it uses a measure (A1) that failed the rule of 2026-12-25, and is not evidence for a method if it succeeds.
 
-**Order:** CPU 1 and 2, then one decision note that fixes the rules of A and B, then A and B together. Drafting of sections 3 to 5 can start now. If run B fails, the paper reports the mismatch only, without an explanation.
+**Order:** one decision note that fixes the rules of A and B, then A and B together. Drafting of sections 3 to 5 can start now. If run B fails, the paper reports the mismatch only, without an explanation.
 
 **Venue.** With one model: a workshop or Findings. With run C: main conference is realistic.

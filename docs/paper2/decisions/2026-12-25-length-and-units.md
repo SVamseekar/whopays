@@ -33,3 +33,48 @@ For all 21 models of `mechanism_units.csv`: summed loss over summed UTF-8 bytes 
 - Within a language, token counts at fixed content vary far less than between Telugu and English. The share is an extrapolation.
 - The intervals resample sentences, not GPTQ seeds, and 11 languages are fixed.
 - Bytes and characters are not neutral either: Indic scripts use three bytes for most characters, and a Chinese character holds more content than a Latin letter.
+
+## 5. Results (2026-12-25)
+
+Sections 1 to 4 are unchanged; rule and code were committed first (`5e6c894`). Tables: `docs/paper2/figures/mechanism_{length,length_languages,bytes,bytes_ranks}.csv`, from `python scripts/length_and_units.py`.
+
+### Check 1
+
+| Model | E [95% interval] | Against 1 | Share explained [95% interval] | Against 0.5 |
+| --- | --- | --- | --- | --- |
+| **W3 act-order, equal mix (rule)** | 0.90 [0.82, 0.985] | below | 0.31 [0.05, 0.55] | **unresolved** |
+| W3 act-order, *energy* | 0.89 [0.82, 0.97] | below | 0.32 [0.10, 0.53] | unresolved |
+| W3 act-order, *minimax* | 0.93 [0.84, 1.01] | unresolved | 0.36 [−0.07, 0.79] | unresolved |
+| W3 plain, equal mix | 0.71 [0.65, 0.77] | below | 0.67 [0.53, 0.81] | above |
+
+1. **Splitting content into more tokens lowers the loss per token, slightly.** The interval ends just below 1 and does not include GPTQ seed noise.
+2. **Whether length explains most of Telugu's position is unresolved.** The best estimate is about a third with act-order. Without act-order it is about two thirds, so the answer depends on the quantizer.
+
+| W3 act-order, equal mix | en | de | fr | es | ru | zh | ja | th | bn | sw | te |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Slope without content control | 0.79 | 0.75 | 0.78 | 0.75 | 0.89 | 0.90 | 0.88 | 0.86 | 1.00 | 0.94 | 0.97 |
+| E with this language left out | 0.94 | 0.91 | 0.91 | 0.94 | 0.92 | 0.84 | 0.90 | 0.92 | 0.86 | 0.86 | 0.87 |
+
+E stays between 0.86 and 0.94 whichever language is left out.
+
+### Check 2
+
+| W3 act-order, equal mix | en | de | fr | es | ru | zh | ja | th | bn | sw | te |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Per byte, nats | 0.076 | 0.142 | 0.098 | 0.095 | 0.070 | 0.081 | 0.081 | 0.068 | 0.113 | 0.169 | 0.128 |
+| Per character, nats | 0.076 | 0.144 | 0.101 | 0.097 | 0.129 | 0.232 | 0.240 | 0.198 | 0.303 | 0.169 | 0.344 |
+
+In the 14 models with multilingual calibration:
+
+| Unit | Worst language | Least harmed | Spearman with layer error, six models |
+| --- | --- | --- | --- |
+| Byte | Swahili 11, German 3 | Thai 10, Russian 4 | −0.60 to −0.30 |
+| Character | Telugu 13, Chinese 1 | English 14 | −0.78 to −0.53 |
+
+Telugu is least harmed only when loss is counted per token. Layer error runs against the loss in every unit except the token (sentence, share of FP16 NLL, byte and character).
+
+## 6. Consequence for the paper
+
+- "Telugu loses least per token because it is split finely" may be offered as a partial explanation only, with the estimate and its interval.
+- The claim that the worst language depends on the unit holds with five units. The statement that the token is the unit that disagrees is new and is added.
+- No GPU run follows from this. More sentences would narrow the share; the extrapolation from within-language variation would remain.
