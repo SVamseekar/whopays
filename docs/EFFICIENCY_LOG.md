@@ -26,6 +26,11 @@ cheaper, what was rejected and why, and what is queued. Numbers come from logged
 
 ## Passes
 
+### 2026-12-25: after the ParityQuant v2 pilot
+- Measured: 3.96 USD and 1.4 h wall for 242 runs on Modal, one T4 per model (RUN_LOG 32). *Minimax* spends 728–741 s in solves per W3 model against 109–113 s for *pooled*; forward passes take 331–392 s in every arm.
+- Candidates. *Repeated work:* keep the 11 models' logged rows as fixed baselines for a fallback pilot on the same torch version, so only the new arm and new seeds need a GPU. *Idle hardware:* skip empty Modal phases, which hung the driver before the upload (done, `0807844`). *Cheaper measurement:* score FLORES only until the rule passes, since Belebele does not enter it. *Cheaper method:* check on logged layer errors whether a proxy ranks languages as the final NLL does before any GPU run; this pilot's proxy ranks them in reverse. *Statistical efficiency:* pair arms by seed, as here.
+- Acted: the driver fix. The proxy check goes first in the next design.
+
 ### 2026-12-24: after the speed grid, before the ParityQuant v2 pilot
 - Measured: session 1 took 11.0 h of Kaggle wall time for 110 runs; session 2 cost 3.75 USD on Modal for 44 runs. Remaining: v2 pilot, planning bound 10.5 GPU-hours, about 5.3 h wall on T4×2; the minimax solve time is unmeasured.
 - Candidates. *Idle hardware:* the pilot needs no timing, so both T4s work. *Repeated work:* reuse the logged multilingual W3 models as the baseline, rejected: other torch version and no act-order. *Cheaper measurement:* score only held-out FLORES items, rejected for now: Belebele is wanted beside NLL, and dropping the first 500 items changes batches against the FP16 reference. *Cheaper method:* fewer reweighting rounds, only after the first timings. *Statistical efficiency:* arms are paired by calibration seed.

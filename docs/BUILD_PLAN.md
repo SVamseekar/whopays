@@ -5,7 +5,7 @@ This is an ordered task list for Claude Code. Take the first unchecked task, fin
 **31 Oct 2026 reconciliation:** software existed beyond the checked milestones in the
 starting working tree. See [the repository/research review](REVIEW_2026-10-31.md).
 CPU implementation checks below do not complete GPU acceptance gates. **Updated 2026-12-24:** the
-audit and speed grids are complete; open GPU work is the ParityQuant v2 pilot (notebook 12). No downstream
+audit and speed grids are complete; the ParityQuant v2 pilot (notebook 12) ran on 2026-12-25 with verdict NO-GO. No downstream
 experiment is authorized by a passing unit test alone.
 
 ## M0 — Harness (weeks 1–2, Oct 26 – Nov 8)
@@ -149,7 +149,8 @@ experiment is authorized by a passing unit test alone.
   - [x] 2026-11-14, owner's decision: ParityQuant stops here. No width-capped rerun and no 3B evaluation. It is written up as a negative result plus the NLL-versus-accuracy caution (exploratory). All further GPU time goes to the audit (M2) and the speed grid.
 - [ ] ParityQuant v2 (DECISIONS 2026-11-18): layer-local minimax inside GPTQ (A+B).
   - [x] Pilot code: act-order, `calib_mix`, job list, notebook 12, decision rule (DECISIONS 2026-12-24).
-  - [ ] Pilot run (242 runs, Kaggle T4 x2) and verdict.
+  - [x] Pilot run (242 runs, Modal, one T4 per model) and verdict: NO-GO, 2026-12-25 (RUN_LOG 32, DECISIONS). Telugu's held-out NLL increase at W3 is 55.0 nats with minimax against 44.9 with the pooled baseline.
+  - [ ] Choose one fallback design with its rule fixed before any run, or move to the mechanism paper.
   - [x] CPU: `parityquant/langgptq.py` (per-language Hessians in one sequential pass, mixing, energy normalization, envelope, layer-local minimax, output Fisher), `parityquant/explore.py`, `scripts/m1_langgptq.py`; tested on the tiny model (equal mix equals pooled GPTQ).
   - [ ] M1 0.5B diagnostics (exploratory): Hessian geometry, timing split, variants, layer-band ablation. Late-block ladder done (DECISIONS 2026-11-19): act-order is the large lever. Full-model runs are not logged.
   - [x] CPU: controllability gate prepared: `configs/pq2_controllability.yaml` (88 runs), notebook 08, `parityquant/controllability.py`, thresholds fixed (te < 76.1, bn < 63.5 nats).

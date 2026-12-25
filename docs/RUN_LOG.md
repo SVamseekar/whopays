@@ -302,6 +302,12 @@ This is the timeline of every GPU run and of every check whose numbers someone m
 
 **Speed grid complete, 264 of 264.** Speculative decoding is slower in all 110 language cells (plain over speculative time 0.515 to 0.728), exploratory. Tables with all languages: `docs/paper1/figures/speed_speculative.csv`, `speed_cache.csv`, `speed_h1.csv`; verdict and limits in DECISIONS 2026-12-24.
 
+### 32. 2026-12-25, Modal, one T4 per model: ParityQuant v2 pilot
+- `configs/pq2_pilot.yaml`: 1.5B, act-order GPTQ, W3 *pooled*, *energy* and *minimax* at seeds 0–2, W4 *pooled* and *minimax* at seed 0; 11 models, 242 runs (Belebele and FLORES), at `a30431c`; torch 2.15.0+cu132, transformers 5.19.0, Tesla T4. First run started 04:29:21 UTC, last 05:52:10. Apps `ap-vYK5ItuUso2Agfy1vbLCJb` (first model) and `ap-i8pq6G0yBtz3b4eSIiYGGM` (other ten). Cost 3.96 USD including the uploads (`modal billing report` on the same day, which may still rise), against about 5.5 projected. Logs: `runs/modal/pq2_first.log`, `runs/modal/pq2_rest.log`.
+- Outcome: complete, 242 of 242 `DONE` on HF, 0 failed. One container was preempted and restarted; one heartbeat warning. Solve time per W3 model: 109–113 s *pooled*, 185–216 s *energy*, 728–741 s *minimax*; forward passes 331–392 s.
+- Both drivers hung after printing `evaluate: 0 chunks`, before the upload. The results were pushed with `push_results` directly. `scripts/modal_run.py` now skips an empty phase (`0807844`); not yet confirmed on a run.
+- Verdict: **NO-GO** (DECISIONS 2026-12-25). Tables: `docs/paper2/figures/pq2_pilot_*.csv`, written by `scripts/pq2_pilot_report.py`.
+
 ## Results dataset snapshot (2026-11-13)
 
 Superseded: on 2026-12-23 the dataset holds `DONE` for all 858 audit and 308 replication runs, and none of the speed runs. On 2026-12-24 all 264 speed runs are done too (the plan dropped from 308 with the ninth amendment).
@@ -329,6 +335,6 @@ The audit's 165 done runs are Belebele full-cache cells shared with the replicat
 
 ## Open items (2026-11-13)
 - Replication gap direction: resolved by the fifth amendment. It is reproduced on FLORES NLL in 9 of 10 languages and on Belebele retention in 5 of 10 (no new GPU runs; DECISIONS 2026-11-13).
-- Modal driver hangs after `run_jobs.map` returns. Until that is fixed, call `push_results` directly.
+- Modal driver hangs after `run_jobs.map` returns. Likely cause found 2026-12-25: `map` over an empty phase. Skipped since `0807844`, not yet confirmed on a run; if it hangs again, call `push_results` directly.
 - K2: passed at 500 sentences per language (entry 15). The global noise flag is still on by 0.008, but the pairwise differences survive disattenuation.
 - HF uploads: fixed 2026-11-13 for Modal (one commit at the end). Kaggle grids still committed once per run and lost about 10.7 GPU-hours to HTTP 429 in entry 16; fixed 2026-11-14 with bulk commits from the parent every 15 minutes.
