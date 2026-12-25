@@ -165,4 +165,4 @@ experiment is authorized by a passing unit test alone.
 - [ ] Release checklist: every figure regenerates from released Parquet in under 10 minutes on the M1.
   - [x] CPU: `scripts/release_check.py` measures it. Needs the released Parquet to pass.
   - [x] Clean dataset built locally 2026-12-25 (`scripts/release_data.py`); the paper's tables rebuild from it alone (DECISIONS).
-  - [ ] Upload it, then run `scripts/release_check.py` on the published files.
+  - [x] Uploaded 2026-12-25 as `Heavy-Dervish1205/whopays-audit`. `scripts/release_check.py` on the published audit files: 132 s, within the limit. It does not redraw the paper's figures.

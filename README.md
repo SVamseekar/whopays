@@ -25,4 +25,6 @@ python -m whopays.cli hash configs/x.yaml  # print run IDs for a job list
 - Architecture, formulas and interview questions: [interview guide](docs/INTERVIEW_GUIDE.md)
 - Instructions for Claude Code: `CLAUDE.md`
 
-Licence: Apache-2.0 (code).
+Data: [whopays-audit](https://huggingface.co/datasets/Heavy-Dervish1205/whopays-audit) (item-level results of the audit paper).
+
+Licence: Apache-2.0 (code), CC BY-SA 4.0 (data).
