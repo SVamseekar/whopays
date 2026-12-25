@@ -1,6 +1,6 @@
 # Who pays for faster inference? A per-language audit of LLM serving optimizations
 
-**Status, 2026-12-24: complete working draft, read through once against its source tables.** Open points are listed after the conclusion. Numbers come from `docs/figures/audit_full_*.csv`, `docs/figures/speed_*.csv` and the logged rows of the 858 audit runs and 264 speed runs.
+**Status, 2026-12-25: complete working draft, read through once against its source tables; references and statements added.** Open points are listed after the conclusion. Numbers come from `docs/figures/audit_full_*.csv`, `docs/figures/speed_*.csv` and the logged rows of the 858 audit runs and 264 speed runs.
 
 ## Abstract
 
@@ -10,7 +10,7 @@ Language models are often served with several optimizations at once: low-bit wei
 
 Teams that serve language models rarely use one optimization alone. They store weights in fewer bits, compress the key-value (KV) cache, and let a small draft model propose tokens for a larger one to verify. Each technique is usually judged by an average score, often on English. An average can hide a cost that falls on a few languages.
 
-There are reasons to expect such costs. The same passage needs more tokens in some languages than in others. In our data a Telugu prompt takes 6.45 times as many tokens as its English parallel, and a Bengali prompt 4.68 times. A cache budget fixed in tokens therefore keeps less of a Telugu text. Languages also differ in how well the model handles them before any optimization, which limits how much accuracy they can lose.
+There are reasons to expect such costs. The same passage needs more tokens in some languages than in others ([Petrov et al., 2023](https://arxiv.org/abs/2305.15425); [Ahia et al., 2023](https://doi.org/10.18653/v1/2023.emnlp-main.614)). In our data a Telugu prompt takes 6.45 times as many tokens as its English parallel, and a Bengali prompt 4.68 times. A cache budget fixed in tokens therefore keeps less of a Telugu text. Languages also differ in how well the model handles them before any optimization, which limits how much accuracy they can lose.
 
 Earlier work has studied these techniques one at a time across languages, or in combination without comparing languages (Section 2). In a search up to 24 December 2026 we found no study that does both. This paper asks what happens when they are combined, with three questions:
 
@@ -34,23 +34,23 @@ The speed result, which is exploratory, is:
 
 ## 2. Related work
 
-**Weight quantization across languages.** [Marchisio et al. (2024)](https://arxiv.org/abs/2407.03211) report that quantization harms non-Latin-script languages most, in models of 8B to 103B parameters. A [study of machine translation](https://arxiv.org/abs/2508.20893) covers 55 languages and finds larger losses in low-resource languages and smaller models. [Lightweight but Linguistically Fair?](https://arxiv.org/abs/2610.18343) reports effects that depend on model and method, and a [study of Llama 3.3 70B](https://arxiv.org/abs/2503.03592) finds no significant change in English or Norwegian accuracy when the importance matrix is built from English, Norwegian or Malayalam text. We therefore treat unequal harm as a hypothesis and not as a premise. Calibration language also matters: multilingual calibration improves quantized multilingual models ([Chimoto et al., EACL 2026](https://arxiv.org/abs/2601.18306)), and [Waskito et al. (2026)](https://doi.org/10.18653/2026.findings-aacl.9) cross calibration language with bit width.
+**Weight quantization across languages.** [Marchisio et al. (2024)](https://doi.org/10.18653/v1/2024.findings-emnlp.935) report that quantization harms non-Latin-script languages most, in models of 8B to 103B parameters. [Marie and Fujita (2025)](https://arxiv.org/abs/2508.20893) cover machine translation in 55 languages and find larger losses in low-resource languages and smaller models. [John et al. (2026)](https://arxiv.org/abs/2610.18343) report effects that depend on model and method, and [Borgersen and Goodwin (2025)](https://arxiv.org/abs/2503.03592) find for Llama 3.3 70B no significant change in English or Norwegian accuracy when the importance matrix is built from English, Norwegian or Malayalam text. We therefore treat unequal harm as a hypothesis and not as a premise. Calibration language also matters: multilingual calibration improves quantized multilingual models ([Chimoto et al., 2026](https://doi.org/10.18653/v1/2026.eacl-long.223)), and [Waskito et al. (2026)](https://doi.org/10.18653/2026.findings-aacl.9) cross calibration language with bit width.
 
-**KV-cache compression across languages.** "Equal Tokens, Unequal Losses" (anonymous submission, OpenReview `57mHZnnuEe`) shows that eviction budgets fixed in tokens penalize languages that need more tokens, and that budgets set as a share of the input remove the mean gap. Our eviction cell reproduces that kind of penalty. We do not claim it as a finding; we use it as one factor of the combined design. [KV-CoRE](https://arxiv.org/abs/2602.05929) finds that the low-rank compressibility of the cache varies across languages. We test scalar 4-bit quantization of the cache instead. Our 4-bit cache follows [KIVI](https://arxiv.org/abs/2402.02750).
+**KV-cache compression across languages.** "Equal Tokens, Unequal Losses" ([Anonymous, 2026](https://openreview.net/forum?id=57mHZnnuEe)) shows that eviction budgets fixed in tokens penalize languages that need more tokens, and that budgets set as a share of the input remove the mean gap. Our eviction cell reproduces that kind of penalty. We do not claim it as a finding; we use it as one factor of the combined design. KV-CoRE ([Chen et al., 2026](https://arxiv.org/abs/2602.05929)) finds that the low-rank compressibility of the cache varies across languages. We test scalar 4-bit quantization of the cache instead. Our 4-bit cache follows KIVI ([Liu et al., 2024](https://arxiv.org/abs/2402.02750)).
 
-**Speculative decoding across languages.** [Sandler et al.](https://arxiv.org/abs/2510.02128) show that draft acceptance differs between languages and rises with accuracy in the language. One of their settings is the pair we use at 3B, Qwen2.5-0.5B drafting for Qwen2.5-3B, on MGSM, so we do not claim per-language acceptance for that pair as new. [Paudel et al.](https://arxiv.org/abs/2605.30580) find moderate evidence that speculation helps low-resource languages less. [Yang (2026)](https://www.alphaxiv.org/abs/2610.speculative-decoding-token-tax-languages) measures built-in drafters in 21 languages and finds that all others trail English. We found no study of this kind that also varies weight precision or cache compression.
+**Speculative decoding across languages.** [Sandler et al. (2025)](https://arxiv.org/abs/2510.02128) show that draft acceptance differs between languages and rises with accuracy in the language. One of their settings is the pair we use at 3B, Qwen2.5-0.5B drafting for Qwen2.5-3B, on MGSM, so we do not claim per-language acceptance for that pair as new. [Paudel et al. (2026)](https://arxiv.org/abs/2605.30580) find moderate evidence that speculation helps low-resource languages less. [Yang (2026)](https://www.alphaxiv.org/abs/2610.speculative-decoding-token-tax-languages) measures built-in drafters in 21 languages and finds that all others trail English. We found no study of this kind that also varies weight precision or cache compression.
 
-**Combined optimizations.** [Waheed et al. (2026)](https://www.researchsquare.com/article/rs-10796407/v1) use a factorial design over weight, cache and speculative-decoding changes to study safety. A [study of stacked optimizations](https://arxiv.org/abs/2612.29477) measures all 32 combinations of five factors on Qwen2.5 models and shows that a technique that helps alone can slow down a stack. [MoE-XBench](https://arxiv.org/abs/2608.21693) finds that losses from stacked compression are not additive in mixture-of-experts models, and [Ahmed et al.](https://arxiv.org/abs/2508.00305) find that pruning and quantization compound each other's errors. None of these compares languages. We apply a factorial design to differences between languages, in quality and speed.
+**Combined optimizations.** [Waheed et al. (2026)](https://doi.org/10.21203/rs.3.rs-10796407/v1) use a factorial design over weight, cache and speculative-decoding changes to study safety. [Billah and Jasia (2026)](https://arxiv.org/abs/2612.29477) measure all 32 combinations of five factors on Qwen2.5 models and show that a technique that helps alone can slow down a stack. MoEXBench ([Benazir et al., 2026](https://arxiv.org/abs/2608.21693)) finds that losses from stacked compression are not additive in mixture-of-experts models, and [Ahmed et al. (2026)](https://arxiv.org/abs/2508.00305) find that pruning and quantization compound each other's errors. None of these compares languages. We apply a factorial design to differences between languages, in quality and speed.
 
-**Explaining language gaps.** [DEPART](https://arxiv.org/abs/2605.28163) decomposes the variance of multilingual scores into language, model and benchmark parts, without compression. A [paired study of English and Ukrainian](https://arxiv.org/abs/2612.23549) finds that quantization changes more answers in Ukrainian, and that at 4 bits most of this excess disappears for Qwen2.5-3B and Llama-3.2-3B once answers are matched on their full-precision margin. Our Oaxaca–Blinder analysis asks a similar question with 11 languages, and our Shapley analysis divides the loss between optimization layers.
+**Explaining language gaps.** DEPART ([Uppadhyay et al., 2026](https://doi.org/10.18653/2026.findings-emnlp.2328)) decomposes the variance of multilingual scores into language, model and benchmark parts, without compression. In paired English and Ukrainian items, [Kholodniak (2026)](https://arxiv.org/abs/2612.23549) finds that quantization changes more answers in Ukrainian, and that at 4 bits most of this excess disappears for Qwen2.5-3B and Llama-3.2-3B once answers are matched on their full-precision margin. Our Oaxaca–Blinder analysis asks a similar question with 11 languages, and our Shapley analysis divides the loss between optimization layers.
 
 ## 3. Method
 
 ### 3.1 Models, languages and tasks
 
-The target models are Qwen2.5-1.5B-Instruct and Qwen2.5-3B-Instruct. Qwen2.5-0.5B-Instruct is the draft model. The 11 languages appear in both Belebele and MGSM: English (en), German (de), French (fr), Spanish (es), Russian (ru), Chinese (zh), Japanese (ja), Thai (th), Bengali (bn), Swahili (sw) and Telugu (te).
+The target models are Qwen2.5-1.5B-Instruct and Qwen2.5-3B-Instruct. Qwen2.5-0.5B-Instruct is the draft model ([Qwen Team, 2024](https://arxiv.org/abs/2412.15115)). The 11 languages appear in both Belebele and MGSM: English (en), German (de), French (fr), Spanish (es), Russian (ru), Chinese (zh), Japanese (ja), Thai (th), Bengali (bn), Swahili (sw) and Telugu (te).
 
-**Belebele** (900 parallel items per language, four choices) is the primary quality outcome. We score the logits of the answer letters. **MGSM** (250 problems per language) measures generated answers, with greedy decoding and at most 256 new tokens; its first 30 problems per language are the speed workload. **FLORES-200** devtest gives negative log-likelihood (NLL) on parallel sentences.
+**Belebele** ([Bandarkar et al., 2024](https://doi.org/10.18653/v1/2024.acl-long.44); 900 parallel items per language, four choices) is the primary quality outcome. We score the logits of the answer letters. **MGSM** ([Shi et al., 2023](https://arxiv.org/abs/2210.03057); 250 problems per language) measures generated answers, with greedy decoding and at most 256 new tokens; its first 30 problems per language are the speed workload. **FLORES-200** devtest ([NLLB Team, 2024](https://doi.org/10.1038/s41586-024-07335-x)) gives negative log-likelihood (NLL) on parallel sentences.
 
 Table 1 shows what each language brings before any optimization.
 
@@ -72,11 +72,11 @@ Table 1 shows what each language brings before any optimization.
 
 ### 3.2 Optimizations
 
-**Weights.** FP16; 8-bit round-to-nearest (W8); 4-bit and 3-bit GPTQ (W4, W3) with groups of 128. GPTQ calibration uses 128 windows of 2,048 tokens from Wikipedia, either English only or an equal mix of the 11 languages. Quantization is simulated: weights are quantized, converted back to FP16 and run with standard kernels. This measures quality. It does not measure the memory use or speed of real low-bit kernels.
+**Weights.** FP16; 8-bit round-to-nearest (W8); 4-bit and 3-bit GPTQ ([Frantar et al., 2023](https://arxiv.org/abs/2210.17323); W4, W3) with groups of 128. GPTQ calibration uses 128 windows of 2,048 tokens from Wikipedia, either English only or an equal mix of the 11 languages. Quantization is simulated: weights are quantized, converted back to FP16 and run with standard kernels. This measures quality. It does not measure the memory use or speed of real low-bit kernels.
 
-**KV cache.** The full FP16 cache; a 4-bit cache following KIVI (keys per channel, values per token, groups of 32, the latest 128 tokens in FP16); or eviction to 256 tokens, which keeps the first 4 and the most recent tokens. In Belebele the policy is applied to the passage before the question is read, so it cannot use the question. In MGSM it is applied after the prompt and kept up during generation.
+**KV cache.** The full FP16 cache; a 4-bit cache following KIVI (keys per channel, values per token, groups of 32, the latest 128 tokens in FP16); or eviction to 256 tokens, which keeps the first 4 and the most recent tokens ([Xiao et al., 2024](https://arxiv.org/abs/2309.17453)). In Belebele the policy is applied to the passage before the question is read, so it cannot use the question. In MGSM it is applied after the prompt and kept up during generation.
 
-**Speculative decoding.** Off, or greedy with four draft tokens per round. It is timed with the full cache and with eviction.
+**Speculative decoding** ([Leviathan et al., 2023](https://arxiv.org/abs/2211.17192); [Chen et al., 2023](https://arxiv.org/abs/2302.01318)). Off, or greedy with four draft tokens per round. It is timed with the full cache and with eviction.
 
 ### 3.3 Design
 
@@ -86,18 +86,18 @@ The speed grid has 264 runs at batch size 1. At 1.5B it times all 12 cells witho
 
 ### 3.4 Validity checks
 
-- **Baselines.** The FP16 harness was compared item by item with lm-evaluation-harness and passed the preset limit of one point per task.
-- **GPTQ.** Our W4 differs from GPTQModel, with the same calibration windows, by a mean absolute perplexity gap of 1.72% on FLORES (limit 2%). An earlier version failed this check, and its runs were replaced (Appendix B).
+- **Baselines.** The FP16 harness was compared item by item with lm-evaluation-harness ([Gao et al., 2024](https://doi.org/10.5281/zenodo.12608602)) and passed the preset limit of one point per task.
+- **GPTQ.** Our W4 differs from GPTQModel ([ModelCloud.ai, 2024](https://github.com/ModelCloud/GPTQModel)), with the same calibration windows, by a mean absolute perplexity gap of 1.72% on FLORES (limit 2%). An earlier version failed this check, and its runs were replaced (Appendix B).
 - **Published direction.** In raw Belebele points, our 1.5B replication did not reproduce the published result that quantization harms other languages more than English. In FLORES NLL, under W4 with English calibration, the relative increase is significantly larger than English's in 9 of 10 languages and smaller in Swahili. The rule that counts this as reproduced was written after the raw-points result was seen.
 - **Speculative decoding.** We required speculative output to equal plain greedy output token for token. In FP16 this failed: 93 of 110 prompts matched with the full cache, 95 with eviction and 91 with the 4-bit cache. In FP32 all 110 matched under each policy, and every FP16 difference started at a near-tie between the two most likely tokens (at most 0.031 logits apart). These prompts used the 1.5B FP16 model. For the full cache and eviction, our preset diagnostic rule attributes the differences to rounding. For the 4-bit cache it did not reach a verdict. We therefore report the agreement rate beside every speed result and do not call the outputs identical.
 
 ### 3.5 Analysis
 
-All quality effects are changes from FP16 with the full cache on the same items. Intervals are 95% percentile intervals from 2,000 resamples of items, with one draw shared across languages. Tests of single changes are corrected with Benjamini–Hochberg at q = 0.05 over all 814 comparisons of a language and configuration on both tasks.
+All quality effects are changes from FP16 with the full cache on the same items. Intervals are 95% percentile intervals from 2,000 bootstrap resamples of items ([Efron, 1979](https://doi.org/10.1214/aos/1176344552)), with one draw shared across languages. Tests of single changes are corrected with the [Benjamini and Hochberg (1995)](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x) procedure at q = 0.05 over all 814 comparisons of a language and configuration on both tasks.
 
 - **H1: gaps grow with token premium and with lower FP16 accuracy.** For each configuration we compute the Spearman correlation of each language's loss with each predictor, over the ten languages other than English. H1 holds if at least one interval excludes zero on the predicted side. Loss is the share of above-chance accuracy lost. This metric was chosen after raw points had shown a floor effect in the replication data, so raw points are always reported beside it.
-- **H2: at least one language has a weight × cache interaction.** We test the interaction on the logit of correctness with a binomial GEE clustered by item, corrected within each family of 11 languages.
-- **H3: item properties explain less than half of the gap in at least three languages with non-Latin scripts.** A pooled Oaxaca–Blinder decomposition compares each language with English, using token count, item length and FP16 gold log-probability. It is descriptive, not causal.
+- **H2: at least one language has a weight × cache interaction.** We test the interaction on the logit of correctness with a binomial generalized estimating equation (GEE; [Liang and Zeger, 1986](https://doi.org/10.1093/biomet/73.1.13)) clustered by item, fitted in statsmodels ([Seabold and Perktold, 2010](https://doi.org/10.25080/Majora-92bf1922-011)), corrected within each family of 11 languages.
+- **H3: item properties explain less than half of the gap in at least three languages with non-Latin scripts.** A pooled Oaxaca–Blinder decomposition ([Oaxaca, 1973](https://doi.org/10.2307/2525981); [Blinder, 1973](https://doi.org/10.2307/144855)) compares each language with English, using token count, item length and FP16 gold log-probability. It is descriptive, not causal.
 
 Speed is measured as plain time divided by treated time on the same problems, within one model and one weight level. Because low-bit weights are simulated, times are not compared between weight levels.
 
@@ -157,7 +157,7 @@ Eviction matters only where prompts exceed the budget. It truncates almost all T
 
 H1 is supported in 9 of 22 configurations when loss is the share of above-chance accuracy lost. In raw points it is supported in 2, and in 7 an interval excludes zero on the opposite side, including all six W3 configurations (Appendix A).
 
-Both readings describe the same data. Under 3-bit weights, languages the model handles well lose more points at both sizes. Measured as a share, that pattern disappears: at 3B the loss rises with token premium, while its link to FP16 accuracy is uncertain at both sizes. Neither metric should be reported alone. The choice matters when results are compared with earlier work: Marchisio et al. mainly report loss relative to FP16, while [Lightweight but Linguistically Fair?](https://arxiv.org/abs/2610.18343) reports percentage points and finds that a lower baseline does not make Bavarian more fragile.
+Both readings describe the same data. Under 3-bit weights, languages the model handles well lose more points at both sizes. Measured as a share, that pattern disappears: at 3B the loss rises with token premium, while its link to FP16 accuracy is uncertain at both sizes. Neither metric should be reported alone. The choice matters when results are compared with earlier work: Marchisio et al. mainly report loss relative to FP16, while [John et al. (2026)](https://arxiv.org/abs/2610.18343) report percentage points and find that a lower baseline does not make Bavarian more fragile.
 
 ![Figure 2: accuracy loss under 3-bit weights against FP16 accuracy, in points and as a share of above-chance accuracy](../figures/paper/fig2_metric.png)
 
@@ -169,7 +169,7 @@ Two cautions apply. Five of the nine supported configurations involve eviction, 
 
 H2 is supported by the preregistered rule, in 3 of 132 tests. Two of them concern 3B W3 with eviction, in Bengali and Thai, and both are sub-additive: the combined loss is smaller than the sum of the parts. For Bengali this is a floor effect. W3 alone leaves it at 26.8%, so eviction has almost nothing left to remove. Thai is not at the floor (55.8%); there, eviction costs 3.3 points with FP16 weights and 0.7 with W3.
 
-The third case, Japanese under 1.5B W4 with the 4-bit cache, has the opposite sign: the two together cost 5.0 points, more than the parts suggest (4.1 lost with W4 alone, 1.1 gained with the cache alone). It is marginal (corrected p = 0.049). Only the Bengali interaction survives correction over all 132 tests. So we have no evidence of compounding with eviction, and one weak case with the 4-bit cache. This does not contradict reports of compounding between pruning and quantization ([Ahmed et al.](https://arxiv.org/abs/2508.00305)), which we do not test.
+The third case, Japanese under 1.5B W4 with the 4-bit cache, has the opposite sign: the two together cost 5.0 points, more than the parts suggest (4.1 lost with W4 alone, 1.1 gained with the cache alone). It is marginal (corrected p = 0.049). Only the Bengali interaction survives correction over all 132 tests. So we have no evidence of compounding with eviction, and one weak case with the 4-bit cache. This does not contradict reports of compounding between pruning and quantization ([Ahmed et al., 2026](https://arxiv.org/abs/2508.00305)), which we do not test.
 
 ### 4.5 H3: not supported
 
@@ -177,7 +177,7 @@ The item share is the part of a gap to English that the decomposition assigns to
 
 ### 4.6 Generated answers (MGSM, exploratory)
 
-MGSM answers are free text, so a score depends on how the final answer is read. Our primary score takes the last number in the output, as lm-evaluation-harness does. A second score takes the first number after the last answer word, such as "answer" or its equivalent in each language. We wrote the second one after seeing outputs. In a blind check, two readers judged a sample of outputs: a language model (Claude), which read 440, and one of the authors, who read 88 of them in the main check. The answer word matched both readers more often than the last number did, but neither extractor matched a reader's answer on much more than half of the outputs. We therefore claim a change only if both scores give the same sign and both are significant after correction.
+MGSM answers are free text, so a score depends on how the final answer is read. Our primary score takes the last number in the output, as lm-evaluation-harness does. A second score takes the first number after the last answer word, such as "answer" or its equivalent in each language. We wrote the second one after seeing outputs. In a blind check, two readers judged a sample of outputs: a language model (Claude), which read 440, and one of the authors, who read 88 of them in the main check. The author does not read most of the 11 languages and worked from English translations written by the same language model, so the two readers are not independent (see the statement on AI assistance). The answer word matched both readers more often than the last number did, but neither extractor matched a reader's answer on much more than half of the outputs. We therefore claim a change only if both scores give the same sign and both are significant after correction.
 
 **Table 4.** Change in MGSM accuracy (points) from FP16, full cache: last number / answer word. An asterisk marks a change that is significant with both.
 
@@ -203,7 +203,7 @@ The 256-token limit is part of the result. Under W3 and W4, outputs reach the li
 
 ### 4.7 Which layer causes the loss?
 
-We split each loss between weight quantization and cache compression with Shapley values. For two layers, the share of one layer is the average of its effect alone and its effect when the other layer is already in place. The two shares add up to the total loss. The analysis is descriptive: it carries no hypothesis test and no correction, and we show all combinations.
+We split each loss between weight quantization and cache compression with Shapley values ([Shapley, 1953](https://doi.org/10.1515/9781400881970-018)). For two layers, the share of one layer is the average of its effect alone and its effect when the other layer is already in place. The two shares add up to the total loss. The analysis is descriptive: it carries no hypothesis test and no correction, and we show all combinations.
 
 The preregistered version also includes speculative decoding as a third layer. That needs quality data for every combination, which exists only for 30 MGSM problems. If speculative decoding leaves the output unchanged, its share is zero and the other two shares stay as reported here. In FP16 this holds for most outputs but not all (Section 3.4). We therefore computed the three-layer version on those problems (1.5B with eviction), under a rule fixed beforehand: leaving speculative decoding out may move the other two shares by at most one problem (3.3 points) in any language and one point in the mean. The rule is met at W8, W4 and W3 under both answer extractors. The largest shift is 2.8 points in one language and 0.7 in the mean. Turning on the draft changed correctness in 30 of 2,640 cases with the last-number score (17 lost, 13 gained) and 29 with the answer word (13 lost, 16 gained). This supports the two-layer analysis at 1.5B on MGSM. It does not test Belebele or 3B.
 
@@ -328,7 +328,7 @@ Our loop feeds the correction token of each round to the target and to the draft
 
 Languages in which more draft tokens are accepted lose less time (Spearman ρ between 0.89 and 0.99 within each configuration). This is mostly mechanical. The order of the languages is less expected. Applied to speed, H1 predicts that languages with a higher token premium gain less than English. At 1.5B the opposite holds in all eight configurations: the correlation is between −0.69 and −0.87, and every interval excludes zero. Swahili or Telugu has the highest ratio in seven of the eight configurations and Thai in the other. Low FP16 accuracy also goes with smaller slowdowns there. At 3B the token-premium correlation is −0.52 in FP16 and −0.44 in W4, with intervals that exclude zero (the second barely, and in the cell with the slow machine), and the accuracy correlation is not distinguishable from zero. English has the highest ratio at 3B. The configurations share problems and a draft model, so they are not independent confirmations.
 
-[Sandler et al.](https://arxiv.org/abs/2510.02128) report per-language acceptance for our 3B pair on this task and find that acceptance rises with accuracy. Our 1.5B pair leans the other way. We did not test why. One possible reason is that the 0.5B and 1.5B models make similar, predictable errors in languages they handle poorly.
+[Sandler et al. (2025)](https://arxiv.org/abs/2510.02128) report per-language acceptance for our 3B pair on this task and find that acceptance rises with accuracy. Our 1.5B pair leans the other way. We did not test why. One possible reason is that the 0.5B and 1.5B models make similar, predictable errors in languages they handle poorly.
 
 Compressed caches do not speed up plain decoding at 1.5B. Our simulated 4-bit cache costs 7% to 10% more time per token in every language and weight level. Eviction changes the time per token by at most 3%. It can still change the time per answer through the length of the output: in Telugu, answers take 1.45 times as long under FP16 and 1.51 times under W8, because they become longer.
 
@@ -372,7 +372,7 @@ We found no significant case where weight compression and cache eviction make ea
 
 H3 is not supported, but most gaps between English and another language were too uncertain to divide. Where they could be divided, English was usually the language that lost more points. The analysis therefore says little about why a weaker language would lose more, which was the original question.
 
-Our results also differ in direction from [a study of machine translation](https://arxiv.org/abs/2508.20893), which finds that languages with lower baselines suffer more. Its metric has no chance floor, and ours does. That may explain the difference, and our FLORES results fit this reading. NLL has no such floor, and at 1.5B under W4 with multilingual calibration its relative increase is significantly larger than in English in eight of ten languages; Spanish does not differ and Swahili increases less. At W3 it is larger in six, smaller in Japanese and Swahili, and not different in Spanish and Chinese. We did not test this explanation directly.
+Our results also differ in direction from those of [Marie and Fujita (2025)](https://arxiv.org/abs/2508.20893), who find that in machine translation languages with lower baselines suffer more. Their metric has no chance floor, and ours does. That may explain the difference, and our FLORES results fit this reading. NLL has no such floor, and at 1.5B under W4 with multilingual calibration its relative increase is significantly larger than in English in eight of ten languages; Spanish does not differ and Swahili increases less. At W3 it is larger in six, smaller in Japanese and Swahili, and not different in Spanish and Chinese. We did not test this explanation directly.
 
 ### 6.5 Speed
 
@@ -391,7 +391,7 @@ The costs of the layers do not fall on the same languages. Eviction at 3B hurts 
 - **A fixed eviction budget** is partly a token-premium treatment by construction.
 - **Analysis choices made after seeing data.** The H1 loss metric and the replication rule followed the replication results. Appendix B lists the amendments.
 - **Generated answers.** MGSM scores depend on answer extraction and on the 256-token limit. We require two extractors to agree, but both can miss an answer in the same way.
-- **One of the two readers in the extraction check is a language model.** The two readers agreed on 60 of the 90 outputs in the main check.
+- **The two readers in the extraction check are not independent.** One is a language model, and the other used its translations. They agreed on 60 of the 90 labels in the main check, which include two repeated outputs.
 - **Letter scoring.** Under heavy quantization, answers collapse toward one letter, so Belebele then measures letter preference as well as reading.
 
 ## 8. Conclusion
@@ -401,8 +401,90 @@ We measured how low-bit weights, compressed caches and speculative decoding affe
 *To do before submission (not part of the paper):*
 
 - Repeat the prior-art search in the week of submission.
-- Venue format, reference list, author block, and statements on data and code release, ethics and AI assistance.
+- Venue format and author block. Confirm the statements below against the venue's policy, and use an anonymized copy of the code and data if review is double-blind.
+- Release: publish the results as a new dataset repository and add its address to the statement. The working dataset `Heavy-Dervish1205/whopays-results` is private and should stay so: its `lmeval-*` folder and its history hold full benchmark items with answers. Add a dataset card and licence file, tag the code version, add the MGSM reader labels, and run `scripts/release_check.py` on the released files.
+- The author must confirm the statement on AI assistance, above all what the author checked in person, and add the model versions.
 - Optional: a timed 3B run of the leaner decoding loop.
+
+## Data and code availability
+
+**Code.** The code, run configurations, notebooks, tests, preregistration with its amendments, and the tables behind every figure are public at https://github.com/SVamseekar/whopays under the Apache License 2.0. The preregistration's version history is part of the repository; it was not lodged with an external registry.
+
+**Results.** With the paper we will release the logged rows of the 858 audit runs, the 264 speed runs, and the validity checks of Section 3.4 as a Hugging Face dataset. The lm-evaluation-harness logs contain full benchmark items, so we will release only their item IDs and scores. Each row records the run configuration and its hash, item ID, prediction, code version, library versions and GPU. Belebele rows hold item IDs, answer indices and scores, not passages or questions. MGSM rows also hold the generated text, which can repeat parts of a problem. We plan to use the CC BY-SA 4.0 licence, the licence of the benchmarks. We will also release the reader labels of Section 4.6. We do not release quantized weights; the code and the logged calibration article IDs allow them to be rebuilt.
+
+**Third-party material.** We do not redistribute the benchmarks or models. Their licences, as stated on their Hugging Face pages on 25 December 2026, are in the table.
+
+| Material | Version used | Licence |
+| --- | --- | --- |
+| Belebele (`facebook/belebele`) | `7899cdf` | CC BY-SA 4.0 |
+| MGSM (`juletxara/mgsm`) | `b2f13d4` | CC BY-SA 4.0 |
+| FLORES-200 (`facebook/flores`) | `71abf77` | CC BY-SA 4.0; access terms must be accepted |
+| Wikipedia, dump of 1 November 2023 (`wikimedia/wikipedia`), for calibration | `b04c8d1` | CC BY-SA 3.0 and GFDL |
+| Qwen2.5-0.5B-Instruct and 1.5B-Instruct | — | Apache 2.0 |
+| Qwen2.5-3B-Instruct | — | Qwen Research License (non-commercial use) |
+
+**Software and compute.** All reported runs used one Tesla T4 per job, `transformers` 5.19.0 ([Wolf et al., 2020](https://doi.org/10.18653/v1/2020.emnlp-demos.6)) and PyTorch ([Paszke et al., 2019](https://arxiv.org/abs/1912.01703)), version 2.15.0 for the audit runs and 2.16.0 for the speed runs. The five main audit sessions took 28.4 hours on a Kaggle machine with two T4s. The speed grid took 20.0 hours on Kaggle and 3.75 USD of T4 time on Modal. Baselines, replication, checks and failed runs are extra; the run log in the repository lists them.
+
+## Ethics statement
+
+The study uses public benchmarks and models and collects no personal data. The only human annotation is by one of the authors (Section 4.6).
+
+Our results can be misused in two ways. A small loss in points for a weak language can be read as "compression is safe for this language", when the model could hardly do the task before. And a result for two small models of one family can be read as a fact about a language. We report the accuracy before optimization beside the losses and limit our claims to the tested setup for this reason.
+
+The benchmarks are parallel texts, largely translated, so they may not reflect how people write or what they ask in each language. The 11 languages were chosen because both benchmarks cover them. Many languages with fewer resources are not included, and we make no claim about them. The authors do not read most of the 11 languages, so no fluent reader checked the generated answers in those languages.
+
+## Statement on AI assistance
+
+We used Claude (Anthropic), through the Claude Code tool, throughout this project. It wrote most of the code and tests, launched and monitored the GPU runs, ran the statistical analyses, searched for prior work, prepared the reference list and drafted the text of this paper. A second language model (Gemini) was used for one check of our notes. One of the authors set the research questions and made the decisions on scope and design that the decision log in the repository marks as the owner's.
+
+Claude was also one of the two readers in the MGSM extraction check (Section 4.6). It labelled 440 outputs without access to the gold answers, the model settings or the extractor results. It also helped the human reader: it gave the answer to one item, hinted at the answer to a second, wrote the labelling rule that decided a third, and supplied English translations of nearly all outputs in the main check. Without those three items the two readers agree on 57 of 87 labels, against 60 of 90 with them. All of the paper's claims about MGSM require both extractors to agree, whatever the reader check says. The evaluated models are all from the Qwen family; Claude is not one of the evaluated models.
+
+The authors are responsible for the content of the paper.
+
+## References
+
+<!-- references:start -->
+- Orevaoghene Ahia, Sachin Kumar, Hila Gonen, Jungo Kasai, David R. Mortensen, Noah A. Smith, and Yulia Tsvetkov. 2023. Do All Languages Cost the Same? Tokenization in the Era of Commercial Language Models. In *Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing*, pages 9904–9923. [doi.org/10.18653/v1/2023.emnlp-main.614](https://doi.org/10.18653/v1/2023.emnlp-main.614)
+- Ammar Ahmed, Sheng Di, Franck Cappello, Zirui Liu, Jingoo Han, and Ali Anwar. 2026. Systematic Evaluation of Optimization Techniques for Long-Context Language Models. In *2026 IEEE International Conference on Cluster Computing (CLUSTER)*, pages 437–448. [arxiv.org/abs/2508.00305](https://arxiv.org/abs/2508.00305)
+- Anonymous. 2026. Equal Tokens, Unequal Losses: Fixed KV-Cache Budgets Penalize High-Fertility Languages. Anonymous ACL submission, OpenReview. [openreview.net/forum?id=57mHZnnuEe](https://openreview.net/forum?id=57mHZnnuEe)
+- Anthony B. Atkinson. 1970. On the Measurement of Inequality. *Journal of Economic Theory*, 2(3):244–263. [doi.org/10.1016/0022-0531(70)90039-6](https://doi.org/10.1016/0022-0531(70)90039-6)
+- Lucas Bandarkar, Davis Liang, Benjamin Muller, Mikel Artetxe, Satya Narayan Shukla, Donald Husa, Naman Goyal, Abhinandan Krishnan, Luke Zettlemoyer, and Madian Khabsa. 2024. The Belebele Benchmark: a Parallel Reading Comprehension Dataset in 122 Language Variants. In *Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)*, pages 749–775. [doi.org/10.18653/v1/2024.acl-long.44](https://doi.org/10.18653/v1/2024.acl-long.44)
+- Afsara Benazir, Chen Chen, Rongxiao Qu, Jiabo Huang, Jingtao Li, and Lingjuan Lyu. 2026. Benchmarking Composable Compression Techniques in Mixture-of-Experts LLMs. arXiv:2608.21693. [arxiv.org/abs/2608.21693](https://arxiv.org/abs/2608.21693)
+- Yoav Benjamini and Yosef Hochberg. 1995. Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing. *Journal of the Royal Statistical Society Series B*, 57(1):289–300. [doi.org/10.1111/j.2517-6161.1995.tb02031.x](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x)
+- Arif Billah and Jarin Anan Jasia. 2026. Stacking LLM Inference Optimizations: When Individual Speedups Fail to Combine. arXiv:2612.29477. [arxiv.org/abs/2612.29477](https://arxiv.org/abs/2612.29477)
+- Alan S. Blinder. 1973. Wage Discrimination: Reduced Form and Structural Estimates. *The Journal of Human Resources*, 8(4):436–455. [doi.org/10.2307/144855](https://doi.org/10.2307/144855)
+- Karl Audun Kagnes Borgersen and Morten Goodwin. 2025. English K\_Quantization of LLMs Does Not Disproportionately Diminish Multilingual Performance. In *Artificial Intelligence XLII*, pages 106–115. [arxiv.org/abs/2503.03592](https://arxiv.org/abs/2503.03592)
+- Charlie Chen, Sebastian Borgeaud, Geoffrey Irving, Jean-Baptiste Lespiau, Laurent Sifre, and John Jumper. 2023. Accelerating Large Language Model Decoding with Speculative Sampling. arXiv:2302.01318. [arxiv.org/abs/2302.01318](https://arxiv.org/abs/2302.01318)
+- Jian Chen, Zhuoran Wang, Jiayu Qin, Ming Li, Meng Wang, Changyou Chen, Yin Chen, Qizhen Weng, and Yirui Liu. 2026. KV-CoRE: Benchmarking Data-Dependent Low-Rank Compressibility of KV-Caches in LLMs. arXiv:2602.05929. [arxiv.org/abs/2602.05929](https://arxiv.org/abs/2602.05929)
+- Everlyn Asiko Chimoto, Mostafa Elhoushi, and Bruce A. Bassett. 2026. Calibrating Beyond English: Language Diversity for Better Quantized Multilingual LLMs. In *Proceedings of the 19th Conference of the European Chapter of the Association for Computational Linguistics (Volume 1: Long Papers)*, pages 4822–4838. [doi.org/10.18653/v1/2026.eacl-long.223](https://doi.org/10.18653/v1/2026.eacl-long.223)
+- Bradley Efron. 1979. Bootstrap Methods: Another Look at the Jackknife. *The Annals of Statistics*, 7(1):1–26. [doi.org/10.1214/aos/1176344552](https://doi.org/10.1214/aos/1176344552)
+- Elias Frantar, Saleh Ashkboos, Torsten Hoefler, and Dan Alistarh. 2023. GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers. In *International Conference on Learning Representations (ICLR)*. [arxiv.org/abs/2210.17323](https://arxiv.org/abs/2210.17323)
+- Leo Gao, Jonathan Tow, Baber Abbasi, Stella Biderman, et al. 2024. The Language Model Evaluation Harness. Zenodo; version 0.4.13 used here. [doi.org/10.5281/zenodo.12608602](https://doi.org/10.5281/zenodo.12608602)
+- Jophin John, Michael Hoffmann, Piroska Lendvai, and Florent Dufour. 2026. Lightweight but Linguistically Fair? Quantisation Robustness across Bavarian, German, and English. arXiv:2610.18343. [arxiv.org/abs/2610.18343](https://arxiv.org/abs/2610.18343)
+- Oleksandr Kholodniak. 2026. Which Correct Answers Survive Quantisation? Paired Evidence from Ukrainian and English Questions in Small GGUF Language Models. arXiv:2612.23549. [arxiv.org/abs/2612.23549](https://arxiv.org/abs/2612.23549)
+- Yaniv Leviathan, Matan Kalman, and Yossi Matias. 2023. Fast Inference from Transformers via Speculative Decoding. In *International Conference on Machine Learning (ICML)*. [arxiv.org/abs/2211.17192](https://arxiv.org/abs/2211.17192)
+- Kung-Yee Liang and Scott L. Zeger. 1986. Longitudinal Data Analysis Using Generalized Linear Models. *Biometrika*, 73(1):13–22. [doi.org/10.1093/biomet/73.1.13](https://doi.org/10.1093/biomet/73.1.13)
+- Zirui Liu, Jiayi Yuan, Hongye Jin, Shaochen Zhong, Zhaozhuo Xu, Vladimir Braverman, Beidi Chen, and Xia Hu. 2024. KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache. In *International Conference on Machine Learning (ICML)*. [arxiv.org/abs/2402.02750](https://arxiv.org/abs/2402.02750)
+- Kelly Marchisio, Saurabh Dash, Hongyu Chen, Dennis Aumiller, Ahmet Üstün, Sara Hooker, and Sebastian Ruder. 2024. How Does Quantization Affect Multilingual LLMs? In *Findings of the Association for Computational Linguistics: EMNLP 2024*, pages 15928–15947. [doi.org/10.18653/v1/2024.findings-emnlp.935](https://doi.org/10.18653/v1/2024.findings-emnlp.935)
+- Benjamin Marie and Atsushi Fujita. 2025. The Uneven Impact of Post-Training Quantization in Machine Translation. arXiv:2508.20893. [arxiv.org/abs/2508.20893](https://arxiv.org/abs/2508.20893)
+- ModelCloud.ai. 2024. GPT-QModel. Software; version 7.6.0 used here. [github.com/ModelCloud/GPTQModel](https://github.com/ModelCloud/GPTQModel)
+- NLLB Team. 2024. Scaling Neural Machine Translation to 200 Languages. *Nature*, 630(8018):841–846. [doi.org/10.1038/s41586-024-07335-x](https://doi.org/10.1038/s41586-024-07335-x)
+- Ronald Oaxaca. 1973. Male-Female Wage Differentials in Urban Labor Markets. *International Economic Review*, 14(3):693–709. [doi.org/10.2307/2525981](https://doi.org/10.2307/2525981)
+- Adam Paszke, Sam Gross, Francisco Massa, Adam Lerer, et al. 2019. PyTorch: An Imperative Style, High-Performance Deep Learning Library. In *Advances in Neural Information Processing Systems (NeurIPS)*. [arxiv.org/abs/1912.01703](https://arxiv.org/abs/1912.01703)
+- Nirajan Paudel, Michael Ginn, Luc De Nardi, and Alexis Palmer. 2026. Speculative Decoding and the Curse of Multilinguality. arXiv:2605.30580; accepted at EACL 2027. [arxiv.org/abs/2605.30580](https://arxiv.org/abs/2605.30580)
+- Aleksandar Petrov, Emanuele La Malfa, Philip H. S. Torr, and Adel Bibi. 2023. Language Model Tokenizers Introduce Unfairness Between Languages. In *Advances in Neural Information Processing Systems (NeurIPS)*. [arxiv.org/abs/2305.15425](https://arxiv.org/abs/2305.15425)
+- Qwen Team. 2024. Qwen2.5 Technical Report. arXiv:2412.15115. [arxiv.org/abs/2412.15115](https://arxiv.org/abs/2412.15115)
+- Jameson Sandler, Ahmet Üstün, Marco Romanelli, Sara Hooker, and Ferdinando Fioretto. 2025. The Disparate Impacts of Speculative Decoding. arXiv:2510.02128. [arxiv.org/abs/2510.02128](https://arxiv.org/abs/2510.02128)
+- Skipper Seabold and Josef Perktold. 2010. Statsmodels: Econometric and Statistical Modeling with Python. In *Proceedings of the 9th Python in Science Conference*, pages 92–96. [doi.org/10.25080/Majora-92bf1922-011](https://doi.org/10.25080/Majora-92bf1922-011)
+- Lloyd S. Shapley. 1953. A Value for n-Person Games. In *Contributions to the Theory of Games (AM-28), Volume II*, pages 307–318. [doi.org/10.1515/9781400881970-018](https://doi.org/10.1515/9781400881970-018)
+- Freda Shi, Mirac Suzgun, Markus Freitag, Xuezhi Wang, Suraj Srivats, Soroush Vosoughi, Hyung Won Chung, Yi Tay, Sebastian Ruder, Denny Zhou, Dipanjan Das, and Jason Wei. 2023. Language Models are Multilingual Chain-of-Thought Reasoners. In *International Conference on Learning Representations (ICLR)*. [arxiv.org/abs/2210.03057](https://arxiv.org/abs/2210.03057)
+- Manan Uppadhyay, Prashant Kodali, Pranjal Chitale, Reshma Ramaprasad, Himanshu Beniwal, and Sunayana Sitaram. 2026. DEPART: DEcomposing PARiTy across Multilingual LLMs. In *Findings of the Association for Computational Linguistics: EMNLP 2026*, pages 50003–50026. [doi.org/10.18653/2026.findings-emnlp.2328](https://doi.org/10.18653/2026.findings-emnlp.2328)
+- Abdul Waheed, Sayed Hassan Ijaz, Najam Ul Hassan, and Muhammad Zaheer Nazir. 2026. Speculative Decoding Shortcuts Can Undermine Language Model Safety Guarantees. Preprint, Research Square. [doi.org/10.21203/rs.3.rs-10796407/v1](https://doi.org/10.21203/rs.3.rs-10796407/v1)
+- Muhammad Rafif Priyo Waskito, Alfan Farizki Wicaksono, Alham Fikri Aji, and Haryo Akbarianto Wibowo. 2026. Multilinguality after Quantization: Low-Bits, Calibration Languages, Mixed-Precisions, and Cross-Linguality. In *Findings of the Association for Computational Linguistics: IJCNLP-AACL 2026*, pages 155–180. [doi.org/10.18653/2026.findings-aacl.9](https://doi.org/10.18653/2026.findings-aacl.9)
+- Thomas Wolf, Lysandre Debut, Victor Sanh, Julien Chaumond, et al. 2020. Transformers: State-of-the-Art Natural Language Processing. In *Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations*, pages 38–45. [doi.org/10.18653/v1/2020.emnlp-demos.6](https://doi.org/10.18653/v1/2020.emnlp-demos.6)
+- Guangxuan Xiao, Yuandong Tian, Beidi Chen, Song Han, and Mike Lewis. 2024. Efficient Streaming Language Models with Attention Sinks. In *International Conference on Learning Representations (ICLR)*. [arxiv.org/abs/2309.17453](https://arxiv.org/abs/2309.17453)
+- Hanyu Yang. 2026. No Refund for the Token Tax: Built-in Speculative Drafters Fall Behind English in 21 Languages. Preprint, alphaXiv, version of 1 December 2026. [www.alphaxiv.org/abs/2610.speculative-decoding-token-tax-languages](https://www.alphaxiv.org/abs/2610.speculative-decoding-token-tax-languages)
+<!-- references:end -->
 
 ## Appendix A. H1 in all configurations
 
@@ -435,7 +517,7 @@ We measured how low-bit weights, compressed caches and speculative decoding affe
 
 ## Appendix B. Amendments that affect this paper
 
-The preregistration also names the Gini and Atkinson indices of the losses over languages. They are in `docs/figures/audit_full_inequality.csv` and are not interpreted here. They count gains as zero, and the Atkinson index then equals 1 whenever one language loses nothing, which happens in 11 of the 22 configurations.
+The preregistration also names the Gini and Atkinson indices ([Atkinson, 1970](https://doi.org/10.1016/0022-0531(70)90039-6)) of the losses over languages. They are in `docs/figures/audit_full_inequality.csv` and are not interpreted here. They count gains as zero, and the Atkinson index then equals 1 whenever one language loses nothing, which happens in 11 of the 22 configurations.
 
 | Date | Change | Results already seen |
 | --- | --- | --- |

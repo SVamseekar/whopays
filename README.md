@@ -5,7 +5,7 @@
 Status: the quality audit is complete (858 runs, Qwen2.5 1.5B and 3B, 11 languages); draft
 results are in [the audit draft](docs/preprint/AUDIT_DRAFT.md). The first ParityQuant allocator
 gave a [negative result](docs/preprint/PARITYQUANT_NEGATIVE.md), and a new method is being
-tested. The speed grid has not run yet. See the [build plan](docs/BUILD_PLAN.md).
+tested. The speed grid is complete (264 runs). See the [build plan](docs/BUILD_PLAN.md).
 
 ```bash
 uv venv --python 3.11 .venv && source .venv/bin/activate

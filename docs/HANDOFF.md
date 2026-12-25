@@ -2,7 +2,7 @@
 
 Read this second, after `CLAUDE.md`, in every new session. It holds the current goal and the next step. Rewrite it (do not append) before ending a session. History belongs in `RUN_LOG.md`, `DECISIONS.md` and `EFFICIENCY_LOG.md`.
 
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-25
 
 ## Goal
 
@@ -37,7 +37,7 @@ Nothing is running on Kaggle or Modal.
 | 5 | ParityQuant v2 pilot at 1.5B W3 (notebook 12, code and rule ready, not launched): act-order pooled, energy-normalized and layer-minimax GPTQ, all arms on one torch version | Effect against seed and rounding-path noise | One fallback design, then the mechanism paper |
 | 6 | v2 preregistration amendment, then confirmatory runs at 1.5B and 3B | Amendment committed before any run | Report the result as it is |
 | 7 | ~~MGSM extraction validation~~ Done 2026-12-23: answer-word matches both readers more often than the last number; readers agree with each other on 60 of 90 items. Primary score unchanged; MGSM claims still need both extractors (DECISIONS 2026-12-23) | — | — |
-| 8 | Audit paper. Draft: `docs/preprint/AUDIT_DRAFT.md`, all sections and four figures written 2026-12-24. Read through against its source tables on 2026-12-24 (DECISIONS). Open: venue format, reference list, release and ethics statements, and the prior-art queries of `docs/literature/audit-prior-art.md` repeated in the week of submission. Optional: a timed 3B run of a leaner speculative loop, with its rule fixed first | `adversarial-review` passed on every claim | — |
+| 8 | Audit paper. Draft: `docs/preprint/AUDIT_DRAFT.md`, all sections and four figures written 2026-12-24. Read through against its source tables on 2026-12-24 (DECISIONS). References and statements on release, ethics and AI assistance added 2026-12-25. Open: venue format, author block, the owner's confirmation of the AI statement and data licence, a clean public dataset repository (never publish `whopays-results` itself: `lmeval-*` and its history hold benchmark text), and the prior-art queries of `docs/literature/audit-prior-art.md` repeated in the week of submission. Optional: a timed 3B run of a leaner speculative loop, with its rule fixed first | `adversarial-review` passed on every claim | — |
 | 9 | 7B check, dataset release, dashboard | Release checklist in the PRD | — |
 
 ## Needs the owner
