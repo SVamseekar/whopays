@@ -1,7 +1,8 @@
 """Build notebooks/*.ipynb from notebooks/src/*.py (jupytext percent format).
 
 Every notebook gets the shared setup cell from notebooks/src/_setup.py prepended, unless its
-source contains the line `# whopays: standalone`. Output is deterministic: notebook metadata
+source contains the line `# whopays: standalone`. A source with the line `# whopays: cpu` gets a
+setup cell that does not ask for a GPU. Output is deterministic: notebook metadata
 is fixed (Colab T4 runtime hint) and no jupytext version metadata is written.
 
     python scripts/build_notebooks.py               # build all
@@ -24,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "notebooks" / "src"
 OUT = ROOT / "notebooks"
 STANDALONE = "# whopays: standalone"
+CPU = "# whopays: cpu"
 METADATA = {
     "accelerator": "GPU",
     "colab": {"gpuType": "T4", "provenance": []},
@@ -32,8 +34,16 @@ METADATA = {
 }
 
 
-def _cells(path: Path, ref: str | None = None) -> list:
+def _without_gpu_check(setup: str) -> str:
+    start, end = setup.index("_gpu = subprocess.run"), setup.index('print("platform:"')
+    line_end = setup.index("\n", end)
+    return setup[:start] + 'print("platform:", PLATFORM, "| CPU only")' + setup[line_end:]
+
+
+def _cells(path: Path, ref: str | None = None, cpu: bool = False) -> list:
     text = path.read_text()
+    if cpu:
+        text = _without_gpu_check(text)
     if ref is not None:
         text = text.replace("__WHOPAYS_REF__", ref)
     nb = jupytext.reads(text, fmt="py:percent")
@@ -48,8 +58,9 @@ def _cells(path: Path, ref: str | None = None) -> list:
 
 
 def build(path: Path, ref: str) -> str:
-    cells = [] if STANDALONE in path.read_text() else _cells(SRC / "_setup.py", ref)
-    cells += [c for c in _cells(path) if c.source.strip() != STANDALONE]
+    source = path.read_text()
+    cells = [] if STANDALONE in source else _cells(SRC / "_setup.py", ref, cpu=CPU in source)
+    cells += [c for c in _cells(path) if c.source.strip() not in (STANDALONE, CPU)]
     for i, cell in enumerate(cells):
         cell.id = f"c{i:03d}"  # stable IDs keep regenerated files byte-identical
     nb = nbformat.v4.new_notebook(cells=cells, metadata=METADATA)

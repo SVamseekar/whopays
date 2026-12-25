@@ -28,6 +28,19 @@ def test_standalone_has_no_setup_cell(tmp_path):
     assert [c.source for c in nb.cells] == ["print(1)"]
 
 
+def test_cpu_notebook_does_not_ask_for_a_gpu(tmp_path):
+    src = tmp_path / "13_x.py"
+    src.write_text("# whopays: cpu\n# %%\nprint(1)\n")
+    nb = nbformat.reads(bn.build(src, ref="abc123"), as_version=4)
+    setup = "\n".join(c.source for c in nb.cells)
+    assert "nvidia-smi" not in setup and "CPU only" in setup
+    assert 'WHOPAYS_REF = "abc123"' in setup
+    assert nb.cells[-1].source == "print(1)"
+    for cell in nb.cells:
+        if cell.cell_type == "code":
+            compile(cell.source, "cell", "exec")
+
+
 def test_build_is_deterministic(tmp_path):
     src = tmp_path / "01_demo.py"
     src.write_text("# %% [markdown]\n# Title\n\n# %%\nx = 1\n")

@@ -77,7 +77,7 @@ def _head_on_origin() -> str:
     return sha
 
 
-def stage(notebook: str, ref: str, user: str) -> Path:
+def stage(notebook: str, ref: str, user: str, gpu: bool = True) -> Path:
     """Write the notebook pinned to `ref` plus kernel-metadata.json into build/kaggle/<slug>/."""
     from build_notebooks import SRC, build
 
@@ -95,7 +95,7 @@ def stage(notebook: str, ref: str, user: str) -> Path:
         "language": "python",
         "kernel_type": "notebook",
         "is_private": True,
-        "enable_gpu": True,
+        "enable_gpu": gpu,
         "enable_tpu": False,
         "enable_internet": True,
         "dataset_sources": [f"{user}/whopays-secrets"],
@@ -107,18 +107,21 @@ def stage(notebook: str, ref: str, user: str) -> Path:
     return folder
 
 
-def push(notebook: str, ref: str | None, accelerator: str, no_run: bool) -> None:
+def push(notebook: str, ref: str | None, accelerator: str | None, no_run: bool) -> None:
+    """Stage and push; `accelerator=None` asks for a CPU session, which uses no GPU quota."""
     user = username()
     ref = ref or _head_on_origin()
-    folder = stage(notebook, ref, user)
-    cmd = ["kaggle", "kernels", "push", "-p", str(folder), "--accelerator", accelerator]
+    folder = stage(notebook, ref, user, gpu=accelerator is not None)
+    cmd = ["kaggle", "kernels", "push", "-p", str(folder)]
+    if accelerator is not None:
+        cmd += ["--accelerator", accelerator]
     if no_run:
         cmd.append("--no-run")
     out = _run(*cmd)
     print(out.strip())
     if "error" in out.lower() and "successfully" not in out.lower():
         raise SystemExit(1)
-    print(f"pushed {notebook} to {user}/{KERNEL} at {ref[:12]} on {accelerator}")
+    print(f"pushed {notebook} to {user}/{KERNEL} at {ref[:12]} on {accelerator or 'CPU'}")
     print(f"https://www.kaggle.com/code/{user}/{KERNEL}")
 
 
@@ -172,6 +175,7 @@ def main() -> int:
     p.add_argument("notebook")
     p.add_argument("--ref", help="commit to install (default: HEAD, must be on origin)")
     p.add_argument("--accelerator", default=ACCELERATOR)
+    p.add_argument("--cpu", action="store_true", help="CPU session, for `# whopays: cpu` sources")
     p.add_argument("--no-run", action="store_true", help="save a version without running it")
     sub.add_parser("status")
     w = sub.add_parser("wait")
@@ -183,7 +187,7 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.cmd == "push":
-        push(args.notebook, args.ref, args.accelerator, args.no_run)
+        push(args.notebook, args.ref, None if args.cpu else args.accelerator, args.no_run)
     elif args.cmd == "status":
         print(status())
     elif args.cmd == "wait":

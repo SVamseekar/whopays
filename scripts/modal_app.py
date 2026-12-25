@@ -115,6 +115,25 @@ def push_results(run_ids: list[str]) -> list[str]:
     return hub_sync.push_runs(Path("/results"), done)
 
 
+@app.function(timeout=60 * 60, image=image, volumes={"/results": volume},
+              secrets=[modal.Secret.from_name("whopays-hf")])
+def share_weights(keys: list[str], repo: str) -> list[str]:
+    """Copy cached quantized weights to a private hub repository. CPU only, no GPU billed."""
+    from pathlib import Path
+
+    from huggingface_hub import HfApi
+
+    api = HfApi()
+    api.create_repo(repo, private=True, exist_ok=True)
+    if not api.repo_info(repo).private:
+        raise RuntimeError(f"{repo} is public; refusing to upload")
+    cache = next(Path("/results/.quant-cache").glob("torch-2.15.0*"))
+    for key in keys:
+        api.upload_folder(repo_id=repo, folder_path=cache / key, path_in_repo=key,
+                          commit_message=f"Quantized weights {key}")
+    return api.list_repo_files(repo)
+
+
 @app.function(timeout=12 * 3600, **COMMON)
 def notebook(name: str) -> int:
     """Execute notebooks/src/<name>.py (percent-format notebooks are plain Python)."""
