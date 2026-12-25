@@ -41,3 +41,13 @@ def test_unknown_column_and_repeated_run_fail(tmp_path):
     write_run(tmp_path / "good", a)
     with pytest.raises(ValueError, match="two subsets"):
         release.build({"x": [a], "y": [a]}, [tmp_path / "good"], tmp_path / "o2")
+
+
+@pytest.mark.parametrize("run_id", ["../escape", "/tmp/escape", "0123456789ab/../../x"])
+def test_unpack_rejects_run_ids_that_are_paths(tmp_path, run_id):
+    folder = tmp_path / "rel" / "data" / "speed" / "mgsm"
+    folder.mkdir(parents=True)
+    pd.DataFrame({"run_id": [run_id], "item_id": ["a"]}).to_parquet(folder / "items.parquet")
+    with pytest.raises(ValueError, match="bad run_id"):
+        release.unpack(tmp_path / "rel", tmp_path / "results")
+    assert not (tmp_path / "results").exists()

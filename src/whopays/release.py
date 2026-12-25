@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -139,6 +140,8 @@ def unpack(release: Path, results: Path) -> int:
     count = 0
     for path in sorted((Path(release) / "data").rglob("items.parquet")):
         for run_id, rows in pd.read_parquet(path).groupby("run_id", sort=False):
+            if not re.fullmatch(r"[0-9a-f]{12}", str(run_id)):  # it becomes a folder name
+                raise ValueError(f"bad run_id {run_id!r} in {path}")
             folder = Path(results) / run_id
             folder.mkdir(parents=True)  # never write into an existing run
             rows.dropna(axis=1, how="all").to_parquet(folder / "items.parquet", index=False)
