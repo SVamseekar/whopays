@@ -3,7 +3,7 @@
 **Who pays for fast inference?** This project measures how LLM inference optimizations (weight quantization, KV-cache compression and speculative decoding) change quality and speed differently across languages. It attributes each gap to the layer that causes it. It also introduces **ParityQuant**, a mixed-precision quantizer that minimizes the worst language's degradation at a fixed memory budget.
 
 Status: the quality audit is complete (858 runs, Qwen2.5 1.5B and 3B, 11 languages); draft
-results are in [the audit draft](docs/preprint/AUDIT_DRAFT.md). The first ParityQuant allocator
+results are in [the audit draft](docs/paper1/AUDIT_DRAFT.md). The first ParityQuant allocator
 gave a [negative result](docs/preprint/PARITYQUANT_NEGATIVE.md), and a new method is being
 tested. The speed grid is complete (264 runs). See the [build plan](docs/BUILD_PLAN.md).
 
@@ -17,6 +17,7 @@ python scripts/build_notebooks.py          # regenerate notebooks/*.ipynb
 python -m whopays.cli hash configs/x.yaml  # print run IDs for a job list
 ```
 
+- Audit paper (draft, figures, tables, notes): [docs/paper1](docs/paper1/README.md)
 - Spec: `docs/PRD.md`
 - Build order: `docs/BUILD_PLAN.md`
 - Decisions: `docs/DECISIONS.md`

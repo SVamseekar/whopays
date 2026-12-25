@@ -25,7 +25,7 @@ contrasts (both models, both tasks, every finished weight, calibration and seed 
 Only these two of the 418 contrasts survive the correction. Bengali 3B: the 872 truncated items
 lose 9.3 points; the 28 items that fit the budget lose 0.0. Size difference (3B minus 1.5B, paired
 over items): bn −7.0 [−10.6, −3.4], th −2.1 [−3.8, −0.3], te −1.9 [−5.7, 1.9], sw +0.1
-[−0.9, 1.1]. Full table: `docs/figures/audit_interim_kv_within_model.csv`.
+[−0.9, 1.1]. Full table: `docs/paper1/figures/audit_interim_kv_within_model.csv`.
 
 ## Attacks
 

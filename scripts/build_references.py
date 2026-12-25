@@ -1,4 +1,4 @@
-"""Write the reference list of the audit draft from docs/preprint/references.bib.
+"""Write the reference list of the audit draft from docs/paper1/references.bib.
 
     python scripts/build_references.py            # rewrite the list in the draft
     python scripts/build_references.py --check    # fail if it is out of date
@@ -13,7 +13,7 @@ import re
 import sys
 from pathlib import Path
 
-PREPRINT = Path(__file__).resolve().parents[1] / "docs" / "preprint"
+PREPRINT = Path(__file__).resolve().parents[1] / "docs" / "paper1"
 BIB, DRAFT = PREPRINT / "references.bib", PREPRINT / "AUDIT_DRAFT.md"
 START, END = "<!-- references:start -->", "<!-- references:end -->"
 PAPER_LINK = re.compile(

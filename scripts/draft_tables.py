@@ -2,8 +2,8 @@
 
     python scripts/draft_tables.py
 
-Writes docs/figures/audit_full_cache_exposure.csv (how much of each passage a compressed cache
-touches; eighth amendment) and docs/figures/audit_full_calibration.csv (English against
+Writes two tables in docs/paper1/figures: audit_full_cache_exposure.csv (how much of each passage
+a compressed cache touches; eighth amendment) and audit_full_calibration.csv (English against
 multilingual calibration, 1.5B, full cache, three seeds).
 """
 from __future__ import annotations
@@ -50,7 +50,7 @@ def main() -> None:
             and (j.weight == "fp16" or (j.kv == "full" and j.weight in ("w4_gptq", "w3_gptq")))]
     rows = load_runs(ROOT / "results", jobs)
     fp16 = rows[rows.weight == "fp16"]
-    out = ROOT / "docs" / "figures"
+    out = ROOT / "docs" / "paper1" / "figures"
     exposure(fp16).to_csv(out / "audit_full_cache_exposure.csv", index=False)
     base = fp16[fp16.kv == "full"].groupby("lang").correct.mean()
     calibration(rows[rows.weight != "fp16"], base).to_csv(

@@ -2,8 +2,8 @@
 
     python scripts/mgsm_rescore.py
 
-Reads results/ (858 audit runs) and writes docs/figures/audit_full_mgsm_extractors.csv, with
-every contrast against FP16 under both extractors, and docs/figures/audit_full_mgsm_cap.csv,
+Reads results/ (858 audit runs) and writes docs/paper1/figures/audit_full_mgsm_extractors.csv, with
+every contrast against FP16 under both extractors, and docs/paper1/figures/audit_full_mgsm_cap.csv,
 with the share of lost answers that were cut off at the token limit (full cache only).
 """
 from __future__ import annotations
@@ -55,7 +55,7 @@ def cap_table(rows: pd.DataFrame) -> pd.DataFrame:
 
 def main() -> None:
     rows = load()
-    figures = ROOT / "docs" / "figures"
+    figures = ROOT / "docs" / "paper1" / "figures"
     table = compare_extractors(rows)
     table.to_csv(figures / "audit_full_mgsm_extractors.csv", index=False)
     cap_table(rows).to_csv(figures / "audit_full_mgsm_cap.csv", index=False)

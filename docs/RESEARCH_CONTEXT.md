@@ -69,7 +69,7 @@ Search arXiv for "worst-group" OR "minimax" mixed-precision quantization, and fo
   remedy, as ours; cite it. Still open for WhoPays: eviction composed with weight quantization and
   speculative decoding (H2's weight × eviction interaction), attribution of the composed gap,
   Qwen2.5 and MGSM generation, and ParityQuant.
-  Corpus: docs/literature/inference-bottlenecks.md.
+  Corpus: docs/paper1/literature/inference-bottlenecks.md.
 
 - **18 Nov 2026 (K4 check, ParityQuant v2 lead change):** the lead is now layer-local
   minimax over per-language GPTQ Hessians, scored with an answer-letter Fisher (A+B; DECISIONS
@@ -83,7 +83,7 @@ Search arXiv for "worst-group" OR "minimax" mixed-precision quantization, and fo
 
 - **24 Dec 2026 (final search for the audit paper, K4 review):** no study found covers a
   per-language audit of combined weight, cache and speculative changes. Corpus and verdict per
-  claim: `docs/literature/audit-prior-art.md`. **Do not claim:** per-language acceptance for
+  claim: `docs/paper1/literature/audit-prior-art.md`. **Do not claim:** per-language acceptance for
   Qwen2.5-0.5B drafting for 3B on MGSM (Sandler et al., 2510.02128, same pair and task); factorial
   stacking on Qwen2.5 (2612.29477); non-additive losses in general (2608.21693); explaining a
   language gap by FP16 confidence (2612.23549); decomposing multilingual gaps in general (DEPART,

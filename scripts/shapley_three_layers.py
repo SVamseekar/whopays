@@ -1,7 +1,7 @@
 """Three-layer attribution on the 1.5B speed runs (30 MGSM problems, CPU, seconds).
 
-    python scripts/shapley_three_layers.py    # writes docs/figures/speed_shapley.csv and
-                                              # docs/figures/speed_draft_flips.csv
+    python scripts/shapley_three_layers.py    # writes docs/paper1/figures/speed_shapley.csv and
+                                              # docs/paper1/figures/speed_draft_flips.csv
     python scripts/shapley_three_layers.py --weights w8_rtn --out DIR   # interim, outside docs/
 
 Checks the two-layer attribution of the paper under the rule of DECISIONS 2026-12-24.
@@ -20,7 +20,7 @@ from whopays.report.mgsm_extractors import answer_word_correct
 from whopays.report.speed import check_runs
 
 ROOT = Path(__file__).resolve().parents[1]
-FIGURES = ROOT / "docs" / "figures"
+FIGURES = ROOT / "docs" / "paper1" / "figures"
 WEIGHTS = ("w8_rtn", "w4_gptq", "w3_gptq")
 
 

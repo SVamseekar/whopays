@@ -1,7 +1,7 @@
 # Literature corpus: prior art for the audit paper (final search)
 
 Search date: 2026-12-24. Question: does any published work already cover a claim of
-`docs/preprint/AUDIT_DRAFT.md`? The claims were written down before searching.
+`docs/paper1/AUDIT_DRAFT.md`? The claims were written down before searching.
 
 ## Method
 

@@ -1,6 +1,6 @@
 """Weight and cache attribution on the audit's Belebele cells (CPU, seconds).
 
-    python scripts/shapley_table.py      # writes docs/figures/audit_full_shapley.csv
+    python scripts/shapley_table.py      # writes docs/paper1/figures/audit_full_shapley.csv
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def main() -> None:
         frames.append(rows.assign(model=job.model, weight=job.weight, kv=job.kv, spec=job.spec,
                                   lang=job.lang))
     table = attribution_table(pd.concat(frames, ignore_index=True))
-    out = ROOT / "docs" / "figures" / "audit_full_shapley.csv"
+    out = ROOT / "docs" / "paper1" / "figures" / "audit_full_shapley.csv"
     table.to_csv(out, index=False)
     print(f"{len(frames)} runs, {len(table)} rows: {out.relative_to(ROOT)}")
 

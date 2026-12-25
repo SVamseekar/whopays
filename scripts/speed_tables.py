@@ -1,6 +1,6 @@
 """Speed tables of the audit from the 264 logged speed runs (CPU, seconds).
 
-    python scripts/speed_tables.py                         # writes docs/figures/speed_*.csv
+    python scripts/speed_tables.py                         # writes docs/paper1/figures/speed_*.csv
     python scripts/speed_tables.py --sessions 0 --out DIR  # interim look, outside docs/
 
 The full tables are written only if every planned run is present, complete and measured with
@@ -16,7 +16,7 @@ from whopays.io.results import load_runs
 from whopays.report import speed
 
 ROOT = Path(__file__).resolve().parents[1]
-FIGURES = ROOT / "docs" / "figures"
+FIGURES = ROOT / "docs" / "paper1" / "figures"
 
 
 def main(argv: list[str] | None = None) -> None:

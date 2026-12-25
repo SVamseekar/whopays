@@ -135,7 +135,7 @@ experiment is authorized by a passing unit test alone.
   - [x] H2 p-values: language-specific weight × KV Wald tests from an item-clustered binomial GEE, with BH limited to that family. The variational fit stays descriptive. GPU evidence remains absent.
 - [x] `analysis.ipynb` and `report/figures.py`. CPU-tested on synthetic rows; H1-H4 tables come from `report/hypotheses.py`.
 - [ ] Draft the audit preprint.
-  - [x] Methods draft without results: `docs/preprint/AUDIT_DRAFT.md`. Results sections wait for M2.
+  - [x] Methods draft without results: `docs/paper1/AUDIT_DRAFT.md`. Results sections wait for M2.
 
 ## M4 — ParityQuant (weeks 11–14)
 - [ ] `parityquant/allocate.py`: the minimax MILP (PuLP + CBC), the average objective, uniform and soft-max variants. Test that the budget is met exactly.

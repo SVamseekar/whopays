@@ -1,6 +1,6 @@
 # MGSM answer extraction for zero-shot native chain of thought (exploratory re-score)
 
-Date: 2026-11-15. Skill: `researching-design-choices`. Corpus: `docs/literature/answer-extraction.md`.
+Date: 2026-11-15. Skill: `researching-design-choices`. Corpus: `docs/paper1/literature/answer-extraction.md`.
 
 ## Choice
 

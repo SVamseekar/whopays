@@ -1,6 +1,6 @@
 # Adversarial review: H1–H3 on the full audit (2026-12-23)
 
-Claims reviewed before they enter `docs/preprint/AUDIT_DRAFT.md`. Data: the 858 audit runs, Belebele, primary cells (multilingual calibration, seed 0), 2,000 item resamples. Tables: `docs/figures/audit_full_*.csv`.
+Claims reviewed before they enter `docs/paper1/AUDIT_DRAFT.md`. Data: the 858 audit runs, Belebele, primary cells (multilingual calibration, seed 0), 2,000 item resamples. Tables: `docs/paper1/figures/audit_full_*.csv`.
 
 ## H1: "language gaps grow with token premium and lower FP16 accuracy"
 

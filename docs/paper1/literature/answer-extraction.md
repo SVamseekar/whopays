@@ -1,6 +1,6 @@
 # Literature: answer extraction for generated math answers
 
-Saved 2026-11-15 for `docs/decisions/2026-11-15-mgsm-answer-extraction.md`. All entries passed
+Saved 2026-11-15 for `docs/paper1/decisions/2026-11-15-mgsm-answer-extraction.md`. All entries passed
 `litsearch.py check`. Grade: A = read in full, numbers taken from the body; B = abstract or
 secondary summary only.
 

@@ -145,7 +145,7 @@ This is the timeline of every GPU run and of every check whose numbers someone m
   - Workaround: kill the driver, then call `modal_app.push_results.remote(ids)` directly. One commit uploaded 286 finished run folders from the Volume.
 - Commits mixed across runs: `b820e74` (2026-11-12) and `4ac29ab`. Between them, `src/` changed only in hub sync, the probe and a probe-only scorer (`nll_batch_low_memory`). FLORES and Belebele task scoring is identical, and each run sits under a single commit.
 - **Gap direction** (computed on the M1 from these logged rows):
-  - Method: paired bootstrap over parallel Belebele items, 2,000 resamples, accuracy change versus FP16 minus English's change, W4/W3 averaged over 3 seeds per item. Table: `docs/figures/replication_gap_direction.csv`.
+  - Method: paired bootstrap over parallel Belebele items, 2,000 resamples, accuracy change versus FP16 minus English's change, W4/W3 averaged over 3 seeds per item. Table: `docs/paper1/figures/replication_gap_direction.csv`.
   - W8 RTN: English −0.11 points; no language differs from English.
   - W4 GPTQ, English calibration: English −3.70 points. Russian (−3.96, CI −6.67 to −1.52) and Thai (−3.48, CI −6.33 to −0.48) lose more than English. The other 8 CIs include 0.
   - W4 GPTQ, multilingual calibration: English −6.26 points. No language loses more than English; Telugu (+4.44) and Chinese (+2.56) lose less.
@@ -196,7 +196,7 @@ This is the timeline of every GPU run and of every check whose numbers someone m
 - W3 GPTQ (multilingual calibration, `evict_share`): 23.8–33.6% in all 11 languages, at the 25% chance level.
 - W4 GPTQ (English calibration): seed 0 versus seed 1 full-cache accuracy differs by up to 4.9 points (ja 56.4 vs 61.3), as large as many KV-policy deltas.
 - MGSM at FP16: bn 5.2%, sw 2.8%, te 0.8% with the full cache, near the floor, so MGSM deltas in those languages carry little information.
-- No hypothesis is tested on this slice; H1–H3 are run once the preregistered cells are complete. Interim table: `docs/figures/audit_interim_slice00_langconfig.csv`.
+- No hypothesis is tested on this slice; H1–H3 are run once the preregistered cells are complete. Interim table: `docs/paper1/figures/audit_interim_slice00_langconfig.csv`.
 
 ### 20. 2026-11-14, Kaggle T4×2: notebook 04 audit slice 1 at `a3af608`
 - Kernel `souramarti/whopays-runner` version 8. Job list: `configs/audit_slice_01.yaml` (265 runs: 232 Belebele, 33 MGSM, 1.5B).
@@ -208,7 +208,7 @@ This is the timeline of every GPU run and of every check whose numbers someone m
 - W4 calibration language (three seeds each, full cache): multilingual calibration lowers en (70.3–74.0 against 73.8–76.6) and raises ru (64.6–66.0 against 62.8–63.9). Exploratory; not tested.
 - W3 GPTQ, English calibration: 20.3–42.1%, at or near the 25% chance level except English and Chinese at some seeds; English seed range 15.2 points. Floor-limited.
 - MGSM, W4 multilingual calibration, seed 0, full cache: en 46.4% against 61.2% at FP16 (−14.8), es −15.2, zh −19.6, against −5 to −8 points on Belebele for the same weights. Generation degrades more than multiple choice under W4.
-- No hypothesis tested (3B and the remaining 1.5B cells are not done). Interim per-cell table: `docs/figures/audit_interim_slices00-01_accuracy.csv`.
+- No hypothesis tested (3B and the remaining 1.5B cells are not done). Interim per-cell table: `docs/paper1/figures/audit_interim_slices00-01_accuracy.csv`.
 - Dataset snapshot not refreshed: `run_inventory.py` downloads every run's files and hit HF read 429s; the DONE count comes from one `list_repo_files` call instead.
 
 ### 21. 2026-11-15, Kaggle T4×2: notebook 04 audit slice 2
@@ -228,7 +228,7 @@ This is the timeline of every GPU run and of every check whose numbers someone m
 - Within-model KV contrasts (`kv_within_model_table`, slices 0–4): 5 of 506 survive Benjamini–Hochberg, all 3B Belebele eviction: Bengali −9.0 (FP16), −9.2 (W8), −7.2 (W4); Thai −3.3 (FP16), −3.0 (W8). Bengali keeps 50% of its prompt, Thai 86%.
 - 3B Belebele, full cache: FP16 en 87.1 … te 38.0 (RUN_LOG 21); W8 within 0.7 points of FP16 in every language; W4 (multilingual, seed 0) 2.3–4.0 points lower in ten languages and +0.9 in Telugu.
 - 3B MGSM FP16 full cache: en 52.0, de 55.6, fr 50.0, es 44.4, ru 47.2, zh 67.2, ja 38.0, th 30.0, bn 12.4, sw 4.8, te 4.0. English is below 1.5B's 61.2 while every other language is higher, and 52% of 3B English answers hit the 256-token cap against 22% at 1.5B. This points at the last-number extractor reading run-on text (DECISIONS 2026-11-15), not at an English regression; the MGSM re-score must precede any MGSM claim. W4 3B MGSM en 31.6 with 86% cap hits.
-- Interim table: `docs/figures/audit_interim_kv_within_model.csv` (refreshed).
+- Interim table: `docs/paper1/figures/audit_interim_kv_within_model.csv` (refreshed).
 
 ### 23. 2026-11-15, Kaggle T4×2: notebook 04 audit slices 5 and 6 combined
 - Job lists: `configs/audit_slice_05.yaml` + `configs/audit_slice_06.yaml`, 81 runs, all 3B (W4 multilingual seed 0 remainder, W3 multilingual seed 0). Last audit session.
@@ -300,7 +300,7 @@ This is the timeline of every GPU run and of every check whose numbers someone m
 - 3B FP16 and W4 GPTQ, full cache, 44 runs, at `ab183e4`, app `ap-qbxQ6mbaJmj7sdXnd28FvO`; torch 2.16.0+cu132, transformers 5.19.0. First run started 04:16:02 UTC, last 07:07:30. Cost 3.75 USD (`modal billing report`), against about 7 projected. Log: `runs/modal/speed_session2.log`.
 - Outcome: complete. 44 of 44 `DONE` on HF, 1,320 rows, 0 failed, no container restart. Worker heartbeats failed at 04:56:00 and 05:35:32 UTC. The first falls inside the W4 German run with the draft: 12 of its 30 problems took more than 10% longer per target call than the run's median. Plain W4 time per token moved from about 50 to 45 ms during the session.
 
-**Speed grid complete, 264 of 264.** Speculative decoding is slower in all 110 language cells (plain over speculative time 0.515 to 0.728), exploratory. Tables with all languages: `docs/figures/speed_speculative.csv`, `speed_cache.csv`, `speed_h1.csv`; verdict and limits in DECISIONS 2026-12-24.
+**Speed grid complete, 264 of 264.** Speculative decoding is slower in all 110 language cells (plain over speculative time 0.515 to 0.728), exploratory. Tables with all languages: `docs/paper1/figures/speed_speculative.csv`, `speed_cache.csv`, `speed_h1.csv`; verdict and limits in DECISIONS 2026-12-24.
 
 ## Results dataset snapshot (2026-11-13)
 

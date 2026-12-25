@@ -1,6 +1,6 @@
-"""Draw the audit paper's figures from the tables in docs/figures (CPU, seconds).
+"""Draw the audit paper's figures from the tables in docs/paper1/figures (CPU, seconds).
 
-    python scripts/paper_figures.py             # writes docs/figures/paper/*.png and *.pdf
+    python scripts/paper_figures.py             # writes docs/paper1/figures/paper/*.png and *.pdf
     python scripts/paper_figures.py --baseline  # first rebuild the FP16 table from results/
 """
 from __future__ import annotations
@@ -13,7 +13,7 @@ import pandas as pd
 from whopays.report import paper_figures as pf
 
 ROOT = Path(__file__).resolve().parents[1]
-FIGURES = ROOT / "docs" / "figures"
+FIGURES = ROOT / "docs" / "paper1" / "figures"
 
 
 def baseline() -> pd.DataFrame:

@@ -1,6 +1,6 @@
 # Who pays for faster inference? A per-language audit of LLM serving optimizations
 
-**Status, 2026-12-25: complete working draft, read through once against its source tables; references and statements added.** Open points are listed after the conclusion. Numbers come from `docs/figures/audit_full_*.csv`, `docs/figures/speed_*.csv` and the logged rows of the 858 audit runs and 264 speed runs.
+**Status, 2026-12-25: complete working draft, read through once against its source tables; references and statements added.** Open points are listed after the conclusion. Numbers come from `docs/paper1/figures/audit_full_*.csv`, `docs/paper1/figures/speed_*.csv` and the logged rows of the 858 audit runs and 264 speed runs.
 
 ## Abstract
 
@@ -107,7 +107,7 @@ This section uses multilingual calibration, seed 0, except Section 4.8, which co
 
 ### 4.1 Weight precision has the largest effect
 
-![Figure 1: change in Belebele accuracy for 8-bit, 4-bit and 3-bit weights in 11 languages](../figures/paper/fig1_precision.png)
+![Figure 1: change in Belebele accuracy for 8-bit, 4-bit and 3-bit weights in 11 languages](figures/paper/fig1_precision.png)
 
 **Figure 1.** Change in Belebele accuracy from FP16 for each weight precision, with the full cache. Lines are 95% intervals; for 8-bit weights most are shorter than the marker. Tables 2 and 3 give the values.
 
@@ -159,7 +159,7 @@ H1 is supported in 9 of 22 configurations when loss is the share of above-chance
 
 Both readings describe the same data. Under 3-bit weights, languages the model handles well lose more points at both sizes. Measured as a share, that pattern disappears: at 3B the loss rises with token premium, while its link to FP16 accuracy is uncertain at both sizes. Neither metric should be reported alone. The choice matters when results are compared with earlier work: Marchisio et al. mainly report loss relative to FP16, while [John et al. (2026)](https://arxiv.org/abs/2610.18343) report percentage points and find that a lower baseline does not make Bavarian more fragile.
 
-![Figure 2: accuracy loss under 3-bit weights against FP16 accuracy, in points and as a share of above-chance accuracy](../figures/paper/fig2_metric.png)
+![Figure 2: accuracy loss under 3-bit weights against FP16 accuracy, in points and as a share of above-chance accuracy](figures/paper/fig2_metric.png)
 
 **Figure 2.** The same losses under W3 with the full cache, in points (left) and as a share of above-chance accuracy (right), against FP16 accuracy. ρ is the Spearman correlation with its 95% interval over the ten languages other than English. Values above 100% mean accuracy below chance. In the 3B panels, Russian and Spanish almost coincide.
 
@@ -242,7 +242,7 @@ With 3-bit weights, the weights account for most of the worst loss at both sizes
 | sw | −0.1 / 0.5 | 3.6\* / 0.4 | 5.7\* / 0.0 | −0.6 / 0.6 | 0.6 / 0.3 | 7.2\* / 0.1 |
 | te | 0.3 / 0.8 | 1.1 / 0.4 | 5.7\* / 0.1 | −0.1 / 2.4 | 0.2 / 3.2\* | 8.9\* / 0.6 |
 
-![Figure 3: Belebele accuracy loss from 4-bit weights and from cache eviction in 11 languages](../figures/paper/fig3_attribution.png)
+![Figure 3: Belebele accuracy loss from 4-bit weights and from cache eviction in 11 languages](figures/paper/fig3_attribution.png)
 
 **Figure 3.** Loss under W4 with eviction, split between the two layers. Lines are 95% intervals. Values below zero are gains.
 
@@ -278,7 +278,7 @@ All speed results are exploratory, because the rules for the tables were fixed a
 
 ### 5.1 Speculative decoding is slower in every language
 
-In all 110 combinations of language and configuration, decoding with the draft takes longer than plain decoding. The speedup lies between 0.52 and 0.73, and no 95% interval goes above 0.747 (Table 8, Figure 4). Results with eviction are close to those with the full cache (`docs/figures/speed_speculative.csv` lists all of them).
+In all 110 combinations of language and configuration, decoding with the draft takes longer than plain decoding. The speedup lies between 0.52 and 0.73, and no 95% interval goes above 0.747 (Table 8, Figure 4). Results with eviction are close to those with the full cache (`docs/paper1/figures/speed_speculative.csv` lists all of them).
 
 **Table 8.** Speedup from speculative decoding with the full cache: plain time divided by speculative time [95% interval over problems]. Below 1 is slower.
 
@@ -298,7 +298,7 @@ In all 110 combinations of language and configuration, decoding with the draft t
 
 † A slow period of the machine covers 12 of these 30 problems; without them the value is 0.59 (Section 5.4).
 
-![Figure 4: speedup from speculative decoding in 11 languages, below 1 in every configuration](../figures/paper/fig4_speed.png)
+![Figure 4: speedup from speculative decoding in 11 languages, below 1 in every configuration](figures/paper/fig4_speed.png)
 
 **Figure 4.** Speedup from speculative decoding in all timed configurations. The dashed line marks no change. Compare values only within a panel. Lines are 95% intervals over problems and leave out machine drift. The low German value at 3B, 4-bit is affected by a slow machine (Section 5.4). Many outputs stop at the 256-token limit (Table 9).
 
@@ -517,7 +517,7 @@ The authors are responsible for the content of the paper.
 
 ## Appendix B. Amendments that affect this paper
 
-The preregistration also names the Gini and Atkinson indices ([Atkinson, 1970](https://doi.org/10.1016/0022-0531(70)90039-6)) of the losses over languages. They are in `docs/figures/audit_full_inequality.csv` and are not interpreted here. They count gains as zero, and the Atkinson index then equals 1 whenever one language loses nothing, which happens in 11 of the 22 configurations.
+The preregistration also names the Gini and Atkinson indices ([Atkinson, 1970](https://doi.org/10.1016/0022-0531(70)90039-6)) of the losses over languages. They are in `docs/paper1/figures/audit_full_inequality.csv` and are not interpreted here. They count gains as zero, and the Atkinson index then equals 1 whenever one language loses nothing, which happens in 11 of the 22 configurations.
 
 | Date | Change | Results already seen |
 | --- | --- | --- |
