@@ -65,7 +65,8 @@ def mgsm(lang: str) -> list[dict]:
 def flores(lang: str, split: str) -> list[dict]:
     """FLORES-200 sentences as {item_id, text}; rows are parallel by position.
 
-    `dev` is calibration-only and `devtest` is scoring-only (PRD §Datasets); callers pick.
+    `dev` was calibration-only and `devtest` scoring-only (PRD §Datasets). Current calibration uses
+    Wikipedia, and H5 scores `dev` (tenth preregistration amendment); callers pick.
     facebook/flores is frozen upstream (successor: openlanguagedata/flores_plus). It is kept
     because Belebele passages come from FLORES-200, so both benchmarks share one text version.
     """

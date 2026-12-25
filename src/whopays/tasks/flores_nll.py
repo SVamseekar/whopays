@@ -1,4 +1,6 @@
-"""Per-sentence negative log-likelihood on FLORES-200 devtest (FR-6, feeds FR-12 profiling).
+"""Per-sentence negative log-likelihood on FLORES-200 (FR-6, feeds FR-12 profiling).
+
+Sentences come from devtest unless the run's `flores_split` says dev.
 
 Each sentence is scored after one prefix token (the model's BOS, which for Qwen is
 <|endoftext|>), so every sentence token, including the first, is predicted. Rows keep the NLL
@@ -108,7 +110,7 @@ def score_items(cfg: RunConfig, bundle, items: Sequence[dict], skip: set[str]) -
 def run(cfg: RunConfig, bundle, skip: set[str]) -> Iterator[dict]:
     from whopays.datasets import flores
 
-    items = flores(cfg.lang, "devtest")
+    items = flores(cfg.lang, cfg.flores_split)
     if cfg.offset:
         items = sorted(items, key=lambda r: r["item_id"])[cfg.offset:]
     yield from score_items(cfg, bundle, items[: cfg.limit] if cfg.limit else items, skip)

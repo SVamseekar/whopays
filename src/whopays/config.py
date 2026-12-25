@@ -38,15 +38,23 @@ LEGACY_CALIB_SOURCE = "flores_dev_sentences"
 # all windows, as in every run before 2026-12-24. "energy": per-language Hessians rescaled to
 # equal output energy, then averaged. "minimax": starting from "energy", reweight languages in
 # each layer towards the one with the largest relative output error. "minimax_tokens": the same
-# steps, but the error is multiplied by the language's tokens per sentence.
-CalibMix = Literal["pooled", "energy", "minimax", "minimax_tokens"]
+# steps, but the error is multiplied by the language's tokens per sentence. "token_share" and
+# "fixed_mean": "energy" with the same unequal weights in every layer (H5's rivals; tenth
+# preregistration amendment), proportional to tokens per sentence or to FIXED_MEAN.
+CalibMix = Literal["pooled", "energy", "minimax", "minimax_tokens", "token_share", "fixed_mean"]
 # Mean Qwen2.5 tokens of FLORES devtest sentences 0-499, which no evaluation uses (logged rows).
 TOKENS_PER_SENTENCE = {"en": 27.84, "de": 43.28, "fr": 43.68, "es": 42.25, "ru": 49.53,
                        "zh": 28.96, "ja": 39.46, "th": 70.87, "bn": 139.24, "sw": 53.34,
                        "te": 190.14}
+# Mean layer weights of minimax_tokens at seeds 3-5 (mechanism_runs_weights.csv)
+FIXED_MEAN = {"en": .0279, "de": .0424, "fr": .0429, "es": .0388, "ru": .0412, "zh": .0275,
+              "ja": .0364, "th": .0997, "bn": .2800, "sw": .0304, "te": .3328}
 _MINIMAX = {"steps": 3, "eta": 1.0, "anchor": 0.1, "normalize": True}
 MIX_RECIPES = {"energy": {"steps": 0, "normalize": True}, "minimax": _MINIMAX,
-               "minimax_tokens": {**_MINIMAX, "language_scale": TOKENS_PER_SENTENCE}}
+               "minimax_tokens": {**_MINIMAX, "language_scale": TOKENS_PER_SENTENCE},
+               "token_share": {"steps": 0, "normalize": True,
+                               "language_weights": TOKENS_PER_SENTENCE},
+               "fixed_mean": {"steps": 0, "normalize": True, "language_weights": FIXED_MEAN}}
 KVPolicy = Literal["full", "quant4", "evict", "evict_share"]
 Task = Literal["belebele", "mgsm", "flores_nll"]
 
@@ -94,6 +102,9 @@ class RunConfig(BaseModel):
     limit: int | None = Field(None, ge=1)  # first N items only (smoke tests)
     # FLORES: skip the first N devtest items by item ID (the probe's sentences; sixth amendment)
     offset: int = Field(0, ge=0)
+    # FLORES sentences to score. "dev" is for H5 only (tenth amendment); "devtest" is dropped
+    # from the canonical form, so every earlier run keeps its ID.
+    flores_split: Literal["devtest", "dev"] = "devtest"
 
     # Belebele with padded single-pass batches instead of one two-pass item at a time. Batch shape
     # moves FP16 scores slightly, so it is hashed; False is dropped and keeps older run IDs.
@@ -133,6 +144,8 @@ class RunConfig(BaseModel):
             raise ValueError("kv='evict_share' is defined for belebele only")
         if self.offset and self.task != "flores_nll":
             raise ValueError("offset applies to flores_nll only")
+        if self.flores_split != "devtest" and self.task != "flores_nll":
+            raise ValueError("flores_split applies to flores_nll only")
         if self.batched_scoring and (self.task != "belebele" or self.kv != "full" or self.spec):
             raise ValueError("batched_scoring needs task='belebele', kv='full' and no speculation")
         if self.timing and (self.task != "mgsm" or self.batch_size != 1):
@@ -169,6 +182,8 @@ class RunConfig(BaseModel):
             del d["draft_model"], d["spec_k"]
         if not self.offset:
             del d["offset"]
+        if self.flores_split == "devtest":
+            del d["flores_split"]
         if not self.batched_scoring:
             del d["batched_scoring"]
         if not self.timing:

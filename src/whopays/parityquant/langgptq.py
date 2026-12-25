@@ -114,7 +114,8 @@ def minimax_quantize(w: torch.Tensor, hessians: Hessians, *, bits: int, group_si
                      envelope: float = 0.0,
                      row_weights: Mapping[str, torch.Tensor] | None = None,
                      act_order: bool = False,
-                     language_scale: Mapping[str, float] | None = None) -> MinimaxResult:
+                     language_scale: Mapping[str, float] | None = None,
+                     language_weights: Mapping[str, float] | None = None) -> MinimaxResult:
     """GPTQ on a λ-mixed Hessian, with up to `steps` worst-language reweighting rounds.
 
     Round t quantizes with H(λ_t) and scores each language's relative error. The next λ is
@@ -125,10 +126,16 @@ def minimax_quantize(w: torch.Tensor, hessians: Hessians, *, bits: int, group_si
 
     `language_scale` multiplies each language's error when the worst one is chosen and when
     iterates are compared (for example tokens per sentence). Reported errors stay unscaled.
+
+    `language_weights` replaces the uniform mix of round 0, divided by its sum; with steps=0 it
+    is a fixed mix, the same in every layer.
     """
     langs = list(hessians)
     scale = {lang: 1.0 if language_scale is None else language_scale[lang] for lang in langs}
     lam = dict.fromkeys(langs, 1.0 / len(langs))
+    if language_weights is not None:
+        given = sum(language_weights[lang] for lang in langs)
+        lam = {lang: language_weights[lang] / given for lang in langs}
     best, least, solves, history = None, float("inf"), 0, []
     for t in range(steps + 1):
         q = quantize_weight(w, mix(hessians, lam, w, normalize=normalize, envelope=envelope),
@@ -271,7 +278,8 @@ def quantize_by_language(model, bits, batches_by_lang: Mapping[str, list], *,
                          row_weights: Mapping[str, Mapping[str, torch.Tensor]] | None = None,
                          quantize: bool = True, solve_device: str | None = None,
                          on_module: Callable | None = None, act_order: bool = False,
-                         language_scale: Mapping[str, float] | None = None) -> dict:
+                         language_scale: Mapping[str, float] | None = None,
+                         language_weights: Mapping[str, float] | None = None) -> dict:
     """Sequential block-by-block GPTQ with one input stream per language.
 
     Mirrors `quant.fakequant._gptq_blocks` (true-sequential stages, outputs of each
@@ -336,7 +344,8 @@ def quantize_by_language(model, bits, batches_by_lang: Mapping[str, list], *,
                                            disparity=disparity, normalize=normalize,
                                            envelope=envelope, row_weights=rows,
                                            act_order=act_order,
-                                           language_scale=language_scale)
+                                           language_scale=language_scale,
+                                           language_weights=language_weights)
                     _sync(device)
                     timing["solve_s"] += time.perf_counter() - t0
                     errors[n], weights[n] = res.errors, res.weights

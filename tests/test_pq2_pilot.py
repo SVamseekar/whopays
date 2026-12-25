@@ -99,7 +99,7 @@ def test_equal_mix_with_act_order_matches_pooled_act_order(tiny_model_dir):
         assert torch.allclose(a, b, atol=1e-5, rtol=0), name
 
 
-@pytest.mark.parametrize("mix", ["energy", "minimax", "minimax_tokens"])
+@pytest.mark.parametrize("mix", [*MIX_RECIPES])
 def test_the_loader_runs_a_mix_from_shuffled_windows(tiny_model_dir, monkeypatch, mix):
     from whopays.models import loader
     from whopays.quant import calibration

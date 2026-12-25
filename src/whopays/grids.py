@@ -159,6 +159,19 @@ def mechanism_grid(models: Sequence[str] = (QWEN["1.5B"],), seeds: Sequence[int]
             for m in models for seed in seeds for mix, act in arms]
 
 
+def method_grid(models: Sequence[str] = (QWEN["1.5B"],), seeds: Sequence[int] = tuple(range(6, 14)),
+                ) -> list[dict]:
+    """H5 (tenth preregistration amendment): FP16 on FLORES dev, then four arms at W3 on FLORES
+    dev and Belebele. Belebele keeps the audit's one-item scoring."""
+    dev = {"task": "flores_nll", "flores_split": "dev", "lang": "all"}
+    arms = ("pooled", "token_share", "fixed_mean", "minimax_tokens")
+    return [{"model": m, **dev} for m in models] + [
+        {"model": m, "weight": "w3_gptq", "calib": "multi", "seed": seed, "calib_mix": mix,
+         "act_order": True, **task}
+        for m in models for seed in seeds for mix in arms
+        for task in (dev, {"task": "belebele", "lang": "all"})]
+
+
 def scale_grid(models: Sequence[str] = (QWEN["7B"],)) -> list[dict]:
     """7B confirmation (exploratory): FP16 and W4 on Belebele and the first 30 MGSM items."""
     return [{"model": m, "task": t, "lang": "all", "limit": limit, **w}

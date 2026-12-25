@@ -9,7 +9,9 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from whopays.config import FIXED_MEAN  # noqa: F401  (the arm's weights, checked by a test)
 from whopays.languages import CODES
+from whopays.tasks.belebele import calibrated_accuracy
 
 METHOD, BASELINE = "minimax_tokens", "pooled"
 FIXED = ("token_share", "fixed_mean")
@@ -18,9 +20,70 @@ SEEDS = tuple(range(6, 14))
 READERS = ("en", "de", "fr", "es", "ru", "zh", "ja", "th")  # FP16 accuracy above 60%
 ACCURACY_MARGIN = 3.0
 PRICE_LIMIT = 2.1
-# Mean layer weights of minimax_tokens at seeds 3-5 (mechanism_runs_weights.csv)
-FIXED_MEAN = {"en": .0279, "de": .0424, "fr": .0429, "es": .0388, "ru": .0412, "zh": .0275,
-              "ja": .0364, "th": .0997, "bn": .2800, "sw": .0304, "te": .3328}
+DEV_SENTENCES, BELEBELE_ITEMS = 997, 900
+
+
+def _items(group: pd.DataFrame, n: int, what: str) -> pd.DataFrame:
+    if len(group) != n or not group.item_id.is_unique:
+        raise ValueError(f"{what}: {len(group)} rows, expected {n} different items")
+    return group.set_index("item_id").sort_index()
+
+
+def sentence_losses(rows: pd.DataFrame, *, n: int = DEV_SENTENCES) -> pd.DataFrame:
+    """arm, seed, lang, item_id, increase (nats over FP16), n_tokens, n_chars on FLORES dev."""
+    dev = rows[(rows.task == "flores_nll") & (rows.flores_split == "dev")]
+    base = {lang: _items(g, n, f"FP16 {lang}")
+            for lang, g in dev[dev.weight == "fp16"].groupby("lang")}
+    parts = []
+    for (arm, seed, lang), g in dev[dev.weight != "fp16"].groupby(["calib_mix", "seed", "lang"]):
+        g, ref = _items(g, n, f"{arm} {seed} {lang}"), base[lang]
+        if not g.index.equals(ref.index) or not (g.n_tokens == ref.n_tokens).all():
+            raise ValueError(f"{arm} {seed} {lang}: sentences differ from the FP16 reference")
+        parts.append(pd.DataFrame({"arm": arm, "seed": seed, "lang": lang,
+                                   "increase": g.nll_sum - ref.nll_sum, "n_tokens": g.n_tokens,
+                                   "n_chars": g.n_chars}).reset_index())
+    return pd.concat(parts, ignore_index=True)
+
+
+def loss_table(sentences: pd.DataFrame) -> pd.DataFrame:
+    """arm, seed, lang, increase per sentence (the rule's unit), per token, per character."""
+    total = sentences.groupby(["arm", "seed", "lang"])[["increase", "n_tokens", "n_chars"]]
+    sums, size = total.sum(), total.size()
+    return pd.DataFrame({"increase": sums.increase / size,
+                         "per_token": sums.increase / sums.n_tokens,
+                         "per_char": sums.increase / sums.n_chars}).reset_index()
+
+
+def accuracy_table(rows: pd.DataFrame, *, n: int = BELEBELE_ITEMS) -> pd.DataFrame:
+    """arm, seed, lang, accuracy (letter-prior calibrated) and raw accuracy, in percent."""
+    records = []
+    quantized = rows[(rows.task == "belebele") & (rows.weight != "fp16")]
+    for (arm, seed, lang), g in quantized.groupby(["calib_mix", "seed", "lang"]):
+        g = _items(g, n, f"{arm} {seed} {lang}")
+        scores, gold = np.stack(g.letter_logprobs.map(np.asarray).to_numpy()), g.gold.to_numpy()
+        records.append({"arm": arm, "seed": seed, "lang": lang,
+                        "accuracy": 100 * calibrated_accuracy(scores, gold),
+                        "raw": 100 * float((scores.argmax(1) == gold).mean())})
+    return pd.DataFrame(records)
+
+
+def resampled_intervals(sentences: pd.DataFrame, *, draws: int = 4000, seed: int = 0) -> dict:
+    """Reported beside the rule, not part of it: 95% percentile intervals of the gain in worst
+    loss when seeds and sentences are both resampled. Sentences are parallel, so one draw
+    takes the same sentences in every language, arm and seed."""
+    wide = sentences.pivot(index="item_id", columns=["arm", "seed", "lang"], values="increase")
+    seeds = sorted(sentences.seed.unique())
+    wide = wide.reindex(columns=pd.MultiIndex.from_product([ARMS, seeds, CODES]))
+    if wide.isna().any(axis=None):
+        raise ValueError("a sentence is missing in some arm, seed or language")
+    n, rng = len(wide), np.random.default_rng(seed)
+    counts = rng.multinomial(n, np.full(n, 1 / n), size=draws)
+    worst = (counts @ wide.to_numpy() / n).reshape(draws, len(ARMS), len(seeds), -1).max(-1)
+    pick = rng.integers(len(seeds), size=(draws, 1, len(seeds)))
+    worst = np.take_along_axis(worst, np.broadcast_to(pick, worst.shape), axis=2).mean(-1)
+    method = worst[:, ARMS.index(METHOD)]
+    return {arm: tuple(np.percentile(worst[:, ARMS.index(arm)] - method, [2.5, 97.5]).tolist())
+            for arm in (BASELINE, *FIXED)}
 
 
 def interval(differences, level: float = 0.95) -> tuple[float, float, float]:

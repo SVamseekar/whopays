@@ -156,7 +156,8 @@ experiment is authorized by a passing unit test alone.
   - [x] Rules of runs A (act-order) and B (minimax on error × tokens) fixed before any run (`docs/paper2/decisions/2026-12-25-mechanism-runs.md`).
   - [x] Run A and B on Modal (165 runs, RUN_LOG 34): A CONFIRMED, B SUPPORTED, 2026-12-25.
   - [x] Preregister the method test of token weighting: H5, tenth amendment, 2026-12-25.
-  - [ ] Build H5's runs: *token_share* and *fixed_mean* arms, FLORES dev scoring with FP16 reference, `configs/` job list (32 models), report script. Then launch on Modal (about 12 USD).
+  - [x] Build H5's runs: *token_share* and *fixed_mean* arms, `flores_split: dev` with FP16 reference, `configs/method_test.yaml` (715 runs, 32 quantized models), `scripts/method_report.py`.
+  - [ ] Run `configs/method_test.yaml` on Modal (about 12 USD), then `scripts/method_report.py --fetch`. No score is read before every run is done.
   - [ ] Owner's decision: a second model for the mechanism paper.
   - [ ] Draft sections 3 to 5 of the mechanism paper. A second model (run C) needs the owner's decision.
   - [x] CPU: `parityquant/langgptq.py` (per-language Hessians in one sequential pass, mixing, energy normalization, envelope, layer-local minimax, output Fisher), `parityquant/explore.py`, `scripts/m1_langgptq.py`; tested on the tiny model (equal mix equals pooled GPTQ).
