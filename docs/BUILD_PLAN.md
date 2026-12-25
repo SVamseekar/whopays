@@ -164,3 +164,5 @@ experiment is authorized by a passing unit test alone.
   - [x] CPU: both exist and card tests pass. FR-15's 10-second load needs the released Parquet.
 - [ ] Release checklist: every figure regenerates from released Parquet in under 10 minutes on the M1.
   - [x] CPU: `scripts/release_check.py` measures it. Needs the released Parquet to pass.
+  - [x] Clean dataset built locally 2026-12-25 (`scripts/release_data.py`); the paper's tables rebuild from it alone (DECISIONS).
+  - [ ] Upload it, then run `scripts/release_check.py` on the published files.
