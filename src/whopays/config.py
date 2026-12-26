@@ -46,6 +46,11 @@ CalibMix = Literal["pooled", "energy", "minimax", "minimax_tokens", "token_share
 TOKENS_PER_SENTENCE = {"en": 27.84, "de": 43.28, "fr": 43.68, "es": 42.25, "ru": 49.53,
                        "zh": 28.96, "ja": 39.46, "th": 70.87, "bn": 139.24, "sw": 53.34,
                        "te": 190.14}
+# The same sentences in models whose tokenizer differs. Qwen3 has Qwen2.5's counts exactly.
+PHI4_MINI = "microsoft/Phi-4-mini-instruct"
+MODEL_TOKENS = {PHI4_MINI: {"en": 27.01, "de": 35.65, "fr": 36.90, "es": 35.72, "ru": 39.10,
+                            "zh": 34.22, "ja": 44.85, "th": 53.03, "bn": 45.91, "sw": 40.07,
+                            "te": 51.27}}
 # Mean layer weights of minimax_tokens at seeds 3-5 (mechanism_runs_weights.csv)
 FIXED_MEAN = {"en": .0279, "de": .0424, "fr": .0429, "es": .0388, "ru": .0412, "zh": .0275,
               "ja": .0364, "th": .0997, "bn": .2800, "sw": .0304, "te": .3328}
@@ -55,6 +60,20 @@ MIX_RECIPES = {"energy": {"steps": 0, "normalize": True}, "minimax": _MINIMAX,
                "token_share": {"steps": 0, "normalize": True,
                                "language_weights": TOKENS_PER_SENTENCE},
                "fixed_mean": {"steps": 0, "normalize": True, "language_weights": FIXED_MEAN}}
+
+
+def mix_recipe(mix: str, model: str) -> dict:
+    """Keyword arguments of `minimax_quantize` for a `calib_mix`, with the model's own token
+    counts. The fixed mixes were set for Qwen2.5's tokenizer only."""
+    recipe = MIX_RECIPES[mix]
+    if model not in MODEL_TOKENS:
+        return recipe
+    if "language_weights" in recipe:
+        raise ValueError(f"calib_mix={mix} is not defined for {model}")
+    return {**recipe, "language_scale": MODEL_TOKENS[model]} if "language_scale" in recipe \
+        else recipe
+
+
 KVPolicy = Literal["full", "quant4", "evict", "evict_share"]
 Task = Literal["belebele", "mgsm", "flores_nll"]
 
@@ -169,7 +188,7 @@ class RunConfig(BaseModel):
         if self.calib_mix == "pooled":
             del d["calib_mix"]
         else:
-            d["mix_recipe"] = MIX_RECIPES[self.calib_mix]
+            d["mix_recipe"] = mix_recipe(self.calib_mix, self.model)
         if self.weight == "w4_gptqmodel" and GPTQMODEL_RECIPE > 1:
             d["gptqmodel_recipe"] = GPTQMODEL_RECIPE
         if self.weight != "bitmap":

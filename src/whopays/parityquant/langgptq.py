@@ -32,7 +32,7 @@ from dataclasses import dataclass, field
 
 import torch
 
-from whopays.config import MIX_RECIPES
+from whopays.config import mix_recipe
 from whopays.quant.fakequant import (
     _move,
     _stages,
@@ -367,15 +367,15 @@ def quantize_by_language(model, bits, batches_by_lang: Mapping[str, list], *,
 
 
 def apply_mix(model, bits, batches_by_lang: Mapping[str, list], mix_name: str, *,
-              group_size: int = 128, act_order: bool = False) -> dict:
+              group_size: int = 128, act_order: bool = False, model_name: str = "") -> dict:
     """`fakequant.apply` for every `calib_mix` but "pooled": same summary fields.
 
     `layer_error` is the mean over languages; the values per language, the chosen weights and
-    the number of solves are kept beside it.
+    the number of solves are kept beside it. `model_name` selects the token counts.
     """
     bitmap = resolve_bitmap(model, bits)
     report = quantize_by_language(model, bits, batches_by_lang, group_size=group_size,
-                                  act_order=act_order, **MIX_RECIPES[mix_name])
+                                  act_order=act_order, **mix_recipe(mix_name, model_name))
     summary = bit_summary(model, bitmap, "gptq")
     summary["layer_error"] = {n: round(sum(e.values()) / len(e), 8)
                               for n, e in report["errors"].items()}

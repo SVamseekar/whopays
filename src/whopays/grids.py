@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from whopays.config import PHI4_MINI
 from whopays.decoding.speculative import BLOCK_POLICIES
 
 QWEN = {size: f"Qwen/Qwen2.5-{size}-Instruct" for size in ("0.5B", "1.5B", "3B", "7B")}
@@ -157,6 +158,17 @@ def mechanism_grid(models: Sequence[str] = (QWEN["1.5B"],), seeds: Sequence[int]
     return [{"model": m, "task": "flores_nll", "lang": "all", "weight": "w3_gptq",
              "calib": "multi", "seed": seed, "calib_mix": mix, "act_order": act}
             for m in models for seed in seeds for mix, act in arms]
+
+
+SECOND_MODELS = {"qwen3": "Qwen/Qwen3-1.7B", "phi4": PHI4_MINI}
+
+
+def second_model_grid(name: str, seeds: Sequence[int] = (0, 1, 2)) -> list[dict]:
+    """Run C of the mechanism paper (decision note 2026-12-26-second-model): FP16 on FLORES,
+    then the arms of `mechanism_grid`, for one model outside Qwen2.5."""
+    model = SECOND_MODELS[name]
+    return [{"model": model, "task": "flores_nll", "lang": "all"},
+            *mechanism_grid((model,), seeds)]
 
 
 def method_grid(models: Sequence[str] = (QWEN["1.5B"],), seeds: Sequence[int] = tuple(range(6, 14)),

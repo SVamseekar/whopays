@@ -101,7 +101,8 @@ def load(cfg: RunConfig, device: str | None = None, *, calibration=None) -> Mode
                     streams[lang].append(batch)
                 calibration = streams
             quantization = apply_mix(model, bits, calibration, cfg.calib_mix,
-                                     group_size=cfg.group_size, act_order=cfg.act_order)
+                                     group_size=cfg.group_size, act_order=cfg.act_order,
+                                     model_name=cfg.model)
         if provenance is not None:
             quantization["calibration"] = provenance
         if cache is not None:

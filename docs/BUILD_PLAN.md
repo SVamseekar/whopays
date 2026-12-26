@@ -158,7 +158,9 @@ experiment is authorized by a passing unit test alone.
   - [x] Preregister the method test of token weighting: H5, tenth amendment, 2026-12-25.
   - [x] Build H5's runs: *token_share* and *fixed_mean* arms, `flores_split: dev` with FP16 reference, `configs/method_test.yaml` (715 runs, 32 quantized models), `scripts/method_report.py`.
   - [x] Run `configs/method_test.yaml` on Modal, then `scripts/method_report.py --fetch`. 715 of 715 runs at `0af9a89` (RUN_LOG 35). **H5: NEGATIVE**, 2026-12-26: worst language +9.9 nats [7.0, 12.8], but accuracy bound −8.4 against −3, and no gain over the fixed mixes.
-  - [ ] Owner's decision: a second model for the mechanism paper.
+  - [x] Owner's decision: a second model for the mechanism paper (2026-12-26: go on if compute allows).
+  - [x] Run C: models, arms and rules fixed before any run (`docs/paper2/decisions/2026-12-26-second-model.md`).
+  - [ ] Run C on Kaggle: notebooks 14 (Qwen3-1.7B) and 15 (Phi-4-mini), 176 runs each; then `scripts/second_model_report.py`.
   - [x] Draft sections 3 to 5 of the mechanism paper (`docs/paper2/MECHANISM_DRAFT.md`, 2026-12-26).
   - [ ] Figures 1 to 3 of the mechanism paper, then sections 1, 2 and 6 to 9.
   - [x] CPU: `parityquant/langgptq.py` (per-language Hessians in one sequential pass, mixing, energy normalization, envelope, layer-local minimax, output Fisher), `parityquant/explore.py`, `scripts/m1_langgptq.py`; tested on the tiny model (equal mix equals pooled GPTQ).

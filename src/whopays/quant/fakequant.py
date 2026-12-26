@@ -104,8 +104,10 @@ def activation_hessian(model, module, batches, *, block=None, captured=None):
 # Projections whose inputs do not depend on each other, quantized after one shared pass, as in
 # GPTQ's true-sequential order (and GPTQModel's): attention inputs, attention output, MLP
 # inputs, MLP output. Projections not listed get a stage of their own, in module order.
-STAGES = (("self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj"), ("self_attn.o_proj",),
-          ("mlp.gate_proj", "mlp.up_proj"), ("mlp.down_proj",))
+# Phi-3 and Phi-4-mini fuse the first and third stage and list o_proj before qkv_proj.
+STAGES = (("self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj"), ("self_attn.qkv_proj",),
+          ("self_attn.o_proj",), ("mlp.gate_proj", "mlp.up_proj"), ("mlp.gate_up_proj",),
+          ("mlp.down_proj",))
 
 
 def _stages(block_name, names):
