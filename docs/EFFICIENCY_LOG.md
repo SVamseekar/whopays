@@ -26,6 +26,12 @@ cheaper, what was rejected and why, and what is queued. Numbers come from logged
 
 ## Passes
 
+### 2026-12-26: after H5
+- Measured: 10.37 USD for 32 models and 715 runs (RUN_LOG 35), against about 12 projected. No GPU work is queued; the next possible cost is run C, not estimated.
+- Biggest weakness: accuracy noise. Paired differences have a seed standard deviation of 5.8 points, against 3.2 assumed.
+- Candidates. *Repeated work:* H5's models already give the unit reversal on new seeds, so no run is needed for it (done, `scripts/method_followup.py`). *Idle hardware:* none waiting. *Cheaper measurement:* fetching 715 runs took 413 s because `items.jsonl` is downloaded beside the Parquet file; `is_done` requires both, so left as it is. *Cheaper method:* a fixed mix needs one solve per layer in place of four and did no worse here. *Statistical efficiency:* size any later accuracy check from the spread of paired differences, not from the spread of one arm.
+- Next in queue: logged rates for a second model before run C is priced.
+
 ### 2026-12-25: after mechanism runs A and B
 - Measured: 3.38 USD and 51 minutes for 15 models on up to ten T4s (RUN_LOG 34), against 3.4 projected. Leaving out Belebele paid for one more arm in three seeds.
 - Candidates. *Repeated work:* these 15 models serve as the seen seeds of any later design. *Idle hardware:* 15 models on ten T4s need two waves; ten or fewer models finish in one. *Cheaper measurement:* score only sentences 500 to 1011, rejected again: it changes batches against the FP16 reference. *Cheaper method:* a fixed mix with the average weights of *minimax_tokens* needs one solve per layer in place of four, and is also the missing baseline. *Statistical efficiency:* arms paired by seed.

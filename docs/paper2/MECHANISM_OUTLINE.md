@@ -1,6 +1,6 @@
 # Outline: why layer-local quantization protects the wrong language
 
-**Status:** outline, 2026-12-25, updated after runs A and B. Every number comes from a logged table named beside it. All results except H4 (section 3.5) are exploratory. Setting unless stated: Qwen2.5-1.5B-Instruct, GPTQ with fake quantization at 3 bits, T4 FP16, 11 languages, NLL increase over FP16 on 512 held-out FLORES devtest sentences per language.
+**Status:** outline, 2026-12-25, updated after runs A and B and, on 2026-12-26, after H5. Sections 3 to 5 are drafted in `MECHANISM_DRAFT.md`. Every number comes from a logged table named beside it. All results except H4 (section 3.5) and H5 (section 3.3) are exploratory. Setting unless stated: Qwen2.5-1.5B-Instruct, GPTQ with fake quantization at 3 bits, T4 FP16, 11 languages, NLL increase over FP16 on 512 held-out FLORES devtest sentences per language.
 
 **Working title:** *Worst for Whom? Layer-Local Error Protects the Wrong Language in Multilingual Quantization*
 
@@ -45,7 +45,7 @@ In all 14 models calibrated on the multilingual mix (3 without act-order, 11 wit
 *Source:* `mechanism_units.csv`, `mechanism_ranks.csv`, `mechanism_bytes.csv`, `mechanism_length.csv`; rule in `decisions/2026-12-25-length-and-units.md`. *Caution:* the sentence value is the token value times the token count, so its correlation with token count (0.90 to 0.97) is partly built in. The result is the reversal, not that correlation. Which unit is right depends on what is held equal; we argue for the parallel sentence and report all five.
 
 ### 3.2 Relative layer error follows no unit well
-Under *energy* and *minimax* (six models), the Spearman correlation of relative layer error with the increase is −0.94 to −0.75 per sentence, −0.65 to −0.32 as a share and 0.11 to 0.51 per token. Per byte it is −0.60 to −0.30 and per character −0.78 to −0.53, so the token is the only one of five units in which layer error has the right sign. Telugu is the worst language in none of 196 layers. Per token, the sign is right but the link is weak.
+Under *energy* and *minimax* (six models), the Spearman correlation of relative layer error with the increase is −0.94 to −0.75 per sentence, −0.65 to −0.32 as a share and 0.11 to 0.51 per token. Per byte it is −0.60 to −0.30 and per character −0.78 to −0.53, so in these six models the token is the only one of five units in which layer error has the right sign. In H5's 24 models with logged errors the sign per sentence (−0.97 to −0.75) and per token (0.23 to 0.61) repeats, but per byte it is −0.14 to 0.36, so the word "only" is not carried into the paper. Telugu is the worst language in none of 196 layers. Per token, the sign is right but the link is weak.
 *Source:* `mechanism_ranks.csv`, `pq2_pilot_layers.csv`.
 
 ### 3.3 Acting on that error backfires
@@ -64,6 +64,9 @@ Layer-local minimax cut Telugu's mean weight in the calibration from 0.091 to 0.
 
 Bengali gains too, Thai is about level, the other eight languages lose, and the mean rises by 1.3 nats against *pooled*.
 *Source:* `mechanism_runs_*.csv`, RUN_LOG 34, `decisions/2026-12-25-mechanism-runs.md`. *Unplanned:* the worst of 11 languages is also lower than with *pooled*, by 8.3 nats on average; not a result for a method.
+
+**Confirmatory test of that observation (H5, tenth amendment): NEGATIVE.** Eight new seeds, FLORES dev. The worst language gains 9.9 nats [7.0, 12.8] over *pooled*, but the accuracy limit is missed (−4.5 points, lower bound −8.4, limit −3), and there is no evidence of a gain over two fixed mixes (0.6 [−1.8, 3.1] and −0.9 [−2.4, 0.7]). No method is claimed. The accuracy result means "a loss of 3 points is not ruled out", not "accuracy fell".
+*Source:* `method_test*.csv`, RUN_LOG 35, `decisions/2026-12-26-h5-method-test.md`.
 
 ### 3.4 Better layer measures do not repair it
 Six more measures, three of them gradient-based, were tested under a rule fixed first. None passes. The best ranks languages at 0.93 on average; token count alone reaches 0.96. *Must be stated with it:* the response limit was close to seed noise, so only the comparison with token count carries the conclusion.
@@ -89,7 +92,7 @@ The 3.5-bit minimax allocation has low NLL loss and chance-level Belebele accura
 2. Background: GPTQ, calibration mixes, units for comparing languages.
 3. Five units and four different worst languages (3.1). **Figure 1:** rank of each language per unit.
 4. Layer error against final loss (3.2, 3.4). **Figure 2:** error against loss, 11 languages. **Table 1:** seven measures and two controls.
-5. Two protective methods that fail, for two reasons (3.3, 3.5). **Figure 3:** change in weight against change in loss.
+5. Three methods to protect the worst language, none of which holds up (3.3, 3.5). **Figure 3:** change in weight against change in loss.
 6. What moves the worst language (3.6). **Figure 4:** Telugu against the other languages, by calibration, with and without act-order.
 7. Recommendations: name the unit; test a layer target against token count before using it; use act-order as the baseline.
 8. Related work. 9. Limitations. Appendix: all languages and seeds, both rules as committed.
@@ -118,6 +121,6 @@ The 3.5-bit minimax allocation has low NLL loss and chance-level Belebele accura
 | ~~Run B~~ | Done 2026-12-25: SUPPORTED (3.3) | | 3.38 USD for both |
 | Run C | Units, layer error and minimax on a second model | Whether the finding is more than one model | Not estimated; needs the owner's decision |
 
-**Order:** the owner's decision on run C; drafting of sections 3 to 5 can start now. A method test of token weighting is a separate question, preregistered as H5 (tenth amendment, 2026-12-25).
+**Order:** the owner's decision on run C; figures 1 to 3; then sections 1, 2 and 6 to 9. The method test of token weighting (H5) is done: NEGATIVE.
 
 **Venue.** With one model: a workshop or Findings. With run C: main conference is realistic.

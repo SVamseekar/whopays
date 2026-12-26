@@ -319,6 +319,12 @@ This is the timeline of every GPU run and of every check whose numbers someone m
 - The driver printed `evaluate: 0 chunks`, uploaded in one commit and ended by itself. This confirms the fix of `0807844`.
 - Verdicts: run A **CONFIRMED**, run B **SUPPORTED** (`docs/paper2/decisions/2026-12-25-mechanism-runs.md`).
 
+### 35. 2026-12-25, Modal, Tesla T4: H5, the preregistered method test
+- `configs/method_test.yaml`: 1.5B, W3, act-order; *pooled*, *token_share*, *fixed_mean* and *minimax_tokens* at seeds 6 to 13; 32 models, 715 runs (FLORES dev with FP16 reference, Belebele), all at `0af9a89`; torch 2.15.0+cu132, transformers 5.19.0. First run started 13:10:15 UTC, last 15:07:34; last upload 15:16:05. Cost 10.37 USD (`modal billing report`, app `ap-jgLTMGypX1rQqYorH1V56y`, matched to this grid by size and date), against about 12 projected.
+- Outcome: complete, 715 of 715 `DONE` on HF, ingested on 2026-12-26. One run was started twice. No driver log was found in `runs/modal/`, so the wave count and any warnings are not recorded.
+- The first `method_report.py --fetch` fetched nothing and reported all runs missing: `pull_runs` found no token and only logged it at info level. The script now uses the cached login and stops with a message. No score had been read.
+- Verdict: **NEGATIVE** (`docs/paper2/decisions/2026-12-26-h5-method-test.md`). Output: `runs/modal/method_test_report.txt`.
+
 ## Results dataset snapshot (2026-11-13)
 
 Superseded: on 2026-12-23 the dataset holds `DONE` for all 858 audit and 308 replication runs, and none of the speed runs. On 2026-12-24 all 264 speed runs are done too (the plan dropped from 308 with the ninth amendment).

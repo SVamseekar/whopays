@@ -157,9 +157,10 @@ experiment is authorized by a passing unit test alone.
   - [x] Run A and B on Modal (165 runs, RUN_LOG 34): A CONFIRMED, B SUPPORTED, 2026-12-25.
   - [x] Preregister the method test of token weighting: H5, tenth amendment, 2026-12-25.
   - [x] Build H5's runs: *token_share* and *fixed_mean* arms, `flores_split: dev` with FP16 reference, `configs/method_test.yaml` (715 runs, 32 quantized models), `scripts/method_report.py`.
-  - [ ] Run `configs/method_test.yaml` on Modal (about 12 USD), then `scripts/method_report.py --fetch`. No score is read before every run is done.
+  - [x] Run `configs/method_test.yaml` on Modal, then `scripts/method_report.py --fetch`. 715 of 715 runs at `0af9a89` (RUN_LOG 35). **H5: NEGATIVE**, 2026-12-26: worst language +9.9 nats [7.0, 12.8], but accuracy bound −8.4 against −3, and no gain over the fixed mixes.
   - [ ] Owner's decision: a second model for the mechanism paper.
-  - [ ] Draft sections 3 to 5 of the mechanism paper. A second model (run C) needs the owner's decision.
+  - [x] Draft sections 3 to 5 of the mechanism paper (`docs/paper2/MECHANISM_DRAFT.md`, 2026-12-26).
+  - [ ] Figures 1 to 3 of the mechanism paper, then sections 1, 2 and 6 to 9.
   - [x] CPU: `parityquant/langgptq.py` (per-language Hessians in one sequential pass, mixing, energy normalization, envelope, layer-local minimax, output Fisher), `parityquant/explore.py`, `scripts/m1_langgptq.py`; tested on the tiny model (equal mix equals pooled GPTQ).
   - [ ] M1 0.5B diagnostics (exploratory): Hessian geometry, timing split, variants, layer-band ablation. Late-block ladder done (DECISIONS 2026-11-19): act-order is the large lever. Full-model runs are not logged.
   - [x] CPU: controllability gate prepared: `configs/pq2_controllability.yaml` (88 runs), notebook 08, `parityquant/controllability.py`, thresholds fixed (te < 76.1, bn < 63.5 nats).

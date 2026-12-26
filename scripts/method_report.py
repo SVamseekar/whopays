@@ -50,9 +50,13 @@ def main() -> int:
     args = parser.parse_args()
     jobs = load_jobs(ROOT / "configs" / "method_test.yaml")
     if args.fetch:
+        from huggingface_hub import get_token
+
         from whopays.io.hub_sync import pull_runs
 
-        pull_runs(RESULTS, [j.run_id for j in jobs if not (RESULTS / j.run_id / "DONE").exists()])
+        wanted = [j.run_id for j in jobs if not (RESULTS / j.run_id / "DONE").exists()]
+        if wanted and not pull_runs(RESULTS, wanted, token=get_token()):
+            raise SystemExit("nothing was fetched: no Hugging Face login; run `hf auth login`")
     missing = [j.run_id for j in jobs if not is_done(RESULTS / j.run_id)]
     if missing:
         print(f"INCOMPLETE: {len(missing)} of {len(jobs)} runs missing. No score was read.")
